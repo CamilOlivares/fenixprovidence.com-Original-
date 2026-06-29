@@ -1,0 +1,1484 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inventario — Fénix Coffee &amp; Lounge</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <link href="assets/css/fenix.css" rel="stylesheet">
+  <style>
+    /* ── Badges de estado ─────────────────────────────── */
+    .estado-ok    { background:#d4edda; color:#155724; padding:.3rem .7rem; border-radius:.25rem; font-size:.82rem; font-weight:600; }
+    .estado-bajo  { background:#f8d7da; color:#721c24; padding:.3rem .7rem; border-radius:.25rem; font-size:.82rem; font-weight:600; }
+    .estado-critico { background:#c0392b; color:#fff; padding:.3rem .7rem; border-radius:.25rem; font-size:.82rem; font-weight:600; }
+
+    /* ── Badges de costo % ────────────────────────────── */
+    .cost-green  { background:#d4edda; color:#155724; }
+    .cost-yellow { background:#fff3cd; color:#856404; }
+    .cost-red    { background:#f8d7da; color:#721c24; }
+
+    /* ── Quiebre panel ───────────────────────────────── */
+    .quiebre-card { border-left:4px solid #dc3545; background:#fff5f5; }
+    .alerta-card  { border-left:4px solid #f59e0b; background:#fffbeb; }
+    .ing-ok       { color:#16a34a; }
+    .ing-warn     { color:#d97706; }
+    .ing-danger   { color:#dc2626; font-weight:600; }
+
+    /* ── Recetas card ────────────────────────────────── */
+    .receta-card { transition:.15s; }
+    .receta-card:hover { box-shadow:0 4px 16px rgba(0,0,0,.12); }
+
+    /* ── Conversor ───────────────────────────────────── */
+    .conversor-card { background:linear-gradient(135deg,#f8f9fa 0%,#e9ecef 100%);
+                      border:1px solid #dee2e6; border-radius:.5rem; padding:1.5rem; margin-top:2rem; }
+    .conversion-result { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+                         gap:1rem; margin-top:1rem; padding:1rem; background:#fff; border-radius:.25rem; }
+    .conversion-item { text-align:center; padding:.5rem; border-right:1px solid #e9ecef; }
+    .conversion-item:last-child { border-right:none; }
+    .conversion-value { font-weight:700; color:#0d6efd; font-size:1.1rem; }
+    .conversion-label { font-size:.75rem; color:#6c757d; }
+
+    .modal-label-required::after { content:' *'; color:red; }
+    .porciones-bar { height:6px; background:#e5e7eb; border-radius:3px; overflow:hidden; margin-top:4px; }
+    .porciones-fill { height:100%; border-radius:3px; }
+
+    /* ── Sync controls ───────────────────────────────── */
+    .sync-group { display: flex; gap: 0.5rem; align-items: center; }
+    .sync-group input { flex: 1; }
+    .sync-separator { color: #6c757d; font-size: 0.9rem; }
+
+    /* ── Barra de stock visual ───────────────────────── */
+    .stock-bar { height: 8px; background: #e5e7eb; border-radius: 4px; overflow: hidden; }
+    .stock-bar.critical { background: #dc3545; }
+    .stock-bar.warning { background: #f59e0b; }
+    .stock-bar.ok { background: #28a745; }
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-title">🦅 FÉNIX</div>
+    <div class="brand-sub">Coffee &amp; Lounge · Providence RI</div>
+  </div>
+  <div class="sidebar-user">
+    <div class="user-info d-flex flex-column">
+      <span id="sidebarUserName">René Toro</span>
+      <small id="sidebarUserRole">Admin / Asesor Matriz</small>
+    </div>
+  </div>
+  <nav>
+    <div class="nav-section">📋 Proyecto Fénix</div>
+    <a href="dashboard.html"   class="nav-link"><i class="fas fa-th-large"></i>Dashboard</a>
+    <a href="proyecto.html"    class="nav-link"><i class="fas fa-project-diagram"></i>Resumen Proyecto</a>
+    <a href="etapas.html"      class="nav-link"><i class="fas fa-layer-group"></i>Etapas</a>
+    <a href="tareas.html"      class="nav-link"><i class="fas fa-tasks"></i>Tareas</a>
+    <a href="capex.html"       class="nav-link"><i class="fas fa-file-invoice-dollar"></i>CAPEX</a>
+    <div class="nav-section">🍸 Administración</div>
+    <a href="mesas.html"       class="nav-link"><i class="fas fa-chair"></i>Mesas</a>
+    <a href="config-mesas.html" class="nav-link"><i class="fas fa-sliders-h"></i>Config. Mesas</a>
+    <a href="comandas.html"    class="nav-link"><i class="fas fa-receipt"></i>Comandas</a>
+    <a href="menu.html"        class="nav-link"><i class="fas fa-utensils"></i>Menú</a>
+    <a href="inventario.html"  class="nav-link active"><i class="fas fa-boxes"></i>Inventario</a>
+    <a href="proveedores.html"       class="nav-link"><i class="fas fa-truck"></i>Proveedores</a>
+    <a href="finanzas.html"    class="nav-link"><i class="fas fa-chart-line"></i>Finanzas</a>
+    <a href="gastos.html"      class="nav-link"><i class="fas fa-file-invoice"></i>Gastos</a>
+  </nav>
+  <div class="sidebar-footer"><small class="text-white-50">v1.0 · Fénix App © 2026</small></div>
+</div>
+<div class="sidebar-overlay d-none" id="sidebarOverlay"></div>
+
+<div id="main-content">
+  <!-- TOPBAR -->
+  <div id="topbar">
+    <button class="btn btn-link" id="sidebarToggle"><i class="fas fa-bars"></i></button>
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item"><a href="dashboard.html">Fénix</a></li>
+        <li class="breadcrumb-item active">Inventario</li>
+      </ol>
+    </nav>
+    <div class="topbar-actions">
+      <span class="text-muted small me-3" id="topbarTime"></span>
+      <div class="topbar-user">
+        <div class="user-avatar">RT</div>
+        <div class="d-flex flex-column">
+          <span class="fw-semibold small">René</span>
+          <small class="text-muted">🏅 Administrador</small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="content-area">
+
+    <!-- ── KPI Cards ──────────────────────────────────── -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-lg-3">
+        <div class="kpi-card d-flex align-items-start gap-3">
+          <div class="kpi-icon kpi-navy"><i class="fas fa-boxes"></i></div>
+          <div>
+            <div class="kpi-label">Total Productos</div>
+            <div class="kpi-value" id="kpiTotal">—</div>
+            <div class="kpi-change text-muted small">Activos en stock</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="kpi-card d-flex align-items-start gap-3">
+          <div class="kpi-icon kpi-gold"><i class="fas fa-exclamation-triangle"></i></div>
+          <div>
+            <div class="kpi-label">Ítems en Alerta</div>
+            <div class="kpi-value" id="kpiAlerta">—</div>
+            <div class="kpi-change text-warning small" id="kpiAlertaTxt">Stock bajo mínimo</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="kpi-card d-flex align-items-start gap-3">
+          <div class="kpi-icon kpi-green"><i class="fas fa-dollar-sign"></i></div>
+          <div>
+            <div class="kpi-label">Valor Est. Stock</div>
+            <div class="kpi-value" id="kpiValor">—</div>
+            <div class="kpi-change text-muted small">Valuación CIF</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="kpi-card d-flex align-items-start gap-3">
+          <div class="kpi-icon kpi-blue"><i class="fas fa-cocktail"></i></div>
+          <div>
+            <div class="kpi-label">Recetas Activas</div>
+            <div class="kpi-value" id="kpiRecetas">—</div>
+            <div class="kpi-change text-muted small">Con costeo calculado</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Tabs ──────────────────────────────────────── -->
+    <ul class="nav nav-tabs mb-4" id="inventoryTabs" role="tablist">
+      <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-bebidas">
+        <i class="fas fa-wine-bottle me-1"></i>Bebidas</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-alimentos">
+        <i class="fas fa-drumstick-bite me-1"></i>Alimentos</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-pedidos">
+        <i class="fas fa-truck me-1"></i>Pedidos Pendientes</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-recetas">
+        <i class="fas fa-receipt me-1"></i>Recetas &amp; Costeo</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-quiebre" id="tabQuiebreBtn">
+        <i class="fas fa-exclamation-triangle me-1 text-danger"></i>Quiebres de Stock
+        <span class="badge bg-danger ms-1" id="badgeQuiebre" style="display:none">0</span>
+      </button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-movimientos">
+        <i class="fas fa-history me-1"></i>Movimientos</button></li>
+    </ul>
+
+    <div class="tab-content">
+
+      <!-- ── Tab Bebidas ─────────────────────────────── -->
+      <div class="tab-pane fade show active" id="tab-bebidas">
+        <div class="section-card">
+          <div class="section-header d-flex justify-content-between align-items-center mb-3">
+            <h5 class="mb-0"><i class="fas fa-wine-bottle me-2 text-gold"></i>Inventario de Bebidas</h5>
+            <button class="btn btn-sm btn-gold" onclick="abrirModalItem('licores')">
+              <i class="fas fa-plus me-1"></i>Agregar Ítem
+            </button>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead style="background:#f8f9fa;">
+                <tr>
+                  <th>Ítem</th><th>Categoría</th><th>Stock (oz / ml)</th>
+                  <th>Envase</th><th>Porción (oz)</th><th>Porciones Disp.</th>
+                  <th>Costo/oz</th><th>Estado</th><th class="text-center">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="tablaBebidas"><tr><td colspan="9" class="text-center py-4 text-muted">Cargando...</td></tr></tbody>
+            </table>
+          </div>
+          <!-- Conversor de medidas -->
+          <div class="conversor-card mt-4">
+            <div class="fw-semibold text-muted mb-2"><i class="fas fa-exchange-alt me-2"></i>Conversor de Medidas</div>
+            <small class="text-muted">1 oz = 29.57 ml · 1 L = 33.81 oz · 1 cl = 10 ml · 1 lb = 453.59 g</small>
+            <div class="d-flex gap-2 mt-2">
+              <input type="number" class="form-control w-25" id="convValor" value="1" oninput="convertir()">
+              <select class="form-select w-auto" id="convUnidad" onchange="convertir()">
+                <option value="ml">ml</option><option value="oz">oz</option>
+                <option value="cl">cl</option><option value="L">L</option>
+                <option value="g">g</option><option value="kg">kg</option>
+                <option value="lb">lb</option>
+              </select>
+            </div>
+            <div class="conversion-result" id="convResult"></div>
+            <!-- Tabla de tamaños estándar de botellas -->
+            <div class="mt-3">
+              <small class="text-muted fw-semibold">Tamaños estándar de botellas:</small>
+              <div class="conversion-result mt-2" style="grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));">
+                <div class="conversion-item"><div class="conversion-value">50</div><div class="conversion-label">ml (Nip)</div></div>
+                <div class="conversion-item"><div class="conversion-value">375</div><div class="conversion-label">ml (Pint)</div></div>
+                <div class="conversion-item"><div class="conversion-value">750</div><div class="conversion-label">ml (Botella)</div></div>
+                <div class="conversion-item"><div class="conversion-value">1000</div><div class="conversion-label">ml (1L)</div></div>
+                <div class="conversion-item"><div class="conversion-value">1750</div><div class="conversion-label">ml (1.75L)</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Tab Alimentos ──────────────────────────── -->
+      <div class="tab-pane fade" id="tab-alimentos">
+        <div class="section-card">
+          <div class="section-header d-flex justify-content-between align-items-center mb-3">
+            <h5 class="mb-0"><i class="fas fa-drumstick-bite me-2 text-gold"></i>Inventario de Alimentos & Mixers</h5>
+            <button class="btn btn-sm btn-gold" onclick="abrirModalItem('comida')">
+              <i class="fas fa-plus me-1"></i>Agregar Ítem
+            </button>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead style="background:#f8f9fa;">
+                <tr>
+                  <th>Ítem</th><th>Categoría</th><th>Stock (g / kg)</th>
+                  <th>Envase</th><th>Porción (g)</th><th>Porciones Disp.</th>
+                  <th>Costo/g</th><th>Estado</th><th class="text-center">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="tablaAlimentos"><tr><td colspan="9" class="text-center py-4 text-muted">Cargando...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Tab Pedidos ────────────────────────────── -->
+      <div class="tab-pane fade" id="tab-pedidos">
+        <div class="section-card">
+          <div class="section-header d-flex justify-content-between align-items-center mb-3">
+            <h5 class="mb-0"><i class="fas fa-truck me-2 text-gold"></i>Pedidos Pendientes</h5>
+            <button class="btn btn-sm btn-gold" onclick="showToast('Módulo de pedidos en desarrollo','info')">
+              <i class="fas fa-plus me-1"></i>Nuevo Pedido
+            </button>
+          </div>
+          <div class="table-responsive">
+            <table class="table align-middle">
+              <thead style="background:#f8f9fa;">
+                <tr><th>Proveedor</th><th>Producto</th><th>Cantidad</th><th>Fecha Est.</th><th>Estado</th></tr>
+              </thead>
+              <tbody id="tablaPedidos"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Tab Recetas & Costeo ───────────────────── -->
+      <div class="tab-pane fade" id="tab-recetas">
+        <div class="section-card">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="mb-0"><i class="fas fa-receipt me-2 text-gold"></i>Recetas &amp; Costeo</h5>
+            <div class="d-flex gap-2 align-items-center">
+              <select class="form-select form-select-sm w-auto" id="filtroRecetas" onchange="renderRecetas()">
+                <option value="">Todas las categorías</option>
+              </select>
+              <select class="form-select form-select-sm w-auto" id="ordenRecetas" onchange="renderRecetas()">
+                <option value="nombre">Nombre A-Z</option>
+                <option value="costo_pct">% Costo ↑</option>
+                <option value="margen">Margen ↓</option>
+                <option value="porciones">Porciones disp.</option>
+              </select>
+            </div>
+          </div>
+          <div class="row g-3" id="recetasContainer">
+            <div class="col-12 text-center py-5 text-muted">Cargando recetas...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Tab Quiebres de Stock ──────────────────── -->
+      <div class="tab-pane fade" id="tab-quiebre">
+        <div class="section-card">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="mb-0"><i class="fas fa-exclamation-triangle me-2 text-danger"></i>Quiebres de Stock</h5>
+            <button class="btn btn-sm btn-outline-secondary" onclick="cargarQuiebres()">
+              <i class="fas fa-sync me-1"></i>Actualizar
+            </button>
+          </div>
+          <div id="quiebreResumen" class="alert alert-info">Cargando análisis de stock...</div>
+          <div id="quiebreContainer"></div>
+        </div>
+      </div>
+
+      <!-- ── Tab Movimientos ────────────────────────── -->
+      <div class="tab-pane fade" id="tab-movimientos">
+        <div class="section-card">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="mb-0"><i class="fas fa-history me-2 text-gold"></i>Historial de Movimientos</h5>
+            <button class="btn btn-sm btn-outline-secondary" onclick="cargarMovimientos()">
+              <i class="fas fa-sync me-1"></i>Actualizar
+            </button>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead style="background:#f8f9fa;">
+                <tr>
+                  <th>Fecha</th><th>Ítem</th><th>Tipo</th><th>Cantidad</th>
+                  <th>Stock Antes</th><th>Stock Después</th><th>Motivo</th><th>Usuario</th>
+                </tr>
+              </thead>
+              <tbody id="tablaMovimientos"><tr><td colspan="8" class="text-center py-4 text-muted">Cargando movimientos...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /tab-content -->
+  </div><!-- /content-area -->
+</div><!-- /main-content -->
+
+<!-- ── Modal Agregar/Editar Ítem ─────────────────────── -->
+<div class="modal fade" id="modalItem" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <div class="modal-header bg-navy text-white">
+        <h5 class="modal-title" id="modalItemTitulo">Agregar Ítem al Inventario</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="itemId">
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label class="form-label modal-label-required">Nombre del ítem</label>
+            <input type="text" class="form-control" id="itemNombre" placeholder="Ej: Ron Bacardí Blanco">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label modal-label-required">Categoría</label>
+            <select class="form-select" id="itemCategoria">
+              <option value="licores">Licores</option>
+              <option value="cervezas">Cervezas</option>
+              <option value="vinos">Vinos</option>
+              <option value="mixers">Mixers</option>
+              <option value="comida">Comida</option>
+              <option value="limpieza">Limpieza</option>
+              <option value="otros">Otros</option>
+            </select>
+          </div>
+        </div>
+        <div class="row g-3 mb-3">
+          <div class="col-md-12">
+            <label class="form-label modal-label-required">Tipo de medición</label>
+            <div class="btn-group w-100">
+              <input type="radio" class="btn-check" name="tipoUnidad" id="rdVolumen" value="volumen" onchange="actualizarUnidades()">
+              <label class="btn btn-outline-primary" for="rdVolumen">Volumen (líquidos)</label>
+              <input type="radio" class="btn-check" name="tipoUnidad" id="rdPeso" value="peso" onchange="actualizarUnidades()">
+              <label class="btn btn-outline-primary" for="rdPeso">Peso (sólidos)</label>
+              <input type="radio" class="btn-check" name="tipoUnidad" id="rdUnidad" value="unidad" onchange="actualizarUnidades()">
+              <label class="btn btn-outline-primary" for="rdUnidad">Unidad (contable)</label>
+            </div>
+          </div>
+        </div>
+
+        <!-- VOLUMEN: Campos duales ml/oz -->
+        <div id="sectionVolumen" style="display:none;">
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Capacidad del envase</label>
+              <div class="sync-group">
+                <input type="number" class="form-control" id="itemCapacidadMl" placeholder="750" min="0" step="0.1"
+                       onchange="sincVolumen('ml', 'capacidad')">
+                <span class="sync-separator">ml</span>
+              </div>
+              <small class="text-muted">=</small>
+              <div class="sync-group mt-1">
+                <input type="number" class="form-control" id="itemCapacidadOz" placeholder="25.36" min="0" step="0.01"
+                       onchange="sincVolumen('oz', 'capacidad')">
+                <span class="sync-separator">oz</span>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Porción estándar</label>
+              <div class="sync-group">
+                <input type="number" class="form-control" id="itemPorcionMl" placeholder="45" min="0" step="0.1"
+                       onchange="sincVolumen('ml', 'porcion')">
+                <span class="sync-separator">ml</span>
+              </div>
+              <small class="text-muted">=</small>
+              <div class="sync-group mt-1">
+                <input type="number" class="form-control" id="itemPorcionOz" placeholder="1.52" min="0" step="0.01"
+                       onchange="sincVolumen('oz', 'porcion')">
+                <span class="sync-separator">oz</span>
+              </div>
+            </div>
+          </div>
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Stock actual</label>
+              <div class="sync-group">
+                <input type="number" class="form-control" id="itemStockMl" placeholder="0" min="0" step="0.1"
+                       onchange="sincVolumen('ml', 'stock')">
+                <span class="sync-separator">ml</span>
+              </div>
+              <small class="text-muted">=</small>
+              <div class="sync-group mt-1">
+                <input type="number" class="form-control" id="itemStockOz" placeholder="0" min="0" step="0.01"
+                       onchange="sincVolumen('oz', 'stock')">
+                <span class="sync-separator">oz</span>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Stock mínimo</label>
+              <div class="sync-group">
+                <input type="number" class="form-control" id="itemMinimoMl" placeholder="0" min="0" step="0.1"
+                       onchange="sincVolumen('ml', 'minimo')">
+                <span class="sync-separator">ml</span>
+              </div>
+              <small class="text-muted">=</small>
+              <div class="sync-group mt-1">
+                <input type="number" class="form-control" id="itemMinimoOz" placeholder="0" min="0" step="0.01"
+                       onchange="sincVolumen('oz', 'minimo')">
+                <span class="sync-separator">oz</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PESO: Campos duales g/kg -->
+        <div id="sectionPeso" style="display:none;">
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Capacidad del envase</label>
+              <div class="sync-group">
+                <input type="number" class="form-control" id="itemCapacidadG" placeholder="500" min="0" step="0.1">
+                <span class="sync-separator">g</span>
+              </div>
+              <small class="text-muted">=</small>
+              <div class="sync-group mt-1">
+                <input type="number" class="form-control" id="itemCapacidadKg" placeholder="0.5" min="0" step="0.001">
+                <span class="sync-separator">kg</span>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Porción estándar</label>
+              <div class="sync-group">
+                <input type="number" class="form-control" id="itemPorcionG" placeholder="50" min="0" step="0.1">
+                <span class="sync-separator">g</span>
+              </div>
+              <small class="text-muted">=</small>
+              <div class="sync-group mt-1">
+                <input type="number" class="form-control" id="itemPorcionKg" placeholder="0.05" min="0" step="0.001">
+                <span class="sync-separator">kg</span>
+              </div>
+            </div>
+          </div>
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Stock actual</label>
+              <div class="sync-group">
+                <input type="number" class="form-control" id="itemStockG" placeholder="0" min="0" step="0.1">
+                <span class="sync-separator">g</span>
+              </div>
+              <small class="text-muted">=</small>
+              <div class="sync-group mt-1">
+                <input type="number" class="form-control" id="itemStockKg" placeholder="0" min="0" step="0.001">
+                <span class="sync-separator">kg</span>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Stock mínimo</label>
+              <div class="sync-group">
+                <input type="number" class="form-control" id="itemMinimoG" placeholder="0" min="0" step="0.1">
+                <span class="sync-separator">g</span>
+              </div>
+              <small class="text-muted">=</small>
+              <div class="sync-group mt-1">
+                <input type="number" class="form-control" id="itemMinimoKg" placeholder="0" min="0" step="0.001">
+                <span class="sync-separator">kg</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- UNIDAD: Solo campo de unidades -->
+        <div id="sectionUnidad" style="display:none;">
+          <div class="row g-3 mb-3">
+            <div class="col-md-4">
+              <label class="form-label">Stock actual (unidades)</label>
+              <input type="number" class="form-control" id="itemStockUnidad" placeholder="0" min="0" step="1">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Porción estándar (unidades)</label>
+              <input type="number" class="form-control" id="itemPorcionUnidad" placeholder="1" min="1" step="1">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Stock mínimo (unidades)</label>
+              <input type="number" class="form-control" id="itemMinimoUnidad" placeholder="0" min="0" step="1">
+            </div>
+          </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-md-4">
+            <label class="form-label">Precio de costo ($)</label>
+            <div class="input-group">
+              <span class="input-group-text">$</span>
+              <input type="number" class="form-control" id="itemPrecio" placeholder="18.99" min="0" step="0.01">
+            </div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Proveedor</label>
+            <input type="text" class="form-control" id="itemProveedor" placeholder="Ej: Republic National">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Referencia/Factura</label>
+            <input type="text" class="form-control" id="itemReferencia" placeholder="Ej: INV-001234">
+          </div>
+        </div>
+        <div class="row g-3 mb-3">
+          <div class="col-md-12">
+            <label class="form-label">Observaciones</label>
+            <input type="text" class="form-control" id="itemObs" placeholder="Notas adicionales">
+          </div>
+        </div>
+        <div class="alert alert-info small" id="previewPorciones">
+          <i class="fas fa-info-circle me-1"></i>Completa los campos para ver el preview de porciones.
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button class="btn btn-gold" onclick="guardarItem()">
+          <i class="fas fa-save me-1"></i>Guardar
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Modal Ajuste de Stock ──────────────────────────── -->
+<div class="modal fade" id="modalAjuste" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header bg-navy text-white">
+        <h5 class="modal-title">Ajuste de Stock</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="itemAjusteId">
+
+        <div class="mb-3">
+          <label class="form-label text-muted small">Ítem</label>
+          <div class="fw-semibold" id="ajusteItemNombre">—</div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label text-muted small">Stock Actual</label>
+          <div class="fw-semibold" id="ajusteStockActual">—</div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label modal-label-required">Tipo de Movimiento</label>
+          <div class="btn-group-vertical w-100">
+            <input type="radio" class="btn-check" name="tipoMovimiento" id="radEntrada" value="entrada">
+            <label class="btn btn-outline-success text-start" for="radEntrada">
+              <i class="fas fa-arrow-down me-2"></i><strong>Entrada</strong> (Compra/Ingreso)
+            </label>
+            <input type="radio" class="btn-check" name="tipoMovimiento" id="radAjuste" value="ajuste">
+            <label class="btn btn-outline-primary text-start" for="radAjuste">
+              <i class="fas fa-balance-scale me-2"></i><strong>Ajuste</strong> (Corrección de inventario)
+            </label>
+            <input type="radio" class="btn-check" name="tipoMovimiento" id="radMerma" value="merma">
+            <label class="btn btn-outline-danger text-start" for="radMerma">
+              <i class="fas fa-trash me-2"></i><strong>Merma</strong> (Pérdida/Derrame)
+            </label>
+            <input type="radio" class="btn-check" name="tipoMovimiento" id="radConsumo" value="consumo">
+            <label class="btn btn-outline-warning text-start" for="radConsumo">
+              <i class="fas fa-fire me-2"></i><strong>Consumo</strong> (Uso en recetas)
+            </label>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label modal-label-required">Cantidad</label>
+          <div class="input-group">
+            <input type="number" class="form-control" id="ajusteCantidad" placeholder="0" min="0" step="0.01">
+            <span class="input-group-text" id="ajusteUnidad">ml</span>
+          </div>
+        </div>
+
+        <div class="mb-3" id="ajusteStockRealDiv" style="display:none;">
+          <label class="form-label">Stock Real Contado</label>
+          <div class="input-group">
+            <input type="number" class="form-control" id="ajusteStockReal" placeholder="0" min="0" step="0.01">
+            <span class="input-group-text" id="ajusteStockRealUnit">ml</span>
+          </div>
+          <small class="text-muted">Ingresa la cantidad que contaste fisicamente</small>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label modal-label-required">Motivo</label>
+          <input type="text" class="form-control" id="ajusteMotivo" placeholder="Ej: Compra a Republic National, Derrame, etc.">
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Referencia/Factura (opcional)</label>
+          <input type="text" class="form-control" id="ajusteReferencia" placeholder="Ej: INV-001234">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button class="btn btn-primary" onclick="guardarAjuste()">
+          <i class="fas fa-save me-1"></i>Guardar Movimiento
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Modal Ver Receta (detalle completo) ───────────── -->
+<div class="modal fade" id="modalReceta" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <div class="modal-header bg-navy text-white">
+        <h5 class="modal-title" id="recModalTitulo">Receta</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row g-3 mb-3">
+          <div class="col-md-4">
+            <label class="form-label text-muted small">Categoría</label>
+            <div class="fw-semibold" id="recCat"></div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label text-muted small">Precio de venta</label>
+            <div class="fw-semibold text-gold" id="recPrecio"></div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label text-muted small">Porciones disponibles</label>
+            <div class="fw-semibold" id="recPorciones"></div>
+          </div>
+        </div>
+        <h6 class="mb-3">Ingredientes</h6>
+        <div class="table-responsive mb-3">
+          <table class="table table-sm table-bordered">
+            <thead style="background:#f8f9fa">
+              <tr>
+                <th>Insumo</th><th class="text-end">Cant.</th><th>Unidad</th>
+                <th class="text-end">Costo/u</th><th class="text-end">Subtotal</th>
+                <th>Stock</th><th>Estado</th>
+              </tr>
+            </thead>
+            <tbody id="recIngTable"></tbody>
+          </table>
+        </div>
+        <div class="row justify-content-end">
+          <div class="col-md-6">
+            <div class="d-flex justify-content-between mb-1 small">
+              <span>Costo ingredientes:</span>
+              <strong id="recCosto"></strong>
+            </div>
+            <div class="d-flex justify-content-between mb-1 small">
+              <span>% Costo:</span>
+              <strong id="recPct"></strong>
+            </div>
+            <div class="d-flex justify-content-between small">
+              <span>Margen bruto:</span>
+              <strong class="text-success" id="recMargen"></strong>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container" class="toast-container-custom"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="assets/js/fenix.js?v=2026061701"></script>
+<script>
+// ── Auth Guard Fénix ───────────────────────────────────────
+(function(){
+  var s = FenixSession.get();
+  if (!s) { window.location.href = 'login.html'; return; }
+  document.addEventListener('DOMContentLoaded', function(){
+    var nombre = s.nombre || '';
+    var cargo  = s.cargo  || s.rol || '';
+    var avatar = s.avatar || '';
+    // Convención sb-* (etapas, menu, comandas, etc.)
+    var e; 
+    e = document.getElementById('sb-nombre');    if(e) e.textContent = nombre;
+    e = document.getElementById('sb-cargo');     if(e) e.textContent = cargo;
+    e = document.getElementById('sb-avatar');    if(e) e.textContent = avatar;
+    // Convención sidebar* (dashboard, reportes, etc.)
+    e = document.getElementById('sidebarNombre');    if(e) e.textContent = nombre;
+    e = document.getElementById('sidebarRolLabel');  if(e) e.textContent = cargo;
+    e = document.getElementById('sidebarAvatar');    if(e) e.textContent = avatar;
+    e = document.getElementById('topbarAvatar');     if(e) e.textContent = avatar;
+  });
+})();
+</script>
+<script>
+// ─────────────────────────────────────────────────────────
+//  CONSTANTES Y HELPERS DE CONVERSIÓN
+// ─────────────────────────────────────────────────────────
+const ML_PER_OZ = 29.5735;
+const OZ_PER_ML = 1 / 29.5735;
+
+function mlToOz(ml)  { return +(ml * OZ_PER_ML).toFixed(2); }
+function ozToMl(oz)  { return +(oz * ML_PER_OZ).toFixed(1); }
+function gToKg(g)    { return +(g / 1000).toFixed(3); }
+function kgToG(kg)   { return +(kg * 1000).toFixed(1); }
+
+function fmtVol(ml)  {
+  return `${fmtNum(ml)} ml <span class="text-muted small">/ ${fmtNum(mlToOz(ml))} oz</span>`;
+}
+function fmtPeso(g)  {
+  return `${fmtNum(g)} g <span class="text-muted small">/ ${fmtNum(gToKg(g))} kg</span>`;
+}
+
+function fmtNum(n) {
+  const v = parseFloat(n);
+  return Number.isInteger(v) ? v.toLocaleString() : v.toLocaleString('es-US',{minimumFractionDigits:0,maximumFractionDigits:2});
+}
+
+// ─────────────────────────────────────────────────────────
+//  ESTADO GLOBAL
+// ─────────────────────────────────────────────────────────
+let INVENTARIO = [];
+let RECETAS    = [];
+let MOVIMIENTOS = [];
+
+const PEDIDOS = [
+  { proveedor:'Local Drinks Inc.',  producto:'Aperol (6 botellas)',        cantidad:6, fecha:'2026-03-18', estado:'En camino' },
+  { proveedor:'Fresh Foods Co.',    producto:'Menta Fresca (4 manojos)',    cantidad:4, fecha:'2026-03-19', estado:'Pendiente' },
+  { proveedor:'Local Drinks Inc.',  producto:'Bourbon Premium (6 botellas)',cantidad:6, fecha:'2026-03-20', estado:'En camino' },
+];
+
+// ─────────────────────────────────────────────────────────
+//  CARGA INICIAL
+// ─────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', async () => {
+  actualizarReloj();
+  setInterval(actualizarReloj, 60000);
+  await Promise.all([cargarInventario(), cargarRecetas()]);
+  renderPedidos();
+  convertir();
+});
+
+function actualizarReloj() {
+  const el = document.getElementById('topbarTime');
+  if (el) el.textContent = new Date().toLocaleTimeString('es-US',{hour:'2-digit',minute:'2-digit'});
+}
+
+async function cargarInventario() {
+  const res = await FenixAPI.get('inventario.php');
+  INVENTARIO = res.data || [];
+  actualizarKPIs();
+  renderBebidas();
+  renderAlimentos();
+  await cargarMovimientos();
+}
+
+async function cargarRecetas() {
+  const res = await FenixAPI.get('recetas.php');
+  RECETAS = res.data || [];
+  document.getElementById('kpiRecetas').textContent = RECETAS.length;
+  renderRecetas();
+  renderFiltrosRecetas();
+  actualizarBadgeQuiebre();
+}
+
+async function cargarQuiebres() {
+  const res = await FenixAPI.get('recetas.php?scope=quiebre');
+  renderQuiebres(res.data || []);
+}
+
+async function cargarMovimientos() {
+  const res = await FenixAPI.get('movimientos.php?recientes=50');
+  MOVIMIENTOS = res.data || [];
+  renderMovimientos(MOVIMIENTOS);
+}
+
+// ─────────────────────────────────────────────────────────
+//  KPIs
+// ─────────────────────────────────────────────────────────
+function actualizarKPIs() {
+  const total    = INVENTARIO.length;
+  const alertas  = INVENTARIO.filter(i => parseFloat(i.stock_actual) < parseFloat(i.stock_minimo)).length;
+  const valor    = INVENTARIO.reduce((sum, i) => {
+    const stock = parseFloat(i.stock_actual) || 0;
+    const costo = parseFloat(i.precio_costo)  || 0;
+    const tipoUnidad = i.tipo_unidad;
+
+    // Para volumen: costo por oz; para peso: costo por g; para unidad: costo por unidad
+    let costoPorUnit = 0;
+    if (tipoUnidad === 'volumen') {
+      const oz = mlToOz(stock);
+      costoPorUnit = oz * (costo / 750 || 0); // Asume botella 750ml estándar
+    } else if (tipoUnidad === 'peso') {
+      costoPorUnit = stock * (costo / 500 || 0); // Asume envase 500g estándar
+    } else {
+      costoPorUnit = stock * costo;
+    }
+    return sum + costoPorUnit;
+  }, 0);
+
+  document.getElementById('kpiTotal').textContent  = total;
+  document.getElementById('kpiAlerta').textContent = alertas;
+  document.getElementById('kpiValor').textContent  = '$' + Math.round(valor).toLocaleString('es-US');
+  if (alertas > 0) {
+    document.getElementById('kpiAlertaTxt').innerHTML =
+      `<i class="fas fa-arrow-up"></i> Requieren restock`;
+  }
+}
+
+// ─────────────────────────────────────────────────────────
+//  RENDER TABLAS DE INVENTARIO
+// ─────────────────────────────────────────────────────────
+const CATS_BEBIDAS    = ['licores','cervezas','vinos'];
+const CATS_ALIMENTOS  = ['comida','mixers','limpieza','otros'];
+
+function renderBebidas() {
+  const items = INVENTARIO.filter(i => CATS_BEBIDAS.includes(i.categoria));
+  renderTablaInventario('tablaBebidas', items, 'bebidas');
+}
+
+function renderAlimentos() {
+  const items = INVENTARIO.filter(i => CATS_ALIMENTOS.includes(i.categoria));
+  renderTablaInventario('tablaAlimentos', items, 'alimentos');
+}
+
+function renderTablaInventario(tbodyId, items, tipo) {
+  const tb = document.getElementById(tbodyId);
+  if (!items.length) {
+    tb.innerHTML = '<tr><td colspan="9" class="text-center py-4 text-muted">Sin ítems en esta categoría</td></tr>';
+    return;
+  }
+  tb.innerHTML = items.map(it => {
+    const stock   = parseFloat(it.stock_actual)   || 0;
+    const minimo  = parseFloat(it.stock_minimo)   || 0;
+    const cap     = parseFloat(it.capacidad_total)|| 1;
+    const precio  = parseFloat(it.precio_costo)   || 0;
+    const porcion = parseFloat(it.porcion_std)    || 1;
+
+    const porciones   = Math.floor(stock / porcion);
+    let costoPorcion, stockDisplay, porcionDisplay, costDisplay;
+    let barClass = stock < minimo ? 'critical' : (stock / cap) > 0.7 ? 'ok' : 'warning';
+
+    if (tipo === 'bebidas') {
+      // Líquidos: mostrar oz principal
+      const oz = mlToOz(stock);
+      const capOz = mlToOz(cap);
+      const porcionOz = mlToOz(porcion);
+      costoPorcion = (precio / capOz) * porcionOz;
+      stockDisplay = `<strong>${fmtNum(oz)}</strong> oz<br><small class="text-muted">${fmtNum(stock)} ml</small>`;
+      porcionDisplay = `${fmtNum(porcionOz)} oz`;
+      costDisplay = `$${(precio / capOz).toFixed(4)}`;
+    } else {
+      // Alimentos: mostrar g principal
+      const kg = gToKg(stock);
+      const capKg = gToKg(cap);
+      const porcionKg = gToKg(porcion);
+      costoPorcion = (precio / cap) * porcion;
+      stockDisplay = `<strong>${fmtNum(stock)}</strong> g<br><small class="text-muted">${fmtNum(kg)} kg</small>`;
+      porcionDisplay = `${fmtNum(porcion)} g`;
+      costDisplay = `$${(precio / stock || 0).toFixed(4)}`;
+    }
+
+    const bajo        = stock < minimo;
+    const estadoBadge = bajo
+      ? `<span class="estado-bajo"><i class="fas fa-exclamation-circle me-1"></i>Bajo</span>`
+      : `<span class="estado-ok"><i class="fas fa-check-circle me-1"></i>Normal</span>`;
+
+    // Barra de stock visual
+    const maxPorciones = Math.floor(cap / porcion);
+    const pct = Math.min(100, Math.round((porciones / (maxPorciones || 1)) * 100));
+
+    return `<tr class="${bajo ? 'table-danger' : ''}">
+      <td><strong>${it.nombre}</strong><br>
+        <small class="text-muted">${it.proveedor || ''}</small></td>
+      <td><span class="badge bg-secondary text-capitalize">${it.categoria}</span></td>
+      <td>${stockDisplay}</td>
+      <td>${fmtNum(cap)} ${tipo === 'bebidas' ? 'ml' : 'g'}/envase</td>
+      <td>${porcionDisplay}</td>
+      <td>
+        <strong>${porciones}</strong> porciones
+        <div class="stock-bar ${barClass}" style="width:${pct}%"></div>
+      </td>
+      <td>${costDisplay}</td>
+      <td>${estadoBadge}</td>
+      <td class="text-center">
+        <button class="btn btn-sm btn-outline-primary me-1" onclick="editarItem(${it.id})" title="Editar">
+          <i class="fas fa-edit"></i>
+        </button>
+        <button class="btn btn-sm btn-outline-info" onclick="abrirModalAjuste(${it.id})" title="Ajustar Stock">
+          <i class="fas fa-balance-scale"></i>
+        </button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+// ─────────────────────────────────────────────────────────
+//  RENDER MOVIMIENTOS
+// ─────────────────────────────────────────────────────────
+function renderMovimientos(movimientos) {
+  const tb = document.getElementById('tablaMovimientos');
+  if (!movimientos.length) {
+    tb.innerHTML = '<tr><td colspan="8" class="text-center py-4 text-muted">Sin movimientos registrados</td></tr>';
+    return;
+  }
+
+  tb.innerHTML = movimientos.map(mov => {
+    const tipoBadgeMap = {
+      'entrada': '<span class="badge bg-success"><i class="fas fa-arrow-down me-1"></i>Entrada</span>',
+      'ajuste': '<span class="badge bg-primary"><i class="fas fa-balance-scale me-1"></i>Ajuste</span>',
+      'merma': '<span class="badge bg-danger"><i class="fas fa-trash me-1"></i>Merma</span>',
+      'consumo': '<span class="badge bg-warning text-dark"><i class="fas fa-fire me-1"></i>Consumo</span>'
+    };
+
+    return `<tr>
+      <td><small>${mov.fecha || '—'}</small></td>
+      <td><strong>${mov.item_nombre || '—'}</strong></td>
+      <td>${tipoBadgeMap[mov.tipo] || mov.tipo}</td>
+      <td>${fmtNum(mov.cantidad)} ${mov.unidad || 'unidad'}</td>
+      <td>${fmtNum(mov.stock_antes || 0)} ${mov.unidad || 'unidad'}</td>
+      <td>${fmtNum(mov.stock_despues || 0)} ${mov.unidad || 'unidad'}</td>
+      <td><small>${mov.motivo || '—'}</small></td>
+      <td><small>${mov.usuario || '—'}</small></td>
+    </tr>`;
+  }).join('');
+}
+
+// ─────────────────────────────────────────────────────────
+//  PEDIDOS
+// ─────────────────────────────────────────────────────────
+function renderPedidos() {
+  const tb = document.getElementById('tablaPedidos');
+  tb.innerHTML = PEDIDOS.map(p => {
+    const estadoBadge = p.estado === 'En camino'
+      ? `<span class="badge bg-info">${p.estado}</span>`
+      : `<span class="badge bg-warning text-dark">${p.estado}</span>`;
+    return `<tr>
+      <td>${p.proveedor}</td><td>${p.producto}</td>
+      <td>${p.cantidad}</td><td>${p.fecha}</td>
+      <td>${estadoBadge}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ─────────────────────────────────────────────────────────
+//  RECETAS & COSTEO
+// ─────────────────────────────────────────────────────────
+function renderFiltrosRecetas() {
+  const sel = document.getElementById('filtroRecetas');
+  const cats = [...new Set(RECETAS.map(r => r.categoria))].sort();
+  cats.forEach(c => {
+    const o = document.createElement('option');
+    o.value = c; o.textContent = c;
+    sel.appendChild(o);
+  });
+}
+
+function renderRecetas() {
+  const container = document.getElementById('recetasContainer');
+  const filtro    = document.getElementById('filtroRecetas').value;
+  const orden     = document.getElementById('ordenRecetas').value;
+
+  let lista = filtro ? RECETAS.filter(r => r.categoria === filtro) : [...RECETAS];
+
+  // Ordenar
+  lista.sort((a, b) => {
+    if (orden === 'costo_pct') return a.costo_pct - b.costo_pct;
+    if (orden === 'margen')    return b.margen - a.margen;
+    if (orden === 'porciones') return b.porciones_disponibles - a.porciones_disponibles;
+    return a.nombre.localeCompare(b.nombre);
+  });
+
+  if (!lista.length) {
+    container.innerHTML = '<div class="col-12 text-center py-5 text-muted">No hay recetas con costeo disponible</div>';
+    return;
+  }
+
+  container.innerHTML = lista.map(r => {
+    const pct    = r.costo_pct;
+    const bdgCls = pct <= 20 ? 'cost-green' : pct <= 32 ? 'cost-yellow' : 'cost-red';
+    const mgnCls = r.margen >= 10 ? 'text-success' : r.margen >= 6 ? 'text-warning' : 'text-danger';
+
+    // Badge quiebre
+    let alertaBadge = '';
+    if (r.en_quiebre)     alertaBadge = `<span class="badge bg-danger ms-1">Sin stock</span>`;
+    else if (r.en_alerta) alertaBadge = `<span class="badge bg-warning text-dark ms-1">Alerta stock</span>`;
+
+    // Porción display
+    const por = r.porciones_disponibles === 0
+      ? '<span class="text-danger fw-bold">0 — no disponible</span>'
+      : `<span class="${r.porciones_disponibles < 5 ? 'text-warning' : 'text-success'} fw-semibold">${r.porciones_disponibles} disponibles</span>`;
+
+    return `<div class="col-md-6 col-lg-4">
+      <div class="section-card receta-card h-100 ${r.en_quiebre ? 'quiebre-card' : r.en_alerta ? 'alerta-card' : ''}">
+        <div class="section-body">
+          <h6 class="mb-2">${r.nombre} ${alertaBadge}</h6>
+          <div class="mb-2">
+            <span class="badge bg-info">${r.categoria}</span>
+            <span class="badge ${bdgCls} ms-1">${pct}% costo</span>
+          </div>
+          <div class="small mb-2">
+            <div class="d-flex justify-content-between mb-1">
+              <span>Precio Venta:</span>
+              <strong class="text-gold">$${r.precio}</strong>
+            </div>
+            <div class="d-flex justify-content-between mb-1">
+              <span>Costo Receta:</span>
+              <strong>$${r.costo_receta.toFixed(2)}</strong>
+            </div>
+            <div class="d-flex justify-content-between mb-1">
+              <span>Margen Bruto:</span>
+              <strong class="${mgnCls}">$${r.margen.toFixed(2)}</strong>
+            </div>
+            <div class="d-flex justify-content-between">
+              <span>Porciones:</span>
+              ${por}
+            </div>
+          </div>
+          <div class="d-grid gap-2 mt-3">
+            <button class="btn btn-sm btn-outline-navy" onclick="verReceta(${r.id})">
+              <i class="fas fa-eye me-1"></i>Ver Detalle
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ─────────────────────────────────────────────────────────
+//  QUIEBRES DE STOCK
+// ─────────────────────────────────────────────────────────
+function actualizarBadgeQuiebre() {
+  const riesgo = RECETAS.filter(r => r.en_quiebre || r.en_alerta).length;
+  const badge  = document.getElementById('badgeQuiebre');
+  if (riesgo > 0) {
+    badge.textContent = riesgo;
+    badge.style.display = 'inline-block';
+  } else {
+    badge.style.display = 'none';
+  }
+}
+
+// Cargar quiebres al entrar al tab
+document.querySelector('[data-bs-target="#tab-quiebre"]').addEventListener('shown.bs.tab', cargarQuiebres);
+
+function renderQuiebres(quiebres) {
+  const resumen = document.getElementById('quiebreResumen');
+  const cont    = document.getElementById('quiebreContainer');
+
+  if (!quiebres.length) {
+    resumen.className = 'alert alert-success';
+    resumen.innerHTML = '<i class="fas fa-check-circle me-2"></i><strong>¡Sin quiebres!</strong> Todos los ingredientes están por encima del stock mínimo.';
+    cont.innerHTML = '';
+    return;
+  }
+
+  const sinStock  = quiebres.filter(r => r.en_quiebre).length;
+  const enAlerta  = quiebres.filter(r => !r.en_quiebre && r.en_alerta).length;
+
+  resumen.className = 'alert alert-warning';
+  resumen.innerHTML = `
+    <i class="fas fa-exclamation-triangle me-2"></i>
+    <strong>${quiebres.length} recetas afectadas:</strong>
+    ${sinStock > 0 ? `<span class="badge bg-danger ms-2">${sinStock} sin stock</span>` : ''}
+    ${enAlerta > 0 ? `<span class="badge bg-warning text-dark ms-1">${enAlerta} en alerta</span>` : ''}
+  `;
+
+  cont.innerHTML = quiebres.map(r => {
+    const cls   = r.en_quiebre ? 'quiebre-card' : 'alerta-card';
+    const icon  = r.en_quiebre ? '🔴' : '🟡';
+    const label = r.en_quiebre ? 'SIN STOCK' : 'ALERTA';
+    const bdgCls= r.en_quiebre ? 'bg-danger' : 'bg-warning text-dark';
+
+    const ingsHtml = r.ingredientes.map(ing => {
+      const pct    = ing.porciones_posibles;
+      const cls2   = ing.en_quiebre ? 'ing-danger' : ing.en_alerta ? 'ing-warn' : 'ing-ok';
+      const icon2  = ing.en_quiebre ? '❌' : ing.en_alerta ? '⚠️' : '✅';
+      return `<tr class="small">
+        <td>${icon2} <span class="${cls2}">${ing.nombre}</span></td>
+        <td class="text-end">${ing.cantidad} ${ing.unidad}</td>
+        <td class="text-end ${cls2}">${ing.stock_actual} ${ing.unidad}</td>
+        <td class="text-end">${ing.stock_minimo} ${ing.unidad}</td>
+        <td class="text-end fw-semibold ${cls2}">${pct} srv</td>
+      </tr>`;
+    }).join('');
+
+    return `<div class="section-card mb-3 ${cls}">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <div>
+          <h6 class="mb-0">${icon} ${r.nombre}</h6>
+          <small class="text-muted">${r.categoria} · $${r.precio} venta</small>
+        </div>
+        <div>
+          <span class="badge ${bdgCls}">${label}</span>
+          <span class="ms-2 small text-muted">${r.porciones_disponibles} porciones posibles</span>
+        </div>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-sm mb-0">
+          <thead style="background:#f8f9fa"><tr>
+            <th>Ingrediente</th><th class="text-end">Necesita</th>
+            <th class="text-end">Stock</th><th class="text-end">Mínimo</th>
+            <th class="text-end">Servicios</th>
+          </tr></thead>
+          <tbody>${ingsHtml}</tbody>
+        </table>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ─────────────────────────────────────────────────────────
+//  VER RECETA (modal)
+// ─────────────────────────────────────────────────────────
+function verReceta(id) {
+  const r = RECETAS.find(x => x.id === id);
+  if (!r) return;
+
+  document.getElementById('recModalTitulo').textContent = r.nombre;
+  document.getElementById('recCat').textContent    = r.categoria;
+  document.getElementById('recPrecio').textContent = '$' + r.precio;
+  document.getElementById('recPorciones').textContent = r.porciones_disponibles + (r.en_quiebre ? ' ⚠️' : '');
+  document.getElementById('recCosto').textContent  = '$' + r.costo_receta.toFixed(2);
+  document.getElementById('recPct').textContent    = r.costo_pct + '%';
+  document.getElementById('recMargen').textContent = '$' + r.margen.toFixed(2);
+
+  const tbody = document.getElementById('recIngTable');
+  tbody.innerHTML = r.ingredientes.map(ing => {
+    const costUnit = ing.capacidad_total > 0
+      ? (ing.precio_costo_unit || (ing.costo_ingrediente / ing.cantidad)).toFixed(4)
+      : '—';
+    const estadoHtml = ing.en_quiebre
+      ? '<span class="badge bg-danger">Sin stock</span>'
+      : ing.en_alerta
+        ? '<span class="badge bg-warning text-dark">Bajo mínimo</span>'
+        : '<span class="badge bg-success">OK</span>';
+
+    return `<tr>
+      <td>${ing.nombre}</td>
+      <td class="text-end">${ing.cantidad}</td>
+      <td>${ing.unidad}</td>
+      <td class="text-end">$${(ing.costo_ingrediente / ing.cantidad).toFixed(4)}</td>
+      <td class="text-end">$${ing.costo_ingrediente.toFixed(3)}</td>
+      <td>${ing.stock_actual} ${ing.unidad}</td>
+      <td>${estadoHtml}</td>
+    </tr>`;
+  }).join('');
+
+  new bootstrap.Modal(document.getElementById('modalReceta')).show();
+}
+
+// ─────────────────────────────────────────────────────────
+//  MODAL AGREGAR/EDITAR ÍTEM
+// ─────────────────────────────────────────────────────────
+function abrirModalItem(catDefault = 'licores') {
+  document.getElementById('modalItemTitulo').textContent = 'Agregar Ítem al Inventario';
+  document.getElementById('itemId').value     = '';
+  document.getElementById('itemNombre').value = '';
+  document.getElementById('itemCategoria').value = catDefault;
+  document.getElementById('itemPrecio').value    = '';
+  document.getElementById('itemProveedor').value = '';
+  document.getElementById('itemReferencia').value = '';
+  document.getElementById('itemObs').value       = '';
+
+  // Limpiar campos volumen
+  document.getElementById('itemCapacidadMl').value = '';
+  document.getElementById('itemCapacidadOz').value = '';
+  document.getElementById('itemPorcionMl').value = '';
+  document.getElementById('itemPorcionOz').value = '';
+  document.getElementById('itemStockMl').value = '';
+  document.getElementById('itemStockOz').value = '';
+  document.getElementById('itemMinimoMl').value = '';
+  document.getElementById('itemMinimoOz').value = '';
+
+  // Limpiar campos peso
+  document.getElementById('itemCapacidadG').value = '';
+  document.getElementById('itemCapacidadKg').value = '';
+  document.getElementById('itemPorcionG').value = '';
+  document.getElementById('itemPorcionKg').value = '';
+  document.getElementById('itemStockG').value = '';
+  document.getElementById('itemStockKg').value = '';
+  document.getElementById('itemMinimoG').value = '';
+  document.getElementById('itemMinimoKg').value = '';
+
+  // Limpiar campos unidad
+  document.getElementById('itemStockUnidad').value = '';
+  document.getElementById('itemPorcionUnidad').value = '';
+  document.getElementById('itemMinimoUnidad').value = '';
+
+  document.getElementById('rdVolumen').checked   = true;
+  actualizarUnidades();
+  new bootstrap.Modal(document.getElementById('modalItem')).show();
+}
+
+function editarItem(id) {
+  const it = INVENTARIO.find(x => x.id === id);
+  if (!it) return;
+  document.getElementById('modalItemTitulo').textContent = 'Editar Ítem';
+  document.getElementById('itemId').value       = it.id;
+  document.getElementById('itemNombre').value   = it.nombre;
+  document.getElementById('itemCategoria').value= it.categoria;
+  document.getElementById('itemPrecio').value   = it.precio_costo;
+  document.getElementById('itemProveedor').value= it.proveedor || '';
+  document.getElementById('itemReferencia').value= it.referencia || '';
+  document.getElementById('itemObs').value      = it.observaciones || '';
+
+  // Cargar datos según tipo
+  const tipoRadio = document.getElementById('rd' + it.tipo_unidad.charAt(0).toUpperCase() + it.tipo_unidad.slice(1));
+  if (tipoRadio) tipoRadio.checked = true;
+
+  if (it.tipo_unidad === 'volumen') {
+    const cap = parseFloat(it.capacidad_total) || 0;
+    const por = parseFloat(it.porcion_std) || 0;
+    const stock = parseFloat(it.stock_actual) || 0;
+    const minimo = parseFloat(it.stock_minimo) || 0;
+    document.getElementById('itemCapacidadMl').value = cap;
+    document.getElementById('itemCapacidadOz').value = mlToOz(cap);
+    document.getElementById('itemPorcionMl').value = por;
+    document.getElementById('itemPorcionOz').value = mlToOz(por);
+    document.getElementById('itemStockMl').value = stock;
+    document.getElementById('itemStockOz').value = mlToOz(stock);
+    document.getElementById('itemMinimoMl').value = minimo;
+    document.getElementById('itemMinimoOz').value = mlToOz(minimo);
+  } else if (it.tipo_unidad === 'peso') {
+    const cap = parseFloat(it.capacidad_total) || 0;
+    const por = parseFloat(it.porcion_std) || 0;
+    const stock = parseFloat(it.stock_actual) || 0;
+    const minimo = parseFloat(it.stock_minimo) || 0;
+    document.getElementById('itemCapacidadG').value = cap;
+    document.getElementById('itemCapacidadKg').value = gToKg(cap);
+    document.getElementById('itemPorcionG').value = por;
+    document.getElementById('itemPorcionKg').value = gToKg(por);
+    document.getElementById('itemStockG').value = stock;
+    document.getElementById('itemStockKg').value = gToKg(stock);
+    document.getElementById('itemMinimoG').value = minimo;
+    document.getElementById('itemMinimoKg').value = gToKg(minimo);
+  } else {
+    document.getElementById('itemStockUnidad').value = it.stock_actual;
+    document.getElementById('itemPorcionUnidad').value = it.porcion_std;
+    document.getElementById('itemMinimoUnidad').value = it.stock_minimo;
+  }
+
+  actualizarUnidades();
+  new bootstrap.Modal(document.getElementById('modalItem')).show();
+}
+
+function actualizarUnidades() {
+  const tipo = document.querySelector('input[name="tipoUnidad"]:checked')?.value || 'volumen';
+  document.getElementById('sectionVolumen').style.display = tipo === 'volumen' ? 'block' : 'none';
+  document.getElementById('sectionPeso').style.display = tipo === 'peso' ? 'block' : 'none';
+  document.getElementById('sectionUnidad').style.display = tipo === 'unidad' ? 'block' : 'none';
+}
+
+function sincVolumen(fuente, campo) {
+  const campos = {
+    'capacidad': { ml: 'itemCapacidadMl', oz: 'itemCapacidadOz' },
+    'porcion':   { ml: 'itemPorcionMl', oz: 'itemPorcionOz' },
+    'stock':     { ml: 'itemStockMl', oz: 'itemStockOz' },
+    'minimo':    { ml: 'itemMinimoMl', oz: 'itemMinimoOz' }
+  };
+
+  const ids = campos[campo];
+  const srcVal = parseFloat(document.getElementById(ids[fuente]).value) || 0;
+  const targetId = ids[fuente === 'ml' ? 'oz' : 'ml'];
+
+  if (fuente === 'ml') {
+    document.getElementById(targetId).value = srcVal > 0 ? mlToOz(srcVal) : '';
+  } else {
+    document.getElementById(targetId).value = srcVal > 0 ? ozToMl(srcVal) : '';
+  }
+}
+
+async function guardarItem() {
+  const id    = document.getElementById('itemId').value;
+  const tipo  = document.querySelector('input[name="tipoUnidad"]:checked')?.value || 'volumen';
+  let capacidad, porcion, stock, minimo;
+
+  if (tipo === 'volumen') {
+    // Usar valores en ml como base
+    capacidad = parseFloat(document.getElementById('itemCapacidadMl').value) || null;
+    porcion = parseFloat(document.getElementById('itemPorcionMl').value) || null;
+    stock = parseFloat(document.getElementById('itemStockMl').value) || 0;
+    minimo = parseFloat(document.getElementById('itemMinimoMl').value) || 0;
+  } else if (tipo === 'peso') {
+    // Usar valores en g como base
+    capacidad = parseFloat(document.getElementById('itemCapacidadG').value) || null;
+    porcion = parseFloat(document.getElementById('itemPorcionG').value) || null;
+    stock = parseFloat(document.getElementById('itemStockG').value) || 0;
+    minimo = parseFloat(document.getElementById('itemMinimoG').value) || 0;
+  } else {
+    capacidad = 1;
+    porcion = parseFloat(document.getElementById('itemPorcionUnidad').value) || 1;
+    stock = parseFloat(document.getElementById('itemStockUnidad').value) || 0;
+    minimo = parseFloat(document.getElementById('itemMinimoUnidad').value) || 0;
+  }
+
+  const payload = {
+    nombre:          document.getElementById('itemNombre').value.trim(),
+    categoria:       document.getElementById('itemCategoria').value,
+    tipo_unidad:     tipo,
+    unidad:          tipo === 'volumen' ? 'ml' : tipo === 'peso' ? 'g' : 'unidad',
+    capacidad_total: capacidad,
+    stock_actual:    stock,
+    stock_minimo:    minimo,
+    porcion_std:     porcion,
+    porcion_unidad:  tipo === 'volumen' ? 'ml' : tipo === 'peso' ? 'g' : 'unidad',
+    precio_costo:    parseFloat(document.getElementById('itemPrecio').value)   || 0,
+    proveedor:       document.getElementById('itemProveedor').value.trim(),
+    referencia:      document.getElementById('itemReferencia').value.trim(),
+    observaciones:   document.getElementById('itemObs').value.trim(),
+  };
+
+  if (!payload.nombre) { showToast('El nombre es requerido','warning'); return; }
+
+  let res;
+  if (id) {
+    res = await FenixAPI.put(`inventario.php?id=${id}`, payload);
+  } else {
+    res = await FenixAPI.post('inventario.php', payload);
+  }
+
+  if (res.ok) {
+    bootstrap.Modal.getInstance(document.getElementById('modalItem')).hide();
+    showToast(id ? 'Ítem actualizado' : 'Ítem creado', 'success');
+    await cargarInventario();
+    await cargarRecetas();
+  } else {
+    showToast(res.msg || 'Error al guardar', 'danger');
+  }
+}
+
+// ─────────────────────────────────────────────────────────
+//  MODAL AJUSTE DE STOCK
+// ─────────────────────────────────────────────────────────
+function abrirModalAjuste(id) {
+  const it = INVENTARIO.find(x => x.id === id);
+  if (!it) return;
+
+  document.getElementById('itemAjusteId').value = id;
+  document.getElementById('ajusteItemNombre').textContent = it.nombre;
+
+  // Mostrar stock actual
+  let stockDisplay;
+  if (it.tipo_unidad === 'volumen') {
+    const oz = mlToOz(parseFloat(it.stock_actual) || 0);
+    stockDisplay = `${fmtNum(it.stock_actual)} ml (${fmtNum(oz)} oz)`;
+    document.getElementById('ajusteUnidad').textContent = 'ml';
+    document.getElementById('ajusteStockRealUnit').textContent = 'ml';
+  } else if (it.tipo_unidad === 'peso') {
+    const kg = gToKg(parseFloat(it.stock_actual) || 0);
+    stockDisplay = `${fmtNum(it.stock_actual)} g (${fmtNum(kg)} kg)`;
+    document.getElementById('ajusteUnidad').textContent = 'g';
+    document.getElementById('ajusteStockRealUnit').textContent = 'g';
+  } else {
+    stockDisplay = `${fmtNum(it.stock_actual)} unidades`;
+    document.getElementById('ajusteUnidad').textContent = 'unidades';
+    document.getElementById('ajusteStockRealUnit').textContent = 'unidades';
+  }
+  document.getElementById('ajusteStockActual').textContent = stockDisplay;
+
+  // Limpiar campos
+  document.getElementById('ajusteCantidad').value = '';
+  document.getElementById('ajusteStockReal').value = '';
+  document.getElementById('ajusteMotivo').value = '';
+  document.getElementById('ajusteReferencia').value = '';
+  document.getElementById('radEntrada').checked = true;
+  document.getElementById('ajusteStockRealDiv').style.display = 'none';
+
+  new bootstrap.Modal(document.getElementById('modalAjuste')).show();
+}
+
+// Mostrar/ocultar campo stock real al cambiar tipo
+document.querySelectorAll('input[name="tipoMovimiento"]').forEach(radio => {
+  radio.addEventListener('change', (e) => {
+    document.getElementById('ajusteStockRealDiv').style.display =
+      e.target.value === 'ajuste' ? 'block' : 'none';
+  });
+});
+
+async function guardarAjuste() {
+  const itemId = document.getElementById('itemAjusteId').value;
+  const tipo = document.querySelector('input[name="tipoMovimiento"]:checked')?.value || 'entrada';
+  const cantidad = parseFloat(document.getElementById('ajusteCantidad').value) || 0;
+  const motivo = document.getElementById('ajusteMotivo').value.trim();
+  const referencia = document.getElementById('ajusteReferencia').value.trim();
+  const stockReal = document.getElementById('ajusteStockReal').value;
+
+  if (!cantidad) {
+    showToast('Ingresa una cantidad', 'warning');
+    return;
+  }
+  if (!motivo) {
+    showToast('Ingresa un motivo', 'warning');
+    return;
+  }
+  if (tipo === 'ajuste' && !stockReal) {
+    showToast('Para ajustes, ingresa el stock real contado', 'warning');
+    return;
+  }
+
+  const payload = {
+    item_id: itemId,
+    tipo: tipo,
+    cantidad: cantidad,
+    motivo: motivo,
+    referencia: referencia || null,
+    stock_real: tipo === 'ajuste' ? parseFloat(stockReal) : null
+  };
+
+  const res = await FenixAPI.post('movimientos.php', payload);
+
+  if (res.ok) {
+    bootstrap.Modal.getInstance(document.getElementById('modalAjuste')).hide();
+    showToast('Movimiento registrado', 'success');
+    await cargarInventario();
+    await cargarMovimientos();
+  } else {
+    showToast(res.msg || 'Error al guardar movimiento', 'danger');
+  }
+}
+
+// ─────────────────────────────────────────────────────────
+//  CONVERSOR DE MEDIDAS
+// ─────────────────────────────────────────────────────────
+function convertir() {
+  const val  = parseFloat(document.getElementById('convValor').value) || 0;
+  const unid = document.getElementById('convUnidad').value;
+
+  // Conversiones a ml (base volumen) y g (base peso)
+  const toMl = { ml:1, oz:29.5735, cl:10, L:1000 };
+  const toG = { g:1, kg:1000, lb:453.592 };
+
+  const result = document.getElementById('convResult');
+
+  let html = '';
+  if (['ml','oz','cl','L'].includes(unid)) {
+    const ml = val * (toMl[unid] || 1);
+    html = ['ml','oz','cl','L'].map(u => `
+      <div class="conversion-item">
+        <div class="conversion-value">${(ml / (toMl[u] || 1)).toFixed(u==='L'?3:2)}</div>
+        <div class="conversion-label">${u}</div>
+      </div>`).join('');
+  } else {
+    const g = val * (toG[unid] || 1);
+    html = ['g','kg','lb'].map(u => `
+      <div class="conversion-item">
+        <div class="conversion-value">${(g / (toG[u] || 1)).toFixed(u==='lb'?2:3)}</div>
+        <div class="conversion-label">${u}</div>
+      </div>`).join('');
+  }
+
+  result.innerHTML = html;
+}
+</script>
+</body>
+</html>

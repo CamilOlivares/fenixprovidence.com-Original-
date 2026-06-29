@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fénix Coffee &amp; Lounge — Acceso</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <link href="assets/css/fenix.css" rel="stylesheet">
+  <style>
+    body { background: linear-gradient(135deg, #1F3864 0%, #141F38 60%, #0d1627 100%); min-height:100vh; }
+
+    .login-bg-circles { position:fixed; inset:0; overflow:hidden; pointer-events:none; }
+    .circle { position:absolute; border-radius:50%; opacity:.06; background:#C9A84C; }
+    .c1 { width:400px; height:400px; top:-80px;  right:-80px; }
+    .c2 { width:250px; height:250px; bottom:80px; left:-60px; }
+    .c3 { width:150px; height:150px; top:40%;    left:30%; }
+
+    .login-page { display:flex; align-items:center; justify-content:center; min-height:100vh; padding:24px; }
+    .login-card {
+      background:#fff; border-radius:20px; padding:40px 36px; width:100%; max-width:440px;
+      box-shadow: 0 24px 60px rgba(0,0,0,.35);
+    }
+    .login-logo  { text-align:center; margin-bottom:28px; }
+    .logo-text   { font-size:2rem; font-weight:900; color:var(--navy); letter-spacing:2px; }
+    .logo-sub    { color:#6b7280; font-size:.85rem; letter-spacing:.5px; margin-top:4px; }
+    .divider-gold{ height:3px; background:var(--gold); border-radius:2px; }
+
+    /* Botones de acceso rápido */
+    .role-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px; }
+    .role-btn  {
+      display:flex; align-items:center; gap:8px;
+      padding:10px 12px; border-radius:10px; border:1.5px solid #e2e8f0;
+      background:#fff; cursor:pointer; transition:.18s; font-size:.82rem; font-weight:600; color:#374151;
+      text-align:left;
+    }
+    .role-btn:hover    { border-color:var(--gold); background:#fffbf0; color:var(--navy); }
+    .role-btn.selected { border-color:var(--gold); background:rgba(201,168,76,.12); color:var(--navy); }
+    .role-btn .role-icon {
+      width:32px; height:32px; border-radius:8px; display:flex; align-items:center;
+      justify-content:center; font-size:.9rem; flex-shrink:0;
+    }
+    .ri-admin     { background:rgba(31,56,100,.12);  color:#1F3864; }
+    .ri-manager   { background:rgba(99,102,241,.12); color:#6366f1; }
+    .ri-bartender { background:rgba(20,184,166,.12); color:#0d9488; }
+    .ri-mesero    { background:rgba(245,158,11,.12); color:#d97706; }
+    .ri-cocinero  { background:rgba(239,68,68,.12);  color:#dc2626; }
+    .ri-host      { background:rgba(168,85,247,.12); color:#9333ea; }
+
+    /* Banner sesión activa */
+    .session-banner {
+      background:rgba(201,168,76,.1); border:1px solid rgba(201,168,76,.4);
+      border-radius:10px; padding:10px 14px; margin-bottom:20px;
+      display:flex; align-items:center; gap:10px; font-size:.82rem;
+    }
+
+    /* Indicador de conexión */
+    .api-status { display:flex; align-items:center; gap:6px; font-size:.72rem; }
+    .api-dot    { width:7px; height:7px; border-radius:50%; background:#6b7280; }
+    .api-dot.online  { background:#22c55e; box-shadow:0 0 0 2px rgba(34,197,94,.25); }
+    .api-dot.offline { background:#ef4444; box-shadow:0 0 0 2px rgba(239,68,68,.25); }
+    .api-dot.checking{ background:#f59e0b; animation:pulse .8s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+    .login-spinner { display:none; }
+  </style>
+</head>
+<body>
+
+<div class="login-bg-circles">
+  <div class="circle c1"></div><div class="circle c2"></div><div class="circle c3"></div>
+</div>
+
+<div class="login-page">
+  <div class="login-card">
+
+    <!-- Logo -->
+    <div class="login-logo">
+      <div class="logo-text">🦅 FÉNIX</div>
+      <div class="logo-sub">Coffee &amp; Lounge · Sistema de Gestión</div>
+      <div class="divider-gold mt-3" style="width:60px;margin:10px auto 0;"></div>
+    </div>
+
+    <!-- Banner sesión activa -->
+    <div id="bannerSesion" class="session-banner d-none">
+      <i class="fas fa-circle-check" style="color:var(--gold)"></i>
+      <div>Sesión activa como <strong id="bannerNombre"></strong>.
+        <a href="dashboard.html" class="ms-1 text-decoration-none fw-bold" style="color:var(--navy)">Ir al sistema →</a>
+        <span class="text-muted mx-1">·</span>
+        <a href="#" id="linkCerrarSesion" class="text-decoration-none text-danger" style="font-size:.78rem">Cerrar sesión</a>
+      </div>
+    </div>
+
+    <!-- Formulario -->
+    <form id="loginForm" novalidate>
+      <div class="mb-3">
+        <label class="form-label fw-semibold text-navy small">Usuario / Email</label>
+        <div class="input-group">
+          <span class="input-group-text bg-light border-end-0"><i class="fas fa-user text-navy"></i></span>
+          <input type="email" class="form-control border-start-0" id="loginUser"
+                 placeholder="usuario@fenix.com" autocomplete="email" required>
+        </div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label fw-semibold text-navy small">Contraseña</label>
+        <div class="input-group">
+          <span class="input-group-text bg-light border-end-0"><i class="fas fa-lock text-navy"></i></span>
+          <input type="password" class="form-control border-start-0 border-end-0" id="loginPass"
+                 placeholder="••••••••" autocomplete="current-password" required>
+          <button class="btn btn-light border" type="button" onclick="togglePass()" tabindex="-1">
+            <i class="fas fa-eye" id="eyeIcon"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="api-status">
+          <div class="api-dot checking" id="apiDot"></div>
+          <span id="apiLabel" class="text-muted">Verificando servidor...</span>
+        </div>
+        <a href="#" class="small text-navy text-decoration-none">¿Olvidaste tu contraseña?</a>
+      </div>
+
+      <!-- Error -->
+      <div id="loginError" class="alert alert-danger py-2 small d-none" role="alert">
+        <i class="fas fa-exclamation-circle me-2"></i><span id="loginErrorMsg">Credenciales incorrectas.</span>
+      </div>
+
+      <button type="submit" class="btn btn-gold w-100 py-2 fw-bold" id="btnLogin">
+        <span id="btnLoginText"><i class="fas fa-sign-in-alt me-2"></i>Ingresar al Sistema</span>
+        <span class="login-spinner" id="btnLoginSpinner">
+          <span class="spinner-border spinner-border-sm me-2"></span>Verificando...
+        </span>
+      </button>
+    </form>
+
+    <hr class="my-4">
+
+    <!-- Acceso rápido por rol -->
+    <div>
+      <p class="small text-muted mb-2 text-center fw-semibold">⚡ Acceso rápido</p>
+      <p class="small text-muted mb-3 text-center" style="font-size:.74rem">Contraseña: <code>fenix2026</code></p>
+      <div class="role-grid" id="roleGrid">
+        <button type="button" class="role-btn" onclick="selectRole('admin','rene@fenix.com','René Toro')">
+          <div class="role-icon ri-admin"><i class="fas fa-crown"></i></div>
+          <div><div>Administrador</div><div class="text-muted" style="font-size:.72rem;font-weight:400">René Toro</div></div>
+        </button>
+        <button type="button" class="role-btn" onclick="selectRole('manager','maria@fenix.com','María González')">
+          <div class="role-icon ri-manager"><i class="fas fa-briefcase"></i></div>
+          <div><div>Manager</div><div class="text-muted" style="font-size:.72rem;font-weight:400">María González</div></div>
+        </button>
+        <button type="button" class="role-btn" onclick="selectRole('bartender','carlos@fenix.com','Carlos Vega')">
+          <div class="role-icon ri-bartender"><i class="fas fa-cocktail"></i></div>
+          <div><div>Bartender</div><div class="text-muted" style="font-size:.72rem;font-weight:400">Carlos Vega</div></div>
+        </button>
+        <button type="button" class="role-btn" onclick="selectRole('mesero','ana@fenix.com','Ana Martínez')">
+          <div class="role-icon ri-mesero"><i class="fas fa-concierge-bell"></i></div>
+          <div><div>Mesero</div><div class="text-muted" style="font-size:.72rem;font-weight:400">Ana Martínez</div></div>
+        </button>
+        <button type="button" class="role-btn" onclick="selectRole('cocinero','pedro@fenix.com','Pedro Rojas')">
+          <div class="role-icon ri-cocinero"><i class="fas fa-utensils"></i></div>
+          <div><div>Cocinero</div><div class="text-muted" style="font-size:.72rem;font-weight:400">Pedro Rojas</div></div>
+        </button>
+        <button type="button" class="role-btn" onclick="selectRole('host','sofia@fenix.com','Sofía Herrera')">
+          <div class="role-icon ri-host"><i class="fas fa-door-open"></i></div>
+          <div><div>Host</div><div class="text-muted" style="font-size:.72rem;font-weight:400">Sofía Herrera</div></div>
+        </button>
+      </div>
+    </div>
+
+    <p class="text-center text-muted mt-4 mb-0" style="font-size:.72rem">
+      Fénix Coffee &amp; Lounge · v3.0 · PHP 8.4 + MySQL
+    </p>
+  </div>
+</div>
+
+<div id="toast-container" class="toast-container-custom"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="assets/js/fenix.js?v=2026061701"></script>
+<script>
+// ============================================================
+//  LOGIN — Fénix v3.0  (API PHP + fallback localStorage)
+// ============================================================
+
+const PASS_DEMO = 'fenix2026';
+let   apiOnline = false;
+
+// ── Verificar estado del servidor ────────────────────────────
+async function checkApi() {
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 4000);
+    const r = await fetch(FenixAPI.base + 'auth.php?action=me', {
+      credentials: 'include',
+      signal: controller.signal
+    });
+    clearTimeout(timer);
+    const data = await r.json();
+    apiOnline = true;
+    setApiDot('online', 'Servidor conectado');
+
+    // Si hay sesión activa en el servidor → mostrar banner
+    if (data.ok && data.data) {
+      const s = data.data;
+      FenixSession.save(s.email || s.id, s); // sincronizar localStorage
+      showBanner(s);
+    } else {
+      // Sin sesión en servidor, chequear localStorage
+      checkLocalSession();
+    }
+  } catch {
+    apiOnline = false;
+    setApiDot('offline', 'Modo sin conexión');
+    checkLocalSession();
+  }
+}
+
+function setApiDot(state, label) {
+  document.getElementById('apiDot').className   = `api-dot ${state}`;
+  document.getElementById('apiLabel').textContent = label;
+}
+
+function checkLocalSession() {
+  const s = FenixSession.get();
+  if (s) showBanner(s);
+}
+
+function showBanner(s) {
+  const ROL = FenixSession.ROL_LABEL || {};
+  document.getElementById('bannerSesion').classList.remove('d-none');
+  document.getElementById('bannerNombre').textContent =
+    s.nombre + (ROL[s.rol] ? ' · ' + ROL[s.rol] : '');
+}
+
+document.getElementById('linkCerrarSesion').addEventListener('click', async (e) => {
+  e.preventDefault();
+  if (apiOnline) {
+    try { await fetch(FenixAPI.base + 'auth.php?action=logout', { method:'POST', credentials:'include' }); } catch {}
+  }
+  FenixSession.clearLocal();
+  document.getElementById('bannerSesion').classList.add('d-none');
+});
+
+// ── Selección rápida de rol ───────────────────────────────────
+function selectRole(rol, email, nombre) {
+  document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('selected'));
+  event.currentTarget.classList.add('selected');
+  document.getElementById('loginUser').value = email;
+  document.getElementById('loginPass').value = PASS_DEMO;
+  document.getElementById('loginError').classList.add('d-none');
+  setTimeout(() => submitLogin(email, PASS_DEMO), 180);
+}
+
+// ── Toggle contraseña ─────────────────────────────────────────
+function togglePass() {
+  const p = document.getElementById('loginPass');
+  const i = document.getElementById('eyeIcon');
+  p.type = p.type === 'password' ? 'text' : 'password';
+  i.className = p.type === 'password' ? 'fas fa-eye' : 'fas fa-eye-slash';
+}
+
+// ── Submit formulario ─────────────────────────────────────────
+document.getElementById('loginForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const email = document.getElementById('loginUser').value.trim().toLowerCase();
+  const pass  = document.getElementById('loginPass').value;
+  if (!email || !pass) return;
+  submitLogin(email, pass);
+});
+
+// ── Lógica principal de login ─────────────────────────────────
+async function submitLogin(email, password) {
+  setLoading(true);
+  hideError();
+
+  if (apiOnline) {
+    // ── Autenticación real contra PHP/MySQL ──
+    try {
+      const res = await fetch(FenixAPI.base + 'auth.php?action=login', {
+        method:      'POST',
+        credentials: 'include',
+        headers:     { 'Content-Type': 'application/json' },
+        body:        JSON.stringify({ email, password }),
+      });
+      const data = await res.json();
+      if (data.ok) {
+        FenixSession.save(data.data.email, data.data);
+        goToDashboard();
+        return;
+      }
+      showError(data.error || 'Credenciales incorrectas.');
+    } catch (err) {
+      showError('No se pudo conectar al servidor. Intenta de nuevo.');
+    }
+  } else {
+    // ── Fallback: autenticación local (demo offline) ──
+    const userData = FenixSession.USERS?.[email];
+    if (!userData) { showError('Usuario no encontrado.'); setLoading(false); return; }
+    if (password !== PASS_DEMO) { showError('Contraseña incorrecta. (Demo: fenix2026)'); setLoading(false); return; }
+    FenixSession.save(email, userData);
+    goToDashboard();
+    return;
+  }
+
+  setLoading(false);
+}
+
+function goToDashboard() {
+  setTimeout(() => { window.location.href = 'dashboard.html'; }, 700);
+}
+
+function setLoading(on) {
+  document.getElementById('btnLoginText').style.display    = on ? 'none'         : '';
+  document.getElementById('btnLoginSpinner').style.display = on ? 'inline-block'  : 'none';
+  document.getElementById('btnLogin').disabled = on;
+}
+
+function showError(msg) {
+  document.getElementById('loginErrorMsg').textContent = msg;
+  document.getElementById('loginError').classList.remove('d-none');
+  setLoading(false);
+}
+
+function hideError() {
+  document.getElementById('loginError').classList.add('d-none');
+}
+
+// ── Init ──────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', checkApi);
+</script>
+</body>
+</html>

@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reportes — Fénix Coffee &amp; Lounge</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <link href="assets/css/fenix.css" rel="stylesheet">
+</head>
+<body>
+
+<!-- ══════════════════ SIDEBAR ══════════════════ -->
+<div id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-title">🦅 FÉNIX</div>
+    <div class="brand-sub">Coffee &amp; Lounge · Providence RI</div>
+  </div>
+  <div class="sidebar-user">
+    <div class="user-avatar" id="sidebarAvatar">RT</div>
+    <div class="user-info d-flex flex-column">
+      <span id="sidebarNombre">René Toro</span>
+      <small id="sidebarRolLabel">Admin / Asesor Matriz</small>
+    </div>
+  </div>
+  <nav>
+    <div class="nav-section">📋 Proyecto Fénix</div>
+    <a href="dashboard.html"     class="nav-link"><i class="fas fa-th-large"></i>Dashboard</a>
+    <a href="proyecto.html"      class="nav-link"><i class="fas fa-project-diagram"></i>Resumen Proyecto</a>
+    <a href="etapas.html"        class="nav-link"><i class="fas fa-layer-group"></i>Etapas</a>
+    <a href="tareas.html"        class="nav-link"><i class="fas fa-tasks"></i>Tareas</a>
+    <a href="capex.html"         class="nav-link"><i class="fas fa-file-invoice-dollar"></i>CAPEX</a>
+
+    <div class="nav-section">🍸 Administración</div>
+    <a href="mesas.html"         class="nav-link"><i class="fas fa-chair"></i>Mesas</a>
+    <a href="comandas.html"      class="nav-link"><i class="fas fa-receipt"></i>Comandas</a>
+    <a href="menu.html"          class="nav-link"><i class="fas fa-utensils"></i>Menú</a>
+    <a href="inventario.html"    class="nav-link"><i class="fas fa-boxes"></i>Inventario</a>
+    <a href="proveedores.html"   class="nav-link"><i class="fas fa-truck"></i>Proveedores</a>
+    <a href="finanzas.html"      class="nav-link"><i class="fas fa-chart-line"></i>Finanzas</a>
+    <a href="gastos.html"        class="nav-link"><i class="fas fa-file-invoice"></i>Gastos</a>
+
+    <div class="nav-section">👥 Clientes</div>
+    <a href="clientes.html"      class="nav-link"><i class="fas fa-address-book"></i>Base de Clientes</a>
+    <a href="descuentos.html"    class="nav-link"><i class="fas fa-tags"></i>Descuentos &amp; Beneficios</a>
+
+    <div class="nav-section">👨‍💼 Equipo</div>
+    <a href="personal.html"      class="nav-link"><i class="fas fa-users"></i>Personal</a>
+    <a href="mensajeria.html"    class="nav-link"><i class="fas fa-comments"></i>Mensajería</a>
+
+    <div class="nav-section">📣 Comercial</div>
+    <a href="marketing.html"     class="nav-link"><i class="fas fa-bullhorn"></i>Marketing</a>
+    <a href="reportes.html"      class="nav-link active"><i class="fas fa-chart-bar"></i>Reportes</a>
+
+    <div class="nav-section">⚙️ Sistema</div>
+    <a href="configuracion.html" class="nav-link"><i class="fas fa-cog"></i>Configuración</a>
+    <a href="#" class="nav-link" onclick="FenixSession.logout()"><i class="fas fa-sign-out-alt"></i>Cerrar sesión</a>
+  </nav>
+  <div class="sidebar-footer">
+    <small class="text-white-50">v3.0 · Fénix App © 2026</small>
+  </div>
+</div>
+<div class="sidebar-overlay d-none" id="sidebarOverlay"></div>
+
+<!-- ══════════════════ MAIN CONTENT ══════════════════ -->
+<div id="main-content">
+
+  <!-- TOPBAR -->
+  <div id="topbar">
+    <div class="d-flex align-items-center gap-3">
+      <button class="topbar-icon-btn d-lg-none" id="sidebarToggler"><i class="fas fa-bars"></i></button>
+      <h5 class="page-title">Reportes &amp; Analytics</h5>
+    </div>
+    <div class="topbar-actions">
+      <span class="text-muted small me-2" id="topbar-clock"></span>
+      <span class="badge bg-warning text-dark me-2" id="badgePreapertura">Pre-apertura</span>
+      <div class="topbar-avatar" id="topbarAvatar">RT</div>
+    </div>
+  </div>
+
+  <div class="content-area">
+
+    <!-- ── KPIs REALES ───────────────────────────────── -->
+    <div class="row g-3 mb-4" id="kpiRow">
+      <div class="col-6 col-lg-3">
+        <div class="kpi-card d-flex align-items-start gap-3">
+          <div class="kpi-icon kpi-navy"><i class="fas fa-hammer"></i></div>
+          <div>
+            <div class="kpi-label">CAPEX Comprometido</div>
+            <div class="kpi-value" id="kpiCapex">…</div>
+            <div class="kpi-change text-muted small" id="kpiCapexSub">Cargando…</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="kpi-card d-flex align-items-start gap-3">
+          <div class="kpi-icon kpi-green"><i class="fas fa-calculator"></i></div>
+          <div>
+            <div class="kpi-label">Egresos Este Mes</div>
+            <div class="kpi-value" id="kpiEgresos">…</div>
+            <div class="kpi-change text-muted small" id="kpiEgresosSub">Cargando…</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="kpi-card d-flex align-items-start gap-3">
+          <div class="kpi-icon kpi-gold"><i class="fas fa-hourglass-end"></i></div>
+          <div>
+            <div class="kpi-label">ROI Esperado</div>
+            <div class="kpi-value">22 m</div>
+            <div class="kpi-change text-warning small">Escenario base</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="kpi-card d-flex align-items-start gap-3">
+          <div class="kpi-icon kpi-blue"><i class="fas fa-calendar-alt"></i></div>
+          <div>
+            <div class="kpi-label">Apertura Estimada</div>
+            <div class="kpi-value">Jun–Jul</div>
+            <div class="kpi-change text-muted small">2026</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SECCIÓN 1: Escenarios Financieros (Business Plan) ── -->
+    <div class="section-card mb-4">
+      <div class="section-header">
+        <h6><i class="fas fa-traffic-light text-navy me-2"></i>Plan Financiero — 3 Escenarios</h6>
+        <span class="badge bg-light text-muted border">Business Plan</span>
+      </div>
+      <div class="section-body">
+        <div class="row g-3" id="escenarioCards"></div>
+      </div>
+    </div>
+
+    <!-- ── SECCIÓN 2: Márgenes REALES por Categoría ── -->
+    <div class="section-card mb-4">
+      <div class="section-header">
+        <h6><i class="fas fa-chart-bar text-navy me-2"></i>Márgenes Reales por Categoría</h6>
+        <span class="badge bg-success text-white border-0" id="badgeMargen">Datos reales</span>
+      </div>
+      <div class="section-body">
+        <div id="margenLoading" class="text-center py-4 text-muted">
+          <i class="fas fa-spinner fa-spin me-2"></i>Calculando márgenes desde el menú…
+        </div>
+        <canvas id="chartMargenes" height="110" style="display:none"></canvas>
+        <div id="margenSummary" class="row g-2 mt-3" style="display:none"></div>
+      </div>
+    </div>
+
+    <!-- ── SECCIÓN 3: Flujo de Egresos Histórico (REAL) ── -->
+    <div class="section-card mb-4">
+      <div class="section-header">
+        <h6><i class="fas fa-chart-area text-navy me-2"></i>Flujo de Egresos — Últimos 6 Meses</h6>
+        <span class="badge bg-success text-white border-0">Datos reales</span>
+      </div>
+      <div class="section-body">
+        <div id="flujoLoading" class="text-center py-4 text-muted">
+          <i class="fas fa-spinner fa-spin me-2"></i>Cargando historial financiero…
+        </div>
+        <canvas id="chartFlujo" height="120" style="display:none"></canvas>
+      </div>
+    </div>
+
+    <!-- ── SECCIÓN 4: Egresos por Categoría (REAL) ── -->
+    <div class="section-card mb-4">
+      <div class="section-header">
+        <h6><i class="fas fa-pie-chart text-navy me-2"></i>Egresos por Categoría</h6>
+        <span class="badge bg-success text-white border-0">Datos reales</span>
+      </div>
+      <div class="section-body">
+        <div id="catLoading" class="text-center py-4 text-muted">
+          <i class="fas fa-spinner fa-spin me-2"></i>Agrupando egresos…
+        </div>
+        <div class="row g-3" style="display:none" id="catContent">
+          <div class="col-lg-6">
+            <canvas id="chartCat" height="200"></canvas>
+          </div>
+          <div class="col-lg-6">
+            <div id="catTable" class="table-responsive">
+              <table class="table table-sm table-hover">
+                <thead><tr><th>Categoría</th><th class="text-end">Total</th><th class="text-end">%</th></tr></thead>
+                <tbody id="catTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SECCIÓN 5: Punto de Equilibrio ── -->
+    <div class="section-card">
+      <div class="section-header">
+        <h6><i class="fas fa-balance-scale text-navy me-2"></i>Análisis Punto de Equilibrio</h6>
+        <span class="badge bg-light text-muted border">Proyección base</span>
+      </div>
+      <div class="section-body">
+        <div class="row g-4">
+          <div class="col-lg-6">
+            <div class="row g-3 text-center">
+              <div class="col-6">
+                <div class="alert alert-light">
+                  <div class="text-muted small mb-2">Costos Fijos Mensuales</div>
+                  <div style="font-size:1.8rem;font-weight:700;color:var(--navy)" id="beqCostosFijos">$13,020</div>
+                  <div class="text-muted small mt-1">Personal + servicios</div>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="alert alert-light">
+                  <div class="text-muted small mb-2">Ticket Promedio</div>
+                  <div style="font-size:1.8rem;font-weight:700;color:var(--navy)">$35</div>
+                  <div class="text-muted small mt-1">Por cliente</div>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="alert alert-success">
+                  <div class="text-muted small mb-2">Clientes Necesarios/Mes</div>
+                  <div style="font-size:1.8rem;font-weight:700;color:#28a745" id="beqClientes">372</div>
+                  <div class="text-muted small mt-1">Break-even</div>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="alert alert-success">
+                  <div class="text-muted small mb-2">Clientes/Día</div>
+                  <div style="font-size:1.8rem;font-weight:700;color:#28a745" id="beqDia">14</div>
+                  <div class="text-muted small mt-1">Ocupación mínima</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-6">
+            <canvas id="chartEquilibrio" height="200"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content-area -->
+</div><!-- /main-content -->
+
+<div id="toast-container" class="toast-container-custom"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="assets/js/fenix.js?v=2026061702"></script>
+<script>
+// ════════════════════════════════════════════════════════════
+//  REPORTES.HTML — Datos reales desde API + Business Plan
+// ════════════════════════════════════════════════════════════
+
+// ── Escenarios del Business Plan (datos estáticos) ──────────
+const ESCENARIOS = [
+  { nombre:'Optimista',  capex:161500, utilidad:15000, roi:10.8, ingresos:66500, color:'#28a745', icon:'🟢' },
+  { nombre:'Base',       capex:233500, utilidad:10526, roi:22.2, ingresos:51500, color:'#2E5D9E', icon:'🔵' },
+  { nombre:'Pesimista',  capex:306500, utilidad:6000,  roi:51.1, ingresos:36500, color:'#dc3545', icon:'🔴' },
+];
+
+// ── Helpers ──────────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+const usd = n => '$' + Math.round(n).toLocaleString('en-US');
+const pct = n => n.toFixed(1) + '%';
+
+// ── Paleta colores para gráficos ─────────────────────────────
+const COLORS = [
+  '#2E5D9E','#C9A84C','#28a745','#dc3545','#6f42c1',
+  '#fd7e14','#20c997','#e83e8c','#17a2b8','#6c757d'
+];
+
+// ── Chart.js instances (para destruir si se re-renderiza) ────
+let chartMargen=null, chartFlujo=null, chartCat=null, chartEq=null;
+
+// ════════════════════════════════════════════════════════════
+//  MAIN — carga asíncrona
+// ════════════════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', async () => {
+
+  // ── 1. Auth ──────────────────────────────────────────────
+  const session = FenixSession.get();
+  if (!session) { window.location.href = 'login.html'; return; }
+
+  // ── 2. Sidebar / topbar ──────────────────────────────────
+  if ($('sidebarNombre'))   $('sidebarNombre').textContent   = session.nombre;
+  if ($('sidebarRolLabel')) $('sidebarRolLabel').textContent = session.cargo || session.rol;
+  if ($('sidebarAvatar'))   $('sidebarAvatar').textContent   = session.avatar;
+  if ($('topbarAvatar'))    $('topbarAvatar').textContent    = session.avatar;
+
+  // Ocultar badge pre-apertura para admin/manager una vez que haya ingresos reales
+  // (lo evaluamos tras cargar finanzas)
+
+  // ── 3. Escenarios (estáticos) ────────────────────────────
+  renderEscenarios();
+
+  // ── 4. Cargar datos reales en paralelo ───────────────────
+  const [capexData, egresoData, menuData, resumenMes] = await Promise.all([
+    FenixAPI.get('capex.php').then(r => r.data || []).catch(() => []),
+    FenixAPI.get('finanzas.php?tipo=egresos').then(r => r.data || []).catch(() => []),
+    FenixAPI.get('menu.php').then(r => r.data || []).catch(() => []),
+    FenixAPI.get('finanzas.php?tipo=resumen&mes=' + new Date().toISOString().slice(0,7))
+             .then(r => r.data || {}).catch(() => ({})),
+  ]);
+
+  // ── 5. KPIs ──────────────────────────────────────────────
+  renderKPIs(capexData, resumenMes);
+
+  // ── 6. Márgenes desde el menú ────────────────────────────
+  renderMargenes(menuData);
+
+  // ── 7. Flujo histórico ───────────────────────────────────
+  renderFlujoHistorico(egresoData);
+
+  // ── 8. Egresos por categoría ─────────────────────────────
+  renderEgresosPorCat(egresoData);
+
+  // ── 9. Break-even (estático con costos reales si hay egresos recurrentes) ──
+  renderBreakEven(egresoData);
+});
+
+// ════════════════════════════════════════════════════════════
+//  RENDER — Escenarios (Business Plan)
+// ════════════════════════════════════════════════════════════
+function renderEscenarios() {
+  const cont = $('escenarioCards');
+  ESCENARIOS.forEach(esc => {
+    const col = document.createElement('div');
+    col.className = 'col-lg-4';
+    col.innerHTML = `
+      <div class="section-card h-100" style="border-top:4px solid ${esc.color}">
+        <div class="section-body text-center">
+          <div style="font-size:2rem;margin-bottom:.75rem">${esc.icon}</div>
+          <h6 style="color:${esc.color};font-weight:700;margin-bottom:1rem">${esc.nombre}</h6>
+          <hr class="my-2">
+          <div class="row g-2 text-start mt-2">
+            <div class="col-6 text-center">
+              <div class="text-muted small mb-1">CAPEX</div>
+              <div style="font-size:1.25rem;font-weight:700">${usd(esc.capex)}</div>
+            </div>
+            <div class="col-6 text-center">
+              <div class="text-muted small mb-1">Ingresos M12</div>
+              <div style="font-size:1.25rem;font-weight:700">${usd(esc.ingresos)}<span class="text-muted small">/mo</span></div>
+            </div>
+            <div class="col-6 text-center">
+              <div class="text-muted small mb-1">Utilidad M12</div>
+              <div style="font-size:1.25rem;font-weight:700;color:${esc.color}">${usd(esc.utilidad)}</div>
+            </div>
+            <div class="col-6 text-center">
+              <div class="text-muted small mb-1">ROI</div>
+              <div style="font-size:1.25rem;font-weight:700;color:${esc.color}">${esc.roi} meses</div>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    cont.appendChild(col);
+  });
+}
+
+// ════════════════════════════════════════════════════════════
+//  RENDER — KPIs reales
+// ════════════════════════════════════════════════════════════
+function renderKPIs(capexData, resumenMes) {
+  // CAPEX comprometido = suma de campo `real` (lo pagado/comprometido)
+  const capexReal      = capexData.reduce((s, c) => s + parseFloat(c.real || 0), 0);
+  const capexTotal     = capexData.reduce((s, c) => s + parseFloat(c.presupuesto || 0), 0);
+  const comprados      = capexData.filter(c => c.estado === 'comprado' || c.estado === 'pagado').length;
+  const totalItems     = capexData.length;
+
+  $('kpiCapex').textContent    = usd(capexReal);
+  $('kpiCapexSub').textContent = `de ${usd(capexTotal)} presupuestado · ${comprados}/${totalItems} ítems`;
+
+  const egrMes = parseFloat(resumenMes.egresos || 0);
+  const ingMes = parseFloat(resumenMes.ingresos || 0);
+  $('kpiEgresos').textContent    = usd(egrMes);
+  $('kpiEgresosSub').textContent = ingMes > 0
+    ? `Ingresos: ${usd(ingMes)} · Flujo: ${usd(ingMes - egrMes)}`
+    : 'Pre-apertura · sin ingresos operativos aún';
+}
+
+// ════════════════════════════════════════════════════════════
+//  RENDER — Márgenes reales desde el menú
+// ════════════════════════════════════════════════════════════
+function renderMargenes(menuData) {
+  $('margenLoading').style.display = 'none';
+
+  if (!menuData.length) {
+    $('margenLoading').style.display = 'block';
+    $('margenLoading').innerHTML = '<i class="fas fa-info-circle me-2"></i>Sin ítems de menú registrados aún.';
+    return;
+  }
+
+  // Agrupar por categoría y calcular margen promedio
+  const cats = {};
+  menuData.forEach(item => {
+    const precio = parseFloat(item.precio_venta || item.precio || 0);
+    const costo  = parseFloat(item.costo || 0);
+    if (!precio) return;
+    const margen = ((precio - costo) / precio) * 100;
+    const cat = item.categoria_nombre || item.categoria || 'Sin categoría';
+    if (!cats[cat]) cats[cat] = { sum: 0, count: 0 };
+    cats[cat].sum   += margen;
+    cats[cat].count += 1;
+  });
+
+  const labels  = [];
+  const valores = [];
+  const colores = [];
+
+  Object.entries(cats)
+    .map(([cat, d]) => ({ cat, avg: d.sum / d.count }))
+    .sort((a, b) => b.avg - a.avg)
+    .forEach(({ cat, avg }) => {
+      labels.push(cat);
+      valores.push(parseFloat(avg.toFixed(1)));
+      colores.push(avg >= 75 ? '#28a745' : avg >= 65 ? '#ffc107' : '#dc3545');
+    });
+
+  $('chartMargenes').style.display = 'block';
+  $('margenSummary').style.display = 'flex';
+
+  // Resumen en chips
+  const best = labels[0];
+  const worst = labels[labels.length - 1];
+  $('margenSummary').innerHTML = `
+    <div class="col-auto">
+      <span class="badge bg-success">✅ Mayor margen: ${best} (${valores[0]}%)</span>
+    </div>
+    <div class="col-auto">
+      <span class="badge bg-warning text-dark">⚠️ Menor: ${worst} (${valores[valores.length-1]}%)</span>
+    </div>
+    <div class="col-auto">
+      <span class="badge bg-secondary">${labels.length} categorías · ${menuData.length} ítems</span>
+    </div>`;
+
+  if (chartMargen) chartMargen.destroy();
+  chartMargen = new Chart($('chartMargenes'), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [{
+        label: 'Margen %',
+        data: valores,
+        backgroundColor: colores,
+        borderRadius: 5,
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: true,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: ctx => ' ' + ctx.raw + '%' } }
+      },
+      scales: {
+        x: {
+          max: 100,
+          ticks: { callback: v => v + '%', font: { size: 10 } },
+          grid: { color: 'rgba(0,0,0,.05)' }
+        },
+        y: { ticks: { font: { size: 11 } } }
+      }
+    }
+  });
+}
+
+// ════════════════════════════════════════════════════════════
+//  RENDER — Flujo histórico real (últimos 6 meses)
+// ════════════════════════════════════════════════════════════
+function renderFlujoHistorico(egresoData) {
+  $('flujoLoading').style.display = 'none';
+
+  // Agrupar egresos por mes (YYYY-MM)
+  const porMes = {};
+  egresoData.forEach(e => {
+    const mes = (e.fecha || '').slice(0, 7);
+    if (!mes) return;
+    porMes[mes] = (porMes[mes] || 0) + parseFloat(e.monto || 0);
+  });
+
+  // Últimos 6 meses
+  const meses = [];
+  const now = new Date();
+  for (let i = 5; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    meses.push(d.toISOString().slice(0, 7));
+  }
+
+  const labels   = meses.map(m => {
+    const [y, mo] = m.split('-');
+    return ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'][+mo-1] + ' ' + y.slice(2);
+  });
+  const egresosArr = meses.map(m => Math.round(porMes[m] || 0));
+
+  if (egresosArr.every(v => v === 0)) {
+    $('flujoLoading').style.display = 'block';
+    $('flujoLoading').innerHTML = '<i class="fas fa-info-circle me-2"></i>Sin egresos registrados aún.';
+    return;
+  }
+
+  $('chartFlujo').style.display = 'block';
+
+  if (chartFlujo) chartFlujo.destroy();
+  chartFlujo = new Chart($('chartFlujo'), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        {
+          label: 'Egresos',
+          data: egresosArr,
+          backgroundColor: 'rgba(220,53,69,.75)',
+          borderRadius: 5,
+          order: 2,
+        },
+        {
+          label: 'Ingresos operativos',
+          data: meses.map(() => 0), // bar no abierto aún
+          backgroundColor: 'rgba(40,167,69,.75)',
+          borderRadius: 5,
+          order: 2,
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: true,
+      plugins: {
+        legend: { position: 'top', labels: { font: { size: 11 } } },
+        tooltip: { callbacks: { label: ctx => ' ' + usd(ctx.raw) } }
+      },
+      scales: {
+        y: { ticks: { callback: v => '$' + (v/1000).toFixed(0) + 'K', font: { size: 10 } }, grid: { color: 'rgba(0,0,0,.05)' } },
+        x: { ticks: { font: { size: 10 } }, grid: { display: false } }
+      }
+    }
+  });
+}
+
+// ════════════════════════════════════════════════════════════
+//  RENDER — Egresos por categoría (dona + tabla)
+// ════════════════════════════════════════════════════════════
+function renderEgresosPorCat(egresoData) {
+  $('catLoading').style.display = 'none';
+
+  const porCat = {};
+  egresoData.forEach(e => {
+    const cat = e.categoria || 'Otros';
+    porCat[cat] = (porCat[cat] || 0) + parseFloat(e.monto || 0);
+  });
+
+  const entries = Object.entries(porCat).sort((a,b) => b[1]-a[1]);
+  if (!entries.length) {
+    $('catLoading').style.display = 'block';
+    $('catLoading').innerHTML = '<i class="fas fa-info-circle me-2"></i>Sin egresos registrados aún.';
+    return;
+  }
+
+  $('catContent').style.display = 'flex';
+  const total = entries.reduce((s,[,v]) => s+v, 0);
+
+  // Tabla
+  $('catTbody').innerHTML = entries.map(([cat, val]) => `
+    <tr>
+      <td>${cat}</td>
+      <td class="text-end">${usd(val)}</td>
+      <td class="text-end text-muted">${pct(val/total*100)}</td>
+    </tr>`).join('');
+
+  // Gráfico dona
+  if (chartCat) chartCat.destroy();
+  chartCat = new Chart($('chartCat'), {
+    type: 'doughnut',
+    data: {
+      labels: entries.map(([c]) => c),
+      datasets: [{
+        data: entries.map(([,v]) => Math.round(v)),
+        backgroundColor: COLORS.slice(0, entries.length),
+        borderWidth: 2,
+        borderColor: '#fff',
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { position: 'bottom', labels: { font: { size: 10 }, boxWidth: 12 } },
+        tooltip: { callbacks: { label: ctx => ' ' + usd(ctx.raw) + ' (' + pct(ctx.raw/total*100) + ')' } }
+      }
+    }
+  });
+}
+
+// ════════════════════════════════════════════════════════════
+//  RENDER — Break-even
+// ════════════════════════════════════════════════════════════
+function renderBreakEven(egresoData) {
+  // Estimación de costos fijos desde egresos recurrentes (si los hay)
+  const recurrentes = egresoData.filter(e => e.recurrente == 1 || e.recurrente === true);
+  const costoFijoReal = recurrentes.reduce((s, e) => s + parseFloat(e.monto || 0), 0);
+  const costosFijos   = costoFijoReal > 0 ? costoFijoReal : 13020; // fallback business plan
+  const ticketProm    = 35;
+  const margenBruto   = 0.202; // 20.2% margen bruto sobre ventas
+  const clientesNec   = Math.ceil(costosFijos / (ticketProm * margenBruto));
+
+  $('beqCostosFijos').textContent = usd(costosFijos);
+  $('beqClientes').textContent    = clientesNec.toLocaleString();
+  $('beqDia').textContent         = Math.ceil(clientesNec / 26); // 26 días operativos/mes
+
+  const pasos = [0, Math.round(clientesNec/4), Math.round(clientesNec/2),
+                 Math.round(clientesNec*0.75), clientesNec, Math.round(clientesNec*1.1)];
+
+  if (chartEq) chartEq.destroy();
+  chartEq = new Chart($('chartEquilibrio'), {
+    type: 'bar',
+    data: {
+      labels: pasos.map(c => c + ' cli.'),
+      datasets: [
+        {
+          label: 'Ingresos Brutos',
+          data: pasos.map(c => Math.round(c * ticketProm * margenBruto)),
+          backgroundColor: 'rgba(46,93,158,.75)',
+          borderRadius: 4,
+          order: 2,
+        },
+        {
+          label: 'Costos Fijos',
+          data: pasos.map(() => Math.round(costosFijos)),
+          borderColor: '#dc3545',
+          borderWidth: 2,
+          type: 'line',
+          fill: false,
+          tension: 0,
+          pointRadius: 3,
+          pointBackgroundColor: '#dc3545',
+          order: 1,
+        }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: true,
+      plugins: {
+        legend: { position: 'top', labels: { font: { size: 11 } } },
+        tooltip: { callbacks: { label: ctx => ' ' + usd(ctx.raw) } }
+      },
+      scales: {
+        y: { ticks: { callback: v => '$' + (v/1000).toFixed(1) + 'K', font: { size: 10 } }, grid: { color: 'rgba(0,0,0,.05)' } },
+        x: { ticks: { font: { size: 9 } }, grid: { display: false } }
+      }
+    }
+  });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Etapas del Proyecto — Fénix Coffee &amp; Lounge</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <link href="assets/css/fenix.css" rel="stylesheet">
+  <style>
+    .etapa-card { border-radius:10px; border:1px solid #E0E4EC; background:#fff; margin-bottom:14px; transition:box-shadow .2s; }
+    .etapa-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,.09); }
+    .etapa-header { padding:14px 18px 10px; display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
+    .etapa-numero { width:36px; height:36px; border-radius:50%; background:var(--navy); color:#fff; font-size:.85rem; font-weight:700; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .etapa-info { flex:1; min-width:0; }
+    .etapa-nombre { font-weight:700; font-size:.95rem; color:var(--navy); margin-bottom:2px; }
+    .etapa-desc { font-size:.8rem; color:#6b7280; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:380px; }
+    .etapa-meta { padding:0 18px 14px; display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+    .etapa-progress { height:6px; border-radius:3px; background:#E0E4EC; overflow:hidden; margin-bottom:4px; }
+    .etapa-progress-bar { height:100%; background:var(--gold); border-radius:3px; transition:width .4s; }
+    .estado-pill {
+      display:inline-flex; align-items:center; gap:4px;
+      padding:2px 10px; border-radius:20px; font-size:.73rem; font-weight:600;
+    }
+    .estado-pendiente   { background:#f1f3f5; color:#6b7280; }
+    .estado-en_curso    { background:#fff3cd; color:#856404; }
+    .estado-completada  { background:#d1fae5; color:#065f46; }
+    .estado-pausada     { background:#fee2e2; color:#991b1b; }
+    .btn-xs { font-size:.72rem; padding:2px 8px; }
+    .progreso-label { font-size:.72rem; color:#6b7280; }
+
+    /* ── Toggle Tareas ── */
+    .toggle-tareas-btn { font-size:.75rem; color:#6b7280; background:none; border:none; cursor:pointer; padding:4px 18px 10px; display:flex; align-items:center; gap:5px; width:100%; text-align:left; }
+    .toggle-tareas-btn:hover { color:var(--navy); }
+    .toggle-tareas-btn .chevron { transition:transform .25s; }
+    .toggle-tareas-btn.open .chevron { transform:rotate(180deg); }
+    .tareas-collapse { display:none; border-top:1px solid #f0f2f5; padding:10px 18px 14px; background:#fafbfc; border-radius:0 0 10px 10px; }
+    .tareas-collapse.open { display:block; }
+    .mini-tarea-row { display:flex; align-items:center; gap:8px; padding:6px 0; border-bottom:1px solid #f0f2f5; font-size:.8rem; }
+    .mini-tarea-row:last-child { border-bottom:none; }
+    .mini-estado { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+    .mini-estado.pendiente  { background:#fbbf24; }
+    .mini-estado.en_proceso { background:#3b82f6; }
+    .mini-estado.completada { background:#10b981; }
+    .mini-estado.cancelada  { background:#ef4444; }
+    .mini-tarea-desc { flex:1; color:#374151; }
+    .mini-tarea-meta { color:#9ca3af; font-size:.72rem; white-space:nowrap; }
+    .mini-estado-sel {
+      font-size:.7rem; border:1px solid #e5e7eb; border-radius:6px;
+      padding:2px 5px; background:#fff; cursor:pointer; color:#374151;
+      outline:none; transition:border-color .2s;
+    }
+    .mini-estado-sel:hover { border-color:#C9A84C; }
+    .mini-estado-sel.pendiente  { border-color:#fbbf24; color:#92400e; background:#fffbeb; }
+    .mini-estado-sel.en_proceso { border-color:#3b82f6; color:#1e40af; background:#eff6ff; }
+    .mini-estado-sel.completada { border-color:#10b981; color:#065f46; background:#ecfdf5; }
+    .mini-estado-sel.cancelada  { border-color:#ef4444; color:#991b1b; background:#fef2f2; }
+    .mini-tarea-row.actualizando { opacity:.5; pointer-events:none; }
+  </style>
+</head>
+<body>
+
+<div id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-title">🦅 FÉNIX</div>
+    <div class="brand-sub">Coffee &amp; Lounge · Providence RI</div>
+  </div>
+  <div class="sidebar-user">
+    <div class="user-info d-flex flex-column">
+      <span id="sb-nombre">—</span>
+      <small id="sb-cargo">—</small>
+    </div>
+  </div>
+  <nav>
+    <div class="nav-section">📋 Proyecto Fénix</div>
+    <a href="dashboard.html"   class="nav-link"><i class="fas fa-th-large"></i>Dashboard</a>
+    <a href="etapas.html"      class="nav-link active"><i class="fas fa-layer-group"></i>Etapas</a>
+    <a href="tareas.html"      class="nav-link"><i class="fas fa-tasks"></i>Tareas</a>
+    <a href="capex.html"       class="nav-link"><i class="fas fa-file-invoice-dollar"></i>CAPEX</a>
+
+    <div class="nav-section">🍸 Administración</div>
+    <a href="mesas.html"       class="nav-link"><i class="fas fa-chair"></i>Mesas</a>
+    <a href="comandas.html"    class="nav-link"><i class="fas fa-receipt"></i>Comandas</a>
+    <a href="menu.html"        class="nav-link"><i class="fas fa-utensils"></i>Menú</a>
+    <a href="inventario.html"  class="nav-link"><i class="fas fa-boxes"></i>Inventario</a>
+    <a href="proveedores.html"       class="nav-link"><i class="fas fa-truck"></i>Proveedores</a>
+    <a href="finanzas.html"    class="nav-link"><i class="fas fa-chart-line"></i>Finanzas</a>
+    <a href="gastos.html"      class="nav-link"><i class="fas fa-file-invoice"></i>Gastos</a>
+
+    <div class="nav-section">👥 Clientes</div>
+    <a href="clientes.html"    class="nav-link"><i class="fas fa-address-book"></i>Base de Clientes</a>
+    <a href="descuentos.html"  class="nav-link"><i class="fas fa-tags"></i>Descuentos &amp; Beneficios</a>
+
+    <div class="nav-section">👨‍💼 Equipo</div>
+    <a href="personal.html"    class="nav-link"><i class="fas fa-users"></i>Personal</a>
+    <a href="mensajeria.html"  class="nav-link"><i class="fas fa-comments"></i>Mensajería</a>
+
+    <div class="nav-section">📣 Comercial</div>
+    <a href="marketing.html"   class="nav-link"><i class="fas fa-bullhorn"></i>Marketing</a>
+    <a href="reportes.html"    class="nav-link"><i class="fas fa-chart-bar"></i>Reportes</a>
+
+    <div class="nav-section">⚙️ Sistema</div>
+    <a href="configuracion.html" class="nav-link"><i class="fas fa-cog"></i>Configuración</a>
+    <a href="login.html"         class="nav-link"><i class="fas fa-sign-out-alt"></i>Cerrar sesión</a>
+  </nav>
+  <div class="sidebar-footer">
+    <small class="text-white-50">v1.0 · Fénix App © 2026</small>
+  </div>
+</div>
+<div class="sidebar-overlay d-none" id="sidebarOverlay"></div>
+
+<div id="main-content">
+  <div id="topbar">
+    <div class="d-flex align-items-center gap-3">
+      <button class="topbar-icon-btn d-lg-none" id="sidebarToggler"><i class="fas fa-bars"></i></button>
+      <h5 class="page-title"><i class="fas fa-layer-group me-2 text-navy"></i>Etapas del Proyecto</h5>
+    </div>
+    <div class="topbar-actions">
+      <span class="text-muted small" id="topbar-clock"></span>
+      <a href="tareas.html" class="btn btn-sm btn-outline-secondary">
+        <i class="fas fa-tasks me-1"></i>Ver Tareas
+      </a>
+      <button class="btn btn-sm btn-gold" onclick="abrirModalEtapa()">
+        <i class="fas fa-plus me-1"></i>Nueva Etapa
+      </button>
+    </div>
+  </div>
+
+  <div class="content-area">
+
+    <!-- KPIs -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-lg-3">
+        <div class="kpi-card d-flex align-items-start gap-3">
+          <div class="kpi-icon kpi-navy"><i class="fas fa-layer-group"></i></div>
+          <div>
+            <div class="kpi-label">Total Etapas</div>
+            <div class="kpi-value" id="kpi-total">—</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="kpi-card d-flex align-items-start gap-3">
+          <div class="kpi-icon kpi-gold"><i class="fas fa-spinner"></i></div>
+          <div>
+            <div class="kpi-label">En Curso</div>
+            <div class="kpi-value" id="kpi-curso">—</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="kpi-card d-flex align-items-start gap-3">
+          <div class="kpi-icon kpi-green"><i class="fas fa-check-circle"></i></div>
+          <div>
+            <div class="kpi-label">Completadas</div>
+            <div class="kpi-value" id="kpi-comp">—</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="kpi-card d-flex align-items-start gap-3">
+          <div class="kpi-icon kpi-blue"><i class="fas fa-percentage"></i></div>
+          <div>
+            <div class="kpi-label">Progreso General</div>
+            <div class="kpi-value" id="kpi-prog">—</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Lista de etapas -->
+    <div class="section-card">
+      <div class="section-header">
+        <h6><i class="fas fa-list-ol text-navy me-2"></i>Todas las Etapas</h6>
+        <div class="d-flex gap-2">
+          <select class="form-select form-select-sm" id="filtroEstado" onchange="filtrarEtapas()" style="width:auto">
+            <option value="">Todos los estados</option>
+            <option value="pendiente">Pendiente</option>
+            <option value="en_curso">En Curso</option>
+            <option value="completada">Completada</option>
+            <option value="pausada">Pausada</option>
+          </select>
+        </div>
+      </div>
+      <div class="section-body" id="listaEtapas">
+        <div class="text-center py-5 text-muted">
+          <i class="fas fa-spinner fa-spin fa-2x mb-3 text-gold d-block"></i>
+          Cargando etapas...
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ─── Modal Nueva / Editar Etapa ──────────────────────────── -->
+<div class="modal fade" id="modalEtapa" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <div class="modal-header bg-navy text-white">
+        <h6 class="modal-title" id="modalEtapaTitle">
+          <i class="fas fa-layer-group me-2"></i>Nueva Etapa
+        </h6>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="etapaId">
+        <div class="row g-3">
+          <div class="col-md-8">
+            <label class="form-label small fw-semibold">Nombre de la etapa *</label>
+            <input type="text" class="form-control" id="etapaNombre" placeholder="Ej: Fase 1 — Constitución de Empresa">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Orden</label>
+            <input type="number" class="form-control" id="etapaOrden" min="1" value="1">
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-semibold">Descripción / Objetivo</label>
+            <textarea class="form-control" id="etapaDesc" rows="2" placeholder="Describe el objetivo o alcance de esta etapa..."></textarea>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Estado</label>
+            <select class="form-select" id="etapaEstado">
+              <option value="pendiente">⏳ Pendiente</option>
+              <option value="en_curso">🔄 En Curso</option>
+              <option value="completada">✅ Completada</option>
+              <option value="pausada">⏸ Pausada</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Responsable</label>
+            <input type="text" class="form-control" id="etapaResponsable" placeholder="Nombre o equipo">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Duración estimada</label>
+            <input type="text" class="form-control" id="etapaDuracion" placeholder="Ej: 3 semanas">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Fecha inicio</label>
+            <input type="date" class="form-control" id="etapaFechaInicio">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Fecha fin estimada</label>
+            <input type="date" class="form-control" id="etapaFechaFin">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Progreso manual (%)</label>
+            <div class="input-group">
+              <input type="number" class="form-control" id="etapaProgreso" min="0" max="100" value="0">
+              <span class="input-group-text">%</span>
+            </div>
+            <div class="form-text">Se calcula automático si hay tareas</div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+        <button class="btn btn-gold btn-sm fw-bold" onclick="guardarEtapa()">
+          <i class="fas fa-save me-1"></i>Guardar Etapa
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container" class="toast-container-custom"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="assets/js/fenix.js?v=2026061701"></script>
+<script>
+// ── Auth Guard Fénix ───────────────────────────────────────
+(function(){
+  var s = FenixSession.get();
+  if (!s) { window.location.href = 'login.html'; return; }
+  document.addEventListener('DOMContentLoaded', function(){
+    var nombre = s.nombre || '';
+    var cargo  = s.cargo  || s.rol || '';
+    var avatar = s.avatar || '';
+    // Convención sb-* (etapas, menu, comandas, etc.)
+    var e; 
+    e = document.getElementById('sb-nombre');    if(e) e.textContent = nombre;
+    e = document.getElementById('sb-cargo');     if(e) e.textContent = cargo;
+    e = document.getElementById('sb-avatar');    if(e) e.textContent = avatar;
+    // Convención sidebar* (dashboard, reportes, etc.)
+    e = document.getElementById('sidebarNombre');    if(e) e.textContent = nombre;
+    e = document.getElementById('sidebarRolLabel');  if(e) e.textContent = cargo;
+    e = document.getElementById('sidebarAvatar');    if(e) e.textContent = avatar;
+    e = document.getElementById('topbarAvatar');     if(e) e.textContent = avatar;
+  });
+})();
+</script>
+<script>
+// ── Estado global ─────────────────────────────────────────────
+let etapas = [];
+
+// ── Carga de datos ────────────────────────────────────────────
+async function cargarEtapas() {
+  try {
+    const res = await FenixAPI.get('etapas.php');
+    etapas = res.data || [];
+    renderEtapas(etapas);
+    calcularKPIs();
+  } catch(e) {
+    document.getElementById('listaEtapas').innerHTML =
+      `<div class="alert alert-danger m-3">Error cargando etapas: ${e.message}</div>`;
+  }
+}
+
+function calcularKPIs() {
+  const total = etapas.length;
+  const curso = etapas.filter(e => e.estado === 'en_curso').length;
+  const comp  = etapas.filter(e => e.estado === 'completada').length;
+  const prog  = total ? Math.round(etapas.reduce((s, e) =>
+    s + parseFloat(e.progreso_real ?? e.progreso ?? 0), 0) / total) : 0;
+
+  document.getElementById('kpi-total').textContent = total;
+  document.getElementById('kpi-curso').textContent = curso;
+  document.getElementById('kpi-comp').textContent  = comp;
+  document.getElementById('kpi-prog').textContent  = prog + '%';
+}
+
+function filtrarEtapas() {
+  const estado = document.getElementById('filtroEstado').value;
+  const filtradas = estado ? etapas.filter(e => e.estado === estado) : etapas;
+  renderEtapas(filtradas);
+}
+
+function renderEtapas(lista) {
+  const cont = document.getElementById('listaEtapas');
+  if (!lista.length) {
+    cont.innerHTML = `
+      <div class="text-center py-5 text-muted">
+        <i class="fas fa-layer-group fa-3x mb-3 text-gold d-block opacity-50"></i>
+        <p>No hay etapas registradas.</p>
+        <button class="btn btn-gold btn-sm" onclick="abrirModalEtapa()">
+          <i class="fas fa-plus me-1"></i>Crear primera etapa
+        </button>
+      </div>`;
+    return;
+  }
+
+  cont.innerHTML = lista.map(et => {
+    const prog  = parseFloat(et.progreso_real ?? et.progreso ?? 0);
+    const color = prog >= 80 ? '#28a745' : prog >= 40 ? '#ffc107' : '#C9A84C';
+    const badges = {
+      pendiente:  '<span class="estado-pill estado-pendiente"><i class="fas fa-clock me-1"></i>Pendiente</span>',
+      en_curso:   '<span class="estado-pill estado-en_curso"><i class="fas fa-spinner me-1"></i>En Curso</span>',
+      completada: '<span class="estado-pill estado-completada"><i class="fas fa-check me-1"></i>Completada</span>',
+      pausada:    '<span class="estado-pill estado-pausada"><i class="fas fa-pause me-1"></i>Pausada</span>',
+    };
+    const tareasInfo = (et.total_tareas > 0)
+      ? `<span class="badge bg-secondary">${et.tareas_completadas ?? 0}/${et.total_tareas} tareas</span>`
+      : `<span class="badge bg-light text-muted">Sin tareas</span>`;
+    const fechaStr = et.fecha_inicio
+      ? `<small class="text-muted"><i class="fas fa-calendar me-1"></i>${et.fecha_inicio}${et.fecha_fin ? ' → ' + et.fecha_fin : ''}</small>`
+      : '';
+    const respStr  = et.responsable
+      ? `<small class="text-muted"><i class="fas fa-user me-1"></i>${escHtml(et.responsable)}</small>`
+      : '';
+    const durStr   = et.duracion
+      ? `<small class="text-muted"><i class="fas fa-hourglass me-1"></i>${escHtml(et.duracion)}</small>`
+      : '';
+
+    return `
+      <div class="etapa-card" id="card-etapa-${et.id}">
+        <div class="etapa-header">
+          <div class="etapa-numero">${et.orden || '—'}</div>
+          <div class="etapa-info">
+            <div class="etapa-nombre">${escHtml(et.nombre)}</div>
+            ${et.descripcion ? `<div class="etapa-desc">${escHtml(et.descripcion)}</div>` : ''}
+          </div>
+          <div class="d-flex gap-1 flex-shrink-0">
+            <button class="btn btn-xs btn-outline-primary" title="Editar"
+              onclick="abrirModalEtapa(${et.id})">
+              <i class="fas fa-edit"></i>
+            </button>
+            <button class="btn btn-xs btn-outline-danger" title="Eliminar"
+              onclick="eliminarEtapa(${et.id}, '${escHtml(et.nombre)}')">
+              <i class="fas fa-trash"></i>
+            </button>
+          </div>
+        </div>
+        <div class="px-3 pb-2">
+          <div class="etapa-progress">
+            <div class="etapa-progress-bar" style="width:${prog}%;background:${color}"></div>
+          </div>
+          <div class="progreso-label">${prog.toFixed(0)}% completado</div>
+        </div>
+        <div class="etapa-meta">
+          ${badges[et.estado] || badges['pendiente']}
+          ${tareasInfo}
+          ${respStr}
+          ${durStr}
+          ${fechaStr}
+        </div>
+        ${et.total_tareas > 0 ? `
+        <button class="toggle-tareas-btn" id="toggle-btn-${et.id}" onclick="toggleTareasEtapa(${et.id})">
+          <i class="fas fa-chevron-down chevron"></i>
+          <span>Ver ${et.total_tareas} tareas de esta etapa</span>
+        </button>
+        <div class="tareas-collapse" id="tareas-collapse-${et.id}">
+          <div class="text-muted small py-2 text-center">
+            <i class="fas fa-spinner fa-spin me-1"></i> Cargando tareas…
+          </div>
+        </div>` : ''}
+      </div>`;
+  }).join('');
+}
+
+function escHtml(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── Toggle Tareas por Etapa ────────────────────────────────────
+const tareasCache = {};
+
+async function toggleTareasEtapa(etapaId) {
+  const btn      = document.getElementById(`toggle-btn-${etapaId}`);
+  const collapse = document.getElementById(`tareas-collapse-${etapaId}`);
+  if (!btn || !collapse) return;
+
+  const isOpen = collapse.classList.contains('open');
+
+  if (isOpen) {
+    collapse.classList.remove('open');
+    btn.classList.remove('open');
+    btn.querySelector('span').textContent = btn.querySelector('span').textContent.replace('Ocultar','Ver');
+    return;
+  }
+
+  // Abrir
+  collapse.classList.add('open');
+  btn.classList.add('open');
+
+  // Si ya tenemos datos en cache, solo actualizar label y salir
+  if (tareasCache[etapaId]) {
+    renderMiniTareas(etapaId, tareasCache[etapaId]);
+    return;
+  }
+
+  // Fetch tareas de esta etapa
+  try {
+    const res = await FenixAPI.get(`tareas.php?etapa_id=${etapaId}`);
+    const lista = res.data || [];
+    tareasCache[etapaId] = lista;
+    renderMiniTareas(etapaId, lista);
+  } catch(e) {
+    collapse.innerHTML = `<p class="text-danger small">Error: ${e.message}</p>`;
+  }
+}
+
+function renderMiniTareas(etapaId, lista) {
+  const collapse = document.getElementById(`tareas-collapse-${etapaId}`);
+  const btn      = document.getElementById(`toggle-btn-${etapaId}`);
+  if (!collapse) return;
+
+  const prioBadge = { alta:'🔴', media:'🟡', baja:'⚪' };
+  const estadoLabel = { pendiente:'Pendiente', en_proceso:'En Proceso', completada:'Completada', cancelada:'Cancelada' };
+
+  if (!lista.length) {
+    collapse.innerHTML = `<p class="text-muted small text-center mb-0">Sin tareas registradas aún.</p>`;
+    return;
+  }
+
+  const completadas = lista.filter(t => t.estado === 'completada').length;
+  if (btn) {
+    btn.querySelector('span').textContent = `Ocultar tareas (${completadas}/${lista.length} completadas)`;
+  }
+
+  collapse.innerHTML = lista.map(t => `
+    <div class="mini-tarea-row" id="mini-row-${t.id}">
+      <span class="mini-estado ${t.estado}" id="mini-dot-${t.id}"></span>
+      <span class="mini-tarea-desc">${escHtml(t.descripcion)}</span>
+      <span class="mini-tarea-meta">${prioBadge[t.prioridad] || ''} ${t.responsable_nombre ? escHtml(t.responsable_nombre) : '—'}</span>
+      <select class="mini-estado-sel ${t.estado}" id="mini-sel-${t.id}"
+              onchange="cambiarEstadoTarea(${t.id}, this.value, ${etapaId}, this)">
+        <option value="pendiente"  ${t.estado==='pendiente' ?'selected':''}>⏳ Pendiente</option>
+        <option value="en_proceso" ${t.estado==='en_proceso'?'selected':''}>🔄 En proceso</option>
+        <option value="completada" ${t.estado==='completada'?'selected':''}>✅ Completada</option>
+        <option value="cancelada"  ${t.estado==='cancelada' ?'selected':''}>❌ Cancelada</option>
+      </select>
+    </div>`).join('');
+}
+
+// ── Cambiar estado de tarea inline ────────────────────────────
+async function cambiarEstadoTarea(tareaId, nuevoEstado, etapaId, selectEl) {
+  const row = document.getElementById(`mini-row-${tareaId}`);
+  const dot = document.getElementById(`mini-dot-${tareaId}`);
+  if (row) row.classList.add('actualizando');
+
+  try {
+    await FenixAPI.put(`tareas.php?id=${tareaId}`, { estado: nuevoEstado });
+    // Actualizar dot de color
+    if (dot) {
+      dot.className = `mini-estado ${nuevoEstado}`;
+    }
+    // Actualizar clase del select para el color de borde/fondo
+    if (selectEl) {
+      selectEl.className = `mini-estado-sel ${nuevoEstado}`;
+    }
+    // Actualizar cache para reflejar cambio
+    if (tareasCache[etapaId]) {
+      const t = tareasCache[etapaId].find(x => x.id === tareaId);
+      if (t) t.estado = nuevoEstado;
+    }
+    // Refrescar el contador del botón toggle
+    const lista = tareasCache[etapaId] || [];
+    const completadas = lista.filter(x => x.estado === 'completada').length;
+    const btnSpan = document.querySelector(`#toggle-btn-${etapaId} span`);
+    if (btnSpan) btnSpan.textContent = `Ocultar tareas (${completadas}/${lista.length} completadas)`;
+  } catch(e) {
+    showToast('Error al actualizar estado: ' + e.message, 'danger');
+    // Revertir el select al valor anterior
+    if (selectEl && tareasCache[etapaId]) {
+      const t = tareasCache[etapaId].find(x => x.id === tareaId);
+      if (t) selectEl.value = t.estado;
+    }
+  } finally {
+    if (row) row.classList.remove('actualizando');
+  }
+}
+
+// ── Modal ─────────────────────────────────────────────────────
+function abrirModalEtapa(id) {
+  if (id) {
+    const et = etapas.find(e => e.id == id);
+    if (!et) return;
+    document.getElementById('etapaId').value         = et.id;
+    document.getElementById('etapaNombre').value     = et.nombre;
+    document.getElementById('etapaDesc').value       = et.descripcion || '';
+    document.getElementById('etapaEstado').value     = et.estado;
+    document.getElementById('etapaResponsable').value= et.responsable || '';
+    document.getElementById('etapaDuracion').value   = et.duracion || '';
+    document.getElementById('etapaFechaInicio').value= et.fecha_inicio || '';
+    document.getElementById('etapaFechaFin').value   = et.fecha_fin || '';
+    document.getElementById('etapaProgreso').value   = et.progreso || 0;
+    document.getElementById('etapaOrden').value      = et.orden || 1;
+    document.getElementById('modalEtapaTitle').innerHTML =
+      '<i class="fas fa-edit me-2"></i>Editar Etapa';
+  } else {
+    document.getElementById('etapaId').value         = '';
+    document.getElementById('etapaNombre').value     = '';
+    document.getElementById('etapaDesc').value       = '';
+    document.getElementById('etapaEstado').value     = 'pendiente';
+    document.getElementById('etapaResponsable').value= '';
+    document.getElementById('etapaDuracion').value   = '';
+    document.getElementById('etapaFechaInicio').value= '';
+    document.getElementById('etapaFechaFin').value   = '';
+    document.getElementById('etapaProgreso').value   = 0;
+    document.getElementById('etapaOrden').value      = (etapas.length + 1);
+    document.getElementById('modalEtapaTitle').innerHTML =
+      '<i class="fas fa-layer-group me-2"></i>Nueva Etapa';
+  }
+  new bootstrap.Modal(document.getElementById('modalEtapa')).show();
+}
+
+async function guardarEtapa() {
+  const id     = document.getElementById('etapaId').value;
+  const nombre = document.getElementById('etapaNombre').value.trim();
+  if (!nombre) { showToast('El nombre es obligatorio', 'warning'); return; }
+
+  const payload = {
+    nombre,
+    descripcion:   document.getElementById('etapaDesc').value.trim(),
+    estado:        document.getElementById('etapaEstado').value,
+    responsable:   document.getElementById('etapaResponsable').value.trim(),
+    duracion:      document.getElementById('etapaDuracion').value.trim(),
+    fecha_inicio:  document.getElementById('etapaFechaInicio').value || null,
+    fecha_fin:     document.getElementById('etapaFechaFin').value || null,
+    progreso:      parseInt(document.getElementById('etapaProgreso').value) || 0,
+    orden:         parseInt(document.getElementById('etapaOrden').value) || 1,
+  };
+
+  try {
+    if (id) {
+      await FenixAPI.put(`etapas.php?id=${id}`, payload);
+      showToast('Etapa actualizada', 'success');
+    } else {
+      await FenixAPI.post('etapas.php', payload);
+      showToast('Etapa creada', 'success');
+    }
+    bootstrap.Modal.getInstance(document.getElementById('modalEtapa')).hide();
+    await cargarEtapas();
+  } catch(e) {
+    showToast('Error: ' + e.message, 'danger');
+  }
+}
+
+async function eliminarEtapa(id, nombre) {
+  fenixConfirm(`¿Eliminar la etapa "${nombre}"? Las tareas vinculadas quedarán sin etapa.`, async () => {
+    try {
+      await FenixAPI.delete(`etapas.php?id=${id}`);
+      showToast('Etapa eliminada', 'success');
+      await cargarEtapas();
+    } catch(e) {
+      showToast('Error: ' + e.message, 'danger');
+    }
+  });
+}
+
+// ── Arranque ──────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  cargarEtapas();
+});
+</script>
+</body>
+</html>

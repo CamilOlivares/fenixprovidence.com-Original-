@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Configuración · Fénix Coffee &amp; Lounge</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/fenix.css">
+  <style>
+    .section-card { margin-bottom: 2rem; }
+    .section-header {
+      background-color: #f8f9fa;
+      padding: 1rem;
+      border-bottom: 1px solid #e9ecef;
+      font-weight: 600;
+      color: var(--navy);
+    }
+    .section-body { padding: 1.5rem; }
+    .form-group-row { margin-bottom: 1.5rem; }
+    .form-label { font-weight: 600; color: var(--navy); margin-bottom: 0.5rem; }
+    .toggle-switch { position: relative; display: inline-block; width: 50px; height: 24px; }
+    .toggle-switch input { opacity: 0; width: 0; height: 0; }
+    .toggle-slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+                     background-color: #ccc; transition: .3s; border-radius: 24px; }
+    .toggle-slider:before { position: absolute; content: ""; height: 18px; width: 18px;
+                           left: 3px; bottom: 3px; background-color: white; transition: .3s; border-radius: 50%; }
+    input:checked + .toggle-slider { background-color: var(--gold); }
+    input:checked + .toggle-slider:before { transform: translateX(26px); }
+    .table-fenix { margin-bottom: 0; }
+    .table-fenix thead { background-color: #f8f9fa; }
+    .badge-status { padding: 0.35rem 0.65rem; font-size: 0.75rem; }
+    .badge-active { background-color: var(--success); }
+    .badge-closed { background-color: var(--danger); }
+    .role-permissions { border-left: 3px solid var(--gold); padding-left: 1rem; }
+    .permission-item { margin-bottom: 0.5rem; }
+  </style>
+</head>
+<body>
+<div id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-title">🦅 FÉNIX</div>
+    <div class="brand-sub">Coffee &amp; Lounge · Providence RI</div>
+  </div>
+  <div class="sidebar-user">
+    <div class="user-info d-flex flex-column">
+      <span>René Toro</span>
+      <small>Admin / Asesor Matriz</small>
+    </div>
+  </div>
+  <nav>
+    <div class="nav-section">📋 Proyecto Fénix</div>
+    <a href="dashboard.html"   class="nav-link"><i class="fas fa-th-large"></i>Dashboard</a>
+    <a href="proyecto.html"    class="nav-link"><i class="fas fa-project-diagram"></i>Resumen Proyecto</a>
+    <a href="etapas.html"      class="nav-link"><i class="fas fa-layer-group"></i>Etapas</a>
+    <a href="tareas.html"      class="nav-link"><i class="fas fa-tasks"></i>Tareas</a>
+    <a href="capex.html"       class="nav-link"><i class="fas fa-file-invoice-dollar"></i>CAPEX</a>
+    <div class="nav-section">🍸 Administración</div>
+    <a href="mesas.html"       class="nav-link"><i class="fas fa-chair"></i>Mesas</a>
+    <a href="comandas.html"    class="nav-link"><i class="fas fa-receipt"></i>Comandas</a>
+    <a href="menu.html"        class="nav-link"><i class="fas fa-utensils"></i>Menú</a>
+    <a href="inventario.html"  class="nav-link"><i class="fas fa-boxes"></i>Inventario</a>
+    <a href="proveedores.html"       class="nav-link"><i class="fas fa-truck"></i>Proveedores</a>
+    <a href="finanzas.html"    class="nav-link"><i class="fas fa-chart-line"></i>Finanzas</a>
+    <a href="gastos.html"      class="nav-link"><i class="fas fa-file-invoice"></i>Gastos</a>
+    <div class="nav-section">👥 Clientes</div>
+    <a href="clientes.html"    class="nav-link"><i class="fas fa-address-book"></i>Base de Clientes</a>
+    <a href="descuentos.html"  class="nav-link"><i class="fas fa-tags"></i>Descuentos &amp; Beneficios</a>
+    <div class="nav-section">👨‍💼 Equipo</div>
+    <a href="personal.html"    class="nav-link"><i class="fas fa-users"></i>Personal</a>
+    <a href="mensajeria.html"  class="nav-link"><i class="fas fa-comments"></i>Mensajería</a>
+    <div class="nav-section">📣 Comercial</div>
+    <a href="marketing.html"   class="nav-link"><i class="fas fa-bullhorn"></i>Marketing</a>
+    <a href="reportes.html"    class="nav-link"><i class="fas fa-chart-bar"></i>Reportes</a>
+    <div class="nav-section">⚙️ Sistema</div>
+    <a href="configuracion.html" class="nav-link active"><i class="fas fa-cog"></i>Configuración</a>
+    <a href="login.html"         class="nav-link"><i class="fas fa-sign-out-alt"></i>Cerrar sesión</a>
+  </nav>
+  <div class="sidebar-footer"><small class="text-white-50">v1.0 · Fénix App © 2026</small></div>
+</div>
+<div class="sidebar-overlay d-none" id="sidebarOverlay"></div>
+
+<div id="main-content">
+  <div id="topbar">
+    <button class="topbar-icon-btn d-lg-none" id="sidebarToggler"><i class="fas fa-bars"></i></button>
+    <h5 class="page-title"><i class="fas fa-cog me-2 text-navy"></i>Configuración del Sistema</h5>
+    <div class="topbar-actions">
+      <button class="topbar-icon-btn"><i class="fas fa-bell"></i><span class="badge-pill">2</span></button>
+      </div>
+  </div>
+  <div class="content-area">
+    <div class="row">
+      <div class="col-12">
+        <h1 class="mb-4">⚙️ Configuración</h1>
+      </div>
+    </div>
+
+    <!-- Perfil del Local Section -->
+    <div class="section-card">
+      <div class="section-header">
+        <i class="fas fa-building me-2"></i>Perfil del Local
+      </div>
+      <div class="section-body">
+        <div class="row mb-3">
+          <div class="col-md-6">
+            <label class="form-label">Nombre del Local</label>
+            <input type="text" class="form-control" id="nombreLocal" value="Fénix Coffee &amp; Lounge" readonly>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">RUC/EIN</label>
+            <input type="text" class="form-control" id="rucEin" value="12-3456789" readonly>
+          </div>
+        </div>
+        <div class="row mb-3">
+          <div class="col-12">
+            <label class="form-label">Dirección</label>
+            <input type="text" class="form-control" id="direccion" value="521–525 Hartford Ave, Providence, RI 02909">
+          </div>
+        </div>
+        <div class="row mb-3">
+          <div class="col-md-6">
+            <label class="form-label">Teléfono</label>
+            <input type="tel" class="form-control" id="telefono" value="+1 (401) 555-0100">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Email</label>
+            <input type="email" class="form-control" id="email" value="info@fenixprovidence.com">
+          </div>
+        </div>
+        <div class="row mb-3">
+          <div class="col-md-6">
+            <label class="form-label">Sitio Web</label>
+            <input type="text" class="form-control" id="website" value="fenixprovidence.com">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Aforo Legal Máximo <span class="text-muted fw-normal" style="font-size:.8rem">(Fire Code / personas)</span></label>
+            <div class="input-group">
+              <input type="number" class="form-control" id="aforoLegal" min="1" max="9999" value="80" placeholder="Ej: 80">
+              <button class="btn btn-outline-secondary" type="button" data-bs-toggle="collapse"
+                data-bs-target="#calculadoraAforo" title="Calcular por m²">
+                <i class="fas fa-calculator"></i>
+              </button>
+            </div>
+            <div class="form-text text-muted">Capacidad máxima permitida por normativa. Se usa para el indicador de aforo en el mapa de mesas.</div>
+
+            <!-- Calculadora NFPA 101 -->
+            <div class="collapse mt-3" id="calculadoraAforo">
+              <div class="card card-body bg-light border-0" style="border-radius:10px">
+                <div class="fw-semibold small text-navy mb-2">
+                  <i class="fas fa-ruler-combined me-1"></i>Calculadora NFPA 101 — Rhode Island Fire Code
+                </div>
+                <div class="row g-2 mb-2">
+                  <div class="col-7">
+                    <label class="form-label small mb-1">Superficie útil del local</label>
+                    <div class="input-group input-group-sm">
+                      <input type="number" class="form-control" id="calcM2" min="1" placeholder="Ej: 120" oninput="calcularAforo()">
+                      <span class="input-group-text">m²</span>
+                    </div>
+                  </div>
+                  <div class="col-5">
+                    <label class="form-label small mb-1">Tipo de uso</label>
+                    <select class="form-select form-select-sm" id="calcTipo" onchange="calcularAforo()">
+                      <option value="0.65">Standing / Bar / Dance</option>
+                      <option value="0.93" selected>Mixto (lounge típico)</option>
+                      <option value="1.39">Mesas y sillas</option>
+                    </select>
+                  </div>
+                </div>
+                <div id="calcResultado" class="text-muted small mb-2">Ingresa los m² para calcular.</div>
+                <button class="btn btn-sm btn-gold w-100" onclick="aplicarAforo()" id="btnAplicarAforo" disabled>
+                  <i class="fas fa-check me-1"></i>Aplicar al campo de aforo
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="row mb-3">
+          <div class="col-md-6">
+            <label class="form-label">Horario Diurno (Bistró)</label>
+            <input type="text" class="form-control" id="horarioDiurno" value="Lun–Vie 11am–5pm">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Horario Nocturno (Lounge)</label>
+            <input type="text" class="form-control" id="horarioNocturno" value="Mié–Dom 8pm–2am">
+          </div>
+        </div>
+        <div class="row mb-3">
+          <div class="col-md-6">
+            <label class="form-label">Moneda</label>
+            <select class="form-select" id="moneda">
+              <option value="USD">USD ($)</option>
+              <option value="EUR">EUR (€)</option>
+              <option value="MXN">MXN ($)</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">IVA Aplicado</label>
+            <input type="text" class="form-control" id="iva" value="7% (RI Sales Tax)" readonly>
+          </div>
+        </div>
+        <div class="form-group-row">
+          <button class="btn btn-gold" onclick="saveLocalProfile()">
+            <i class="fas fa-save me-2"></i>Guardar Cambios
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Configuración de Roles y Accesos Section -->
+    <div class="section-card">
+      <div class="section-header">
+        <i class="fas fa-users-cog me-2"></i>Configuración de Roles y Accesos
+      </div>
+      <div class="section-body">
+        <div class="table-responsive">
+          <table class="table table-fenix table-hover">
+            <thead>
+              <tr>
+                <th>Rol</th>
+                <th>Descripción</th>
+                <th colspan="6" class="text-center">Permisos</th>
+              </tr>
+              <tr>
+                <th colspan="2"></th>
+                <th class="text-center" style="font-size: 0.85rem;">Dashboard</th>
+                <th class="text-center" style="font-size: 0.85rem;">Comandas</th>
+                <th class="text-center" style="font-size: 0.85rem;">Finanzas</th>
+                <th class="text-center" style="font-size: 0.85rem;">Personal</th>
+                <th class="text-center" style="font-size: 0.85rem;">Clientes</th>
+                <th class="text-center" style="font-size: 0.85rem;">Reportes</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Admin</strong></td>
+                <td>Acceso total al sistema</td>
+                <td class="text-center"><input type="checkbox" checked disabled></td>
+                <td class="text-center"><input type="checkbox" checked disabled></td>
+                <td class="text-center"><input type="checkbox" checked disabled></td>
+                <td class="text-center"><input type="checkbox" checked disabled></td>
+                <td class="text-center"><input type="checkbox" checked disabled></td>
+                <td class="text-center"><input type="checkbox" checked disabled></td>
+              </tr>
+              <tr>
+                <td><strong>Gerente</strong></td>
+                <td>Gestión general del local</td>
+                <td class="text-center"><input type="checkbox" checked disabled></td>
+                <td class="text-center"><input type="checkbox" checked disabled></td>
+                <td class="text-center"><input type="checkbox" checked disabled></td>
+                <td class="text-center"><input type="checkbox" checked disabled></td>
+                <td class="text-center"><input type="checkbox" checked disabled></td>
+                <td class="text-center"><input type="checkbox" checked disabled></td>
+              </tr>
+              <tr>
+                <td><strong>Bartender</strong></td>
+                <td>Preparación de bebidas</td>
+                <td class="text-center"><input type="checkbox" disabled></td>
+                <td class="text-center"><input type="checkbox" checked disabled></td>
+                <td class="text-center"><input type="checkbox" disabled></td>
+                <td class="text-center"><input type="checkbox" disabled></td>
+                <td class="text-center"><input type="checkbox" disabled></td>
+                <td class="text-center"><input type="checkbox" disabled></td>
+              </tr>
+              <tr>
+                <td><strong>Mesero</strong></td>
+                <td>Atención al cliente</td>
+                <td class="text-center"><input type="checkbox" disabled></td>
+                <td class="text-center"><input type="checkbox" checked disabled></td>
+                <td class="text-center"><input type="checkbox" disabled></td>
+                <td class="text-center"><input type="checkbox" disabled></td>
+                <td class="text-center"><input type="checkbox" checked disabled></td>
+                <td class="text-center"><input type="checkbox" disabled></td>
+              </tr>
+              <tr>
+                <td><strong>Cocinero</strong></td>
+                <td>Preparación de comida</td>
+                <td class="text-center"><input type="checkbox" disabled></td>
+                <td class="text-center"><input type="checkbox" checked disabled></td>
+                <td class="text-center"><input type="checkbox" disabled></td>
+                <td class="text-center"><input type="checkbox" disabled></td>
+                <td class="text-center"><input type="checkbox" disabled></td>
+                <td class="text-center"><input type="checkbox" disabled></td>
+              </tr>
+              <tr>
+                <td><strong>Host</strong></td>
+                <td>Recepción y reservas</td>
+                <td class="text-center"><input type="checkbox" disabled></td>
+                <td class="text-center"><input type="checkbox" disabled></td>
+                <td class="text-center"><input type="checkbox" disabled></td>
+                <td class="text-center"><input type="checkbox" disabled></td>
+                <td class="text-center"><input type="checkbox" checked disabled></td>
+                <td class="text-center"><input type="checkbox" disabled></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Preferencias del Sistema Section -->
+    <div class="section-card">
+      <div class="section-header">
+        <i class="fas fa-sliders-h me-2"></i>Preferencias del Sistema
+      </div>
+      <div class="section-body">
+        <div class="row mb-4">
+          <div class="col-md-6">
+            <div class="form-group-row">
+              <label class="form-label d-flex align-items-center justify-content-between">
+                <span>Modo Oscuro</span>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="darkMode">
+                  <span class="toggle-slider"></span>
+                </label>
+              </label>
+            </div>
+            <div class="form-group-row">
+              <label class="form-label d-flex align-items-center justify-content-between">
+                <span>Notificaciones Push</span>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="notifications" checked>
+                  <span class="toggle-slider"></span>
+                </label>
+              </label>
+            </div>
+            <div class="form-group-row">
+              <label class="form-label d-flex align-items-center justify-content-between">
+                <span>Auto-logout Inactivo 30 min</span>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="autologout" checked>
+                  <span class="toggle-slider"></span>
+                </label>
+              </label>
+            </div>
+            <div class="form-group-row">
+              <label class="form-label d-flex align-items-center justify-content-between">
+                <span>Mostrar Precios con IVA</span>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="showIva" checked>
+                  <span class="toggle-slider"></span>
+                </label>
+              </label>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="form-group-row">
+              <label class="form-label">Idioma del Sistema</label>
+              <select class="form-select" id="language">
+                <option value="es" selected>Español</option>
+                <option value="en">English</option>
+              </select>
+            </div>
+            <div class="form-group-row">
+              <label class="form-label">Zona Horaria</label>
+              <select class="form-select" id="timezone">
+                <option value="America/New_York" selected>America/New_York (EST)</option>
+                <option value="America/Chicago">America/Chicago (CST)</option>
+                <option value="America/Los_Angeles">America/Los_Angeles (PST)</option>
+              </select>
+            </div>
+            <div class="form-group-row">
+              <label class="form-label">Formato de Fecha</label>
+              <select class="form-select" id="dateFormat">
+                <option value="DD/MM/YYYY" selected>DD/MM/YYYY</option>
+                <option value="MM/DD/YYYY">MM/DD/YYYY</option>
+                <option value="YYYY-MM-DD">YYYY-MM-DD</option>
+              </select>
+            </div>
+            <div class="form-group-row">
+              <label class="form-label">Moneda Display</label>
+              <select class="form-select" id="currencyDisplay">
+                <option value="USD" selected>USD ($)</option>
+                <option value="MXN">MXN ($)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="form-group-row">
+          <button class="btn btn-gold" onclick="savePreferences()">
+            <i class="fas fa-save me-2"></i>Guardar Preferencias
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Seguridad Section -->
+    <div class="section-card">
+      <div class="section-header">
+        <i class="fas fa-lock me-2"></i>Seguridad
+      </div>
+      <div class="section-body">
+        <div class="row mb-4">
+          <div class="col-md-6">
+            <h6 class="mb-3">Cambiar Contraseña</h6>
+            <form id="passwordForm">
+              <div class="mb-3">
+                <label class="form-label">Contraseña Actual</label>
+                <input type="password" class="form-control" id="currentPassword" required>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Nueva Contraseña</label>
+                <input type="password" class="form-control" id="newPassword" required>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Confirmar Contraseña</label>
+                <input type="password" class="form-control" id="confirmPassword" required>
+              </div>
+              <button type="button" class="btn btn-primary" onclick="changePassword()">
+                <i class="fas fa-key me-2"></i>Cambiar Contraseña
+              </button>
+            </form>
+          </div>
+          <div class="col-md-6">
+            <h6 class="mb-3">Historial de Sesiones</h6>
+            <div class="table-responsive">
+              <table class="table table-sm table-fenix">
+                <thead>
+                  <tr>
+                    <th>IP</th>
+                    <th>Fecha</th>
+                    <th>Dispositivo</th>
+                    <th>Estado</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>192.168.1.100</td>
+                    <td>13/03/2026 10:35</td>
+                    <td>Chrome - Windows</td>
+                    <td><span class="badge badge-status badge-active">Activa</span></td>
+                  </tr>
+                  <tr>
+                    <td>192.168.1.101</td>
+                    <td>12/03/2026 14:20</td>
+                    <td>Safari - iPhone</td>
+                    <td><span class="badge badge-status badge-closed">Cerrada</span></td>
+                  </tr>
+                  <tr>
+                    <td>192.168.1.50</td>
+                    <td>11/03/2026 18:45</td>
+                    <td>Chrome - MacBook</td>
+                    <td><span class="badge badge-status badge-closed">Cerrada</span></td>
+                  </tr>
+                  <tr>
+                    <td>192.168.1.75</td>
+                    <td>10/03/2026 09:10</td>
+                    <td>Firefox - Ubuntu</td>
+                    <td><span class="badge badge-status badge-closed">Cerrada</span></td>
+                  </tr>
+                  <tr>
+                    <td>192.168.1.80</td>
+                    <td>09/03/2026 16:30</td>
+                    <td>Edge - Windows</td>
+                    <td><span class="badge badge-status badge-closed">Cerrada</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <button class="btn btn-danger btn-sm mt-3" onclick="closeAllSessions()">
+              <i class="fas fa-sign-out-alt me-2"></i>Cerrar Todas las Sesiones
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Información del Sistema Section -->
+    <div class="section-card">
+      <div class="section-header">
+        <i class="fas fa-info-circle me-2"></i>Información del Sistema
+      </div>
+      <div class="section-body">
+        <div class="row">
+          <div class="col-md-6">
+            <div class="mb-3">
+              <label class="form-label">Versión</label>
+              <input type="text" class="form-control" value="1.0.0" readonly>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Última Actualización</label>
+              <input type="text" class="form-control" value="13/03/2026" readonly>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Base de Datos</label>
+              <input type="text" class="form-control" value="MySQL 8.0 (pendiente conexión)" readonly>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="mb-3">
+              <label class="form-label">Servidor</label>
+              <input type="text" class="form-control" value="PHP 8.2 (fase estática)" readonly>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Desarrollado por</label>
+              <input type="text" class="form-control" value="TOROLab / René Toro Q." readonly>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="assets/js/fenix.js?v=2026061701"></script>
+<script>
+// ── Auth Guard Fénix ───────────────────────────────────────
+(function(){
+  var s = FenixSession.get();
+  if (!s) { window.location.href = 'login.html'; return; }
+  document.addEventListener('DOMContentLoaded', function(){
+    var nombre = s.nombre || '';
+    var cargo  = s.cargo  || s.rol || '';
+    var avatar = s.avatar || '';
+    // Convención sb-* (etapas, menu, comandas, etc.)
+    var e; 
+    e = document.getElementById('sb-nombre');    if(e) e.textContent = nombre;
+    e = document.getElementById('sb-cargo');     if(e) e.textContent = cargo;
+    e = document.getElementById('sb-avatar');    if(e) e.textContent = avatar;
+    // Convención sidebar* (dashboard, reportes, etc.)
+    e = document.getElementById('sidebarNombre');    if(e) e.textContent = nombre;
+    e = document.getElementById('sidebarRolLabel');  if(e) e.textContent = cargo;
+    e = document.getElementById('sidebarAvatar');    if(e) e.textContent = avatar;
+    e = document.getElementById('topbarAvatar');     if(e) e.textContent = avatar;
+  });
+})();
+</script>
+<script>
+// ── Cargar configuración desde la API ─────────────────────────
+async function cargarConfig() {
+  try {
+    const cfg = await FenixAPI.get('settings.php');
+    const data = cfg?.data ?? cfg ?? {};
+
+    const set = (id, key) => {
+      const el = document.getElementById(id);
+      if (el && data[key] !== undefined && data[key] !== '') el.value = data[key];
+    };
+    set('aforoLegal',      'aforolegal');
+    set('direccion',       'direccion');
+    set('telefono',        'telefono');
+    set('email',           'email');
+    set('website',         'website');
+    set('horarioDiurno',   'horariodiurno');
+    set('horarioNocturno', 'horarionocturno');
+    set('language',        'language');
+    set('timezone',        'timezone');
+    set('dateFormat',      'dateformat');
+    set('currencyDisplay', 'currencydisplay');
+
+    if (data.darkmode      === '1') document.getElementById('darkMode').checked       = true;
+    if (data.notifications !== '0') document.getElementById('notifications').checked  = true;
+    if (data.autologout    !== '0') document.getElementById('autologout').checked     = true;
+    if (data.showiva       !== '0') document.getElementById('showIva').checked        = true;
+
+    // Sincronizar con localStorage para mesas.html (aforo)
+    if (data.aforolegal) {
+      const local = JSON.parse(localStorage.getItem('fenix_config') || '{}');
+      local.aforoLegal = parseInt(data.aforolegal);
+      localStorage.setItem('fenix_config', JSON.stringify(local));
+    }
+  } catch(e) {
+    // Si la API falla (servidor no conectado), cargamos desde localStorage como fallback
+    try {
+      const cfg = JSON.parse(localStorage.getItem('fenix_config') || '{}');
+      if (cfg.aforoLegal) document.getElementById('aforoLegal').value = cfg.aforoLegal;
+    } catch(_) {}
+    console.warn('Config API no disponible, usando valores por defecto');
+  }
+}
+
+// ── Guardar perfil del local ──────────────────────────────────
+async function saveLocalProfile() {
+  const aforoLegal      = parseInt(document.getElementById('aforoLegal').value) || 0;
+  const direccion       = document.getElementById('direccion').value.trim();
+  const telefono        = document.getElementById('telefono').value.trim();
+  const email           = document.getElementById('email').value.trim();
+  const website         = document.getElementById('website').value.trim();
+  const horarioDiurno   = document.getElementById('horarioDiurno').value.trim();
+  const horarioNocturno = document.getElementById('horarioNocturno').value.trim();
+
+  if (!direccion || !telefono || !email || !aforoLegal) {
+    showToast('Completa todos los campos requeridos', 'warning'); return;
+  }
+  if (aforoLegal < 1) {
+    showToast('El Aforo Legal debe ser mayor a 0', 'warning'); return;
+  }
+
+  try {
+    await FenixAPI.post('settings.php', {
+      aforolegal: aforoLegal, direccion, telefono, email,
+      website, horariodiurno: horarioDiurno, horarionocturno: horarioNocturno
+    });
+    // También persistir en localStorage para mesas.html
+    const local = JSON.parse(localStorage.getItem('fenix_config') || '{}');
+    Object.assign(local, { aforoLegal, direccion, telefono, email, website, horarioDiurno, horarioNocturno });
+    localStorage.setItem('fenix_config', JSON.stringify(local));
+    showToast(`Perfil guardado · Aforo: ${aforoLegal} personas`, 'success');
+  } catch(e) {
+    showToast('Error guardando: ' + e.message, 'danger');
+  }
+}
+
+// ── Guardar preferencias ──────────────────────────────────────
+async function savePreferences() {
+  try {
+    await FenixAPI.post('settings.php', {
+      language:        document.getElementById('language').value,
+      timezone:        document.getElementById('timezone').value,
+      dateformat:      document.getElementById('dateFormat').value,
+      currencydisplay: document.getElementById('currencyDisplay').value,
+      darkmode:        document.getElementById('darkMode').checked ? '1' : '0',
+      notifications:   document.getElementById('notifications').checked ? '1' : '0',
+      autologout:      document.getElementById('autologout').checked ? '1' : '0',
+      showiva:         document.getElementById('showIva').checked ? '1' : '0',
+    });
+    showToast('Preferencias guardadas', 'success');
+  } catch(e) {
+    showToast('Error guardando preferencias: ' + e.message, 'danger');
+  }
+}
+
+// ── Cambiar contraseña (API real) ─────────────────────────────
+async function changePassword() {
+  const current  = document.getElementById('currentPassword').value;
+  const newPwd   = document.getElementById('newPassword').value;
+  const confirm  = document.getElementById('confirmPassword').value;
+
+  if (!current || !newPwd || !confirm) {
+    showToast('Completa todos los campos de contraseña', 'warning'); return;
+  }
+  if (newPwd !== confirm) {
+    showToast('Las contraseñas no coinciden', 'warning'); return;
+  }
+  if (newPwd.length < 8) {
+    showToast('La contraseña debe tener al menos 8 caracteres', 'warning'); return;
+  }
+
+  const btn = document.querySelector('[onclick="changePassword()"]');
+  btn.disabled = true;
+  try {
+    await FenixAPI.put('settings.php?action=password', {
+      current_password: current,
+      new_password:     newPwd
+    });
+    showToast('Contraseña actualizada correctamente', 'success');
+    document.getElementById('passwordForm').reset();
+  } catch(e) {
+    showToast('Error: ' + e.message, 'danger');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+// ── Cerrar todas las sesiones ─────────────────────────────────
+async function closeAllSessions() {
+  fenixConfirm('¿Cerrar todas las sesiones activas? Necesitarás iniciar sesión de nuevo.', async () => {
+    try {
+      await FenixAPI.post('auth.php?action=logout', {});
+    } catch(_) {}
+    showToast('Sesiones cerradas', 'info');
+    setTimeout(() => { window.location.href = 'login.html'; }, 1500);
+  });
+}
+
+// ── Calculadora de aforo NFPA 101 ────────────────────────────
+function calcularAforo() {
+  const m2    = parseFloat(document.getElementById('calcM2').value);
+  const factor= parseFloat(document.getElementById('calcTipo').value);
+  const res   = document.getElementById('calcResultado');
+  const btn   = document.getElementById('btnAplicarAforo');
+
+  if (!m2 || m2 <= 0) {
+    res.innerHTML = '<span class="text-muted">Ingresa los m² para calcular.</span>';
+    btn.disabled = true;
+    return;
+  }
+
+  const aforo    = Math.floor(m2 / factor);
+  const tipoText = { '0.65':'Standing/Bar/Dance', '0.93':'Mixto lounge', '1.39':'Mesas y sillas' };
+  const tipo     = tipoText[String(factor)] || '';
+
+  res.innerHTML = `
+    <div class="d-flex align-items-center gap-2 mt-1">
+      <span style="font-size:1.5rem;font-weight:700;color:var(--navy)">${aforo}</span>
+      <span class="text-muted">personas máx. · ${m2} m² ÷ ${factor} m²/persona (${tipo})</span>
+    </div>
+    <div style="font-size:.7rem;color:#9ca3af" class="mt-1">Basado en NFPA 101 — Life Safety Code (RI Fire Marshal)</div>`;
+  btn.disabled = false;
+  btn.dataset.aforo = aforo;
+}
+
+function aplicarAforo() {
+  const aforo = parseInt(document.getElementById('btnAplicarAforo').dataset.aforo);
+  if (!aforo) return;
+  document.getElementById('aforoLegal').value = aforo;
+  // Cerrar calculadora
+  bootstrap.Collapse.getInstance(document.getElementById('calculadoraAforo'))?.hide();
+  showToast(`Aforo aplicado: ${aforo} personas`, 'success');
+}
+
+// ── Init ──────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => { cargarConfig(); });
+</script>
+<div id="toast-container" class="toast-container-custom"></div>
+</body>
+</html>

@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Mensajería — Fénix Coffee &amp; Lounge</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <link href="assets/css/fenix.css" rel="stylesheet">
+</head>
+<body>
+<div id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-title">🦅 FÉNIX</div>
+    <div class="brand-sub">Coffee &amp; Lounge · Providence RI</div>
+  </div>
+  <div class="sidebar-user">
+    <div class="user-info d-flex flex-column">
+      <span>René Toro</span>
+      <small>Admin / Asesor Matriz</small>
+    </div>
+  </div>
+  <nav>
+    <div class="nav-section">📋 Proyecto Fénix</div>
+    <a href="dashboard.html"   class="nav-link"><i class="fas fa-th-large"></i>Dashboard</a>
+    <a href="proyecto.html"    class="nav-link"><i class="fas fa-project-diagram"></i>Resumen Proyecto</a>
+    <a href="etapas.html"      class="nav-link"><i class="fas fa-layer-group"></i>Etapas</a>
+    <a href="tareas.html"      class="nav-link"><i class="fas fa-tasks"></i>Tareas</a>
+    <a href="capex.html"       class="nav-link"><i class="fas fa-file-invoice-dollar"></i>CAPEX</a>
+    <div class="nav-section">🍸 Administración</div>
+    <a href="mesas.html"       class="nav-link"><i class="fas fa-chair"></i>Mesas</a>
+    <a href="comandas.html"    class="nav-link"><i class="fas fa-receipt"></i>Comandas</a>
+    <a href="menu.html"        class="nav-link"><i class="fas fa-utensils"></i>Menú</a>
+    <a href="inventario.html"  class="nav-link"><i class="fas fa-boxes"></i>Inventario</a>
+    <a href="proveedores.html"       class="nav-link"><i class="fas fa-truck"></i>Proveedores</a>
+    <a href="finanzas.html"    class="nav-link"><i class="fas fa-chart-line"></i>Finanzas</a>
+    <a href="gastos.html"      class="nav-link"><i class="fas fa-file-invoice"></i>Gastos</a>
+    <div class="nav-section">👥 Clientes</div>
+    <a href="clientes.html"    class="nav-link"><i class="fas fa-address-book"></i>Base de Clientes</a>
+    <a href="descuentos.html"  class="nav-link"><i class="fas fa-tags"></i>Descuentos &amp; Beneficios</a>
+    <div class="nav-section">👨‍💼 Equipo</div>
+    <a href="personal.html"    class="nav-link"><i class="fas fa-users"></i>Personal</a>
+    <a href="mensajeria.html"  class="nav-link active"><i class="fas fa-comments"></i>Mensajería<span class="badge-pill" id="sidebarBadge" style="display:none">0</span></a>
+    <div class="nav-section">📣 Comercial</div>
+    <a href="marketing.html"   class="nav-link"><i class="fas fa-bullhorn"></i>Marketing</a>
+    <a href="reportes.html"    class="nav-link"><i class="fas fa-chart-bar"></i>Reportes</a>
+    <div class="nav-section">⚙️ Sistema</div>
+    <a href="configuracion.html" class="nav-link"><i class="fas fa-cog"></i>Configuración</a>
+    <a href="login.html"         class="nav-link"><i class="fas fa-sign-out-alt"></i>Cerrar sesión</a>
+  </nav>
+  <div class="sidebar-footer">
+    <small class="text-white-50">v1.0 · Fénix App © 2026</small>
+  </div>
+</div>
+<div class="sidebar-overlay d-none" id="sidebarOverlay"></div>
+
+<div id="main-content">
+  <div id="topbar">
+    <div class="d-flex align-items-center gap-3">
+      <button class="topbar-icon-btn d-lg-none" id="sidebarToggler"><i class="fas fa-bars"></i></button>
+      <h5 class="page-title"><i class="fas fa-comments me-2 text-navy"></i>Centro de Mensajería</h5>
+    </div>
+    <div class="topbar-actions">
+      <span class="text-muted small" id="topbar-clock"></span>
+      <button class="btn btn-sm btn-gold" data-bs-toggle="modal" data-bs-target="#modalBroadcast">
+        <i class="fas fa-bullhorn me-1"></i>Anuncio General
+      </button>
+    </div>
+  </div>
+
+  <div class="content-area">
+    <div class="row g-3">
+      <div class="col-12">
+        <div class="section-card">
+          <div class="section-body p-0">
+            <div class="chat-container">
+
+              <!-- Lista de contactos -->
+              <div class="chat-sidebar">
+                <div class="p-3 border-bottom bg-navy" style="flex-shrink:0">
+                  <div class="text-white fw-bold small mb-1">Equipo Fénix</div>
+                  <input type="text" class="form-control form-control-sm"
+                    placeholder="🔍 Buscar..." id="searchContact"
+                    oninput="filtrarContactos(this.value)">
+                </div>
+                <div class="chat-contacts" id="contactList">
+                  <!-- Canal General (fijo) -->
+                  <div class="chat-contact-item active"
+                    data-canal="general"
+                    onclick="selectChat(this,'general','General Fénix','Todo el equipo','GF','#1F3864')">
+                    <div class="contact-avatar" style="background:#1F3864">
+                      <i class="fas fa-users" style="font-size:.85rem"></i>
+                    </div>
+                    <div class="flex-grow-1 overflow-hidden">
+                      <div class="fw-semibold small">General Fénix</div>
+                      <div class="contact-preview text-muted" style="font-size:.72rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Todo el equipo</div>
+                    </div>
+                    <span class="unread" style="display:none">0</span>
+                  </div>
+                  <!-- Contactos dinámicos desde API -->
+                  <div id="contactosDinamicos"></div>
+                </div>
+              </div>
+
+              <!-- Chat principal -->
+              <div class="chat-main">
+                <div class="chat-topbar">
+                  <div class="contact-avatar" id="chatAvatar"
+                    style="width:36px;height:36px;border-radius:50%;background:#1F3864;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:.8rem;flex-shrink:0">GF</div>
+                  <div>
+                    <div class="fw-bold small" id="chatName">General Fénix</div>
+                    <div class="text-muted" style="font-size:.72rem" id="chatSub">Todo el equipo</div>
+                  </div>
+                  <div class="ms-auto d-flex gap-2">
+                    <span class="text-muted small" id="chatStatus" style="font-size:.7rem;align-self:center"></span>
+                  </div>
+                </div>
+
+                <div class="chat-messages" id="chatMessages">
+                  <div class="text-center py-4">
+                    <div class="spinner-border spinner-border-sm text-navy" role="status"></div>
+                    <div class="text-muted small mt-2">Cargando mensajes...</div>
+                  </div>
+                </div>
+
+                <div class="chat-input-area">
+                  <input type="text" class="form-control" id="chatInput"
+                    placeholder="Escribe un mensaje..."
+                    onkeydown="if(event.key==='Enter' && !event.shiftKey){ event.preventDefault(); enviarMensaje(); }">
+                  <button class="btn btn-gold fw-bold px-3" onclick="enviarMensaje()" id="btnEnviar">
+                    <i class="fas fa-paper-plane"></i>
+                  </button>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Anuncio General -->
+<div class="modal fade" id="modalBroadcast" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header bg-navy text-white">
+        <h6 class="modal-title"><i class="fas fa-bullhorn me-2"></i>Anuncio para Todo el Equipo</h6>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Tipo de anuncio</label>
+          <select class="form-select" id="tipoAnuncio">
+            <option value="📢 Anuncio General">📢 Anuncio General</option>
+            <option value="⚠️ Alerta Urgente">⚠️ Alerta Urgente</option>
+            <option value="📋 Recordatorio de Turno">📋 Recordatorio de Turno</option>
+            <option value="🎉 Evento Especial">🎉 Evento Especial</option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Mensaje</label>
+          <textarea class="form-control" id="broadcastMsg" rows="4"
+            placeholder="Escribe el mensaje para todo el equipo..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+        <button class="btn btn-gold btn-sm fw-bold" onclick="enviarBroadcast()">
+          <i class="fas fa-broadcast-tower me-1"></i>Enviar a Todos
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container" class="toast-container-custom"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="assets/js/fenix.js?v=2026061701"></script>
+<script>
+// ── Auth Guard Fénix ───────────────────────────────────────
+(function(){
+  var s = FenixSession.get();
+  if (!s) { window.location.href = 'login.html'; return; }
+  document.addEventListener('DOMContentLoaded', function(){
+    var nombre = s.nombre || '';
+    var cargo  = s.cargo  || s.rol || '';
+    var avatar = s.avatar || '';
+    // Convención sb-* (etapas, menu, comandas, etc.)
+    var e; 
+    e = document.getElementById('sb-nombre');    if(e) e.textContent = nombre;
+    e = document.getElementById('sb-cargo');     if(e) e.textContent = cargo;
+    e = document.getElementById('sb-avatar');    if(e) e.textContent = avatar;
+    // Convención sidebar* (dashboard, reportes, etc.)
+    e = document.getElementById('sidebarNombre');    if(e) e.textContent = nombre;
+    e = document.getElementById('sidebarRolLabel');  if(e) e.textContent = cargo;
+    e = document.getElementById('sidebarAvatar');    if(e) e.textContent = avatar;
+    e = document.getElementById('topbarAvatar');     if(e) e.textContent = avatar;
+  });
+})();
+</script>
+<script>
+// ── Estado global ─────────────────────────────────────────────
+let canalActual   = 'general';
+let lastTimestamp = null;
+let pollingTimer  = null;
+let enviando      = false;
+const ME_ID       = 1; // ID del usuario actual (René)
+const ME_NOMBRE   = 'René Toro';
+
+// Colores para avatares de contactos
+const COLORS = ['#2E5D9E','#C9A84C','#28a745','#dc3545','#6f42c1','#fd7e14','#6c757d','#495057'];
+
+// ── Inicialización ────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', async () => {
+  await cargarContactos();
+  await cargarMensajes();
+  await actualizarBadgesGlobales();
+  iniciarPolling();
+});
+
+// ── Cargar contactos desde API ────────────────────────────────
+async function cargarContactos() {
+  try {
+    const res = await FenixAPI.get('mensajeria.php?action=contactos');
+    if (!res.ok) return;
+
+    const badgesRes = await FenixAPI.get('mensajeria.php?action=canales');
+    const noLeidos  = badgesRes.ok ? (badgesRes.data || {}) : {};
+
+    const container = document.getElementById('contactosDinamicos');
+    container.innerHTML = '';
+
+    res.data.forEach((u, i) => {
+      const initials = u.avatar || u.nombre.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
+      const color    = COLORS[i % COLORS.length];
+      const canal    = `privado_${u.id}`;
+      const count    = noLeidos[canal] || 0;
+
+      const div = document.createElement('div');
+      div.className = 'chat-contact-item';
+      div.dataset.canal = canal;
+      div.dataset.nombre = u.nombre.toLowerCase();
+      div.onclick = () => selectChat(div, canal, u.nombre, u.cargo || u.rol, initials, color);
+      div.innerHTML = `
+        <div class="contact-avatar" style="background:${color}">${initials}</div>
+        <div class="flex-grow-1 overflow-hidden">
+          <div class="fw-semibold small">${u.nombre}</div>
+          <div class="contact-preview text-muted" style="font-size:.72rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${u.cargo || u.rol}</div>
+        </div>
+        <span class="unread" style="display:${count>0?'flex':'none'}">${count||''}</span>
+      `;
+      container.appendChild(div);
+    });
+  } catch(e) {
+    console.warn('Error cargando contactos:', e);
+  }
+}
+
+// ── Seleccionar canal de chat ─────────────────────────────────
+async function selectChat(el, canal, nombre, sub, initials, color) {
+  document.querySelectorAll('.chat-contact-item').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+
+  // Limpiar badge del contacto
+  const badge = el.querySelector('.unread');
+  if (badge) badge.style.display = 'none';
+
+  canalActual   = canal;
+  lastTimestamp = null;
+
+  document.getElementById('chatName').textContent = nombre;
+  document.getElementById('chatSub').textContent  = sub || 'Chat privado';
+  const avatar = document.getElementById('chatAvatar');
+  avatar.style.background = color;
+  if (initials.startsWith('fa-') || el.querySelector('i')) {
+    avatar.innerHTML = `<i class="fas ${initials}" style="font-size:.85rem"></i>`;
+  } else {
+    avatar.textContent = initials;
+  }
+
+  // Marcar como leído
+  FenixAPI.put(`mensajeria.php?action=leer&canal=${canal}`, {}).catch(()=>{});
+
+  await cargarMensajes();
+  await actualizarBadgesGlobales();
+}
+
+// ── Cargar mensajes del canal actual ──────────────────────────
+async function cargarMensajes(soloNuevos = false) {
+  try {
+    let url = `mensajeria.php?canal=${canalActual}&limit=60`;
+    if (soloNuevos && lastTimestamp) url += `&since=${encodeURIComponent(lastTimestamp)}`;
+
+    const res = await FenixAPI.get(url);
+    if (!res.ok) return;
+
+    const container = document.getElementById('chatMessages');
+
+    if (!soloNuevos) {
+      container.innerHTML = '';
+      if (!res.data || res.data.length === 0) {
+        container.innerHTML = '<div class="text-center text-muted small py-4">Sin mensajes aún. ¡Sé el primero en escribir!</div>';
+        return;
+      }
+    }
+
+    let ultimaFecha = '';
+    res.data.forEach(msg => {
+      const fecha = msg.created_at.substring(0, 10);
+      if (fecha !== ultimaFecha && !soloNuevos) {
+        ultimaFecha = fecha;
+        const sep = document.createElement('div');
+        sep.className = 'text-center my-2';
+        sep.innerHTML = `<small class="text-muted bg-white px-3 py-1 rounded-pill border">${formatFecha(fecha)}</small>`;
+        container.appendChild(sep);
+      }
+
+      const esMio = parseInt(msg.remitente_id) === ME_ID;
+      const hora  = msg.created_at.substring(11, 16);
+      const nombre = msg.remitente_nombre || 'Desconocido';
+
+      const div = document.createElement('div');
+      div.className = `d-flex flex-column ${esMio ? 'align-items-end' : 'align-items-start'}`;
+      div.dataset.msgId = msg.id;
+      div.innerHTML = `
+        <small class="text-muted mb-1 ${esMio?'me-1':'ms-1'}">${nombre} · ${hora}</small>
+        <div class="msg-bubble ${esMio?'sent':'recv'}">${escapeHtml(msg.contenido)}</div>
+        ${esMio ? `<div class="msg-meta me-1"><i class="fas fa-check${msg.leido?'-double':''} ${msg.leido?'text-primary':''}"></i> ${msg.leido?'Visto':'Enviado'}</div>` : ''}
+      `;
+      container.appendChild(div);
+
+      // Guardar ultimo timestamp para polling
+      if (!lastTimestamp || msg.created_at > lastTimestamp) {
+        lastTimestamp = msg.created_at;
+      }
+    });
+
+    // Scroll al fondo solo si es carga inicial o hay mensajes nuevos
+    if (!soloNuevos || res.data.length > 0) {
+      container.scrollTop = container.scrollHeight;
+    }
+
+  } catch(e) {
+    console.warn('Error cargando mensajes:', e);
+  }
+}
+
+// ── Enviar mensaje ────────────────────────────────────────────
+async function enviarMensaje() {
+  if (enviando) return;
+  const input = document.getElementById('chatInput');
+  const texto = input.value.trim();
+  if (!texto) return;
+
+  enviando = true;
+  document.getElementById('btnEnviar').disabled = true;
+
+  try {
+    const res = await FenixAPI.post('mensajeria.php', {
+      canal:    canalActual,
+      contenido: texto,
+    });
+
+    if (res.ok) {
+      input.value = '';
+      // Agregar el mensaje directo sin esperar polling
+      const msg = res.data;
+      const container = document.getElementById('chatMessages');
+      const hora = new Date().toLocaleTimeString('es-CL', {hour:'2-digit', minute:'2-digit'});
+      const div = document.createElement('div');
+      div.className = 'd-flex flex-column align-items-end';
+      div.dataset.msgId = msg.id;
+      div.innerHTML = `
+        <small class="text-muted mb-1 me-1">${ME_NOMBRE} · ${hora}</small>
+        <div class="msg-bubble sent">${escapeHtml(texto)}</div>
+        <div class="msg-meta me-1"><i class="fas fa-check"></i> Enviado</div>
+      `;
+      container.appendChild(div);
+      container.scrollTop = container.scrollHeight;
+
+      if (msg.created_at > (lastTimestamp || '')) lastTimestamp = msg.created_at;
+    } else {
+      showToast('Error al enviar mensaje', 'danger');
+    }
+  } catch(e) {
+    showToast('Error de conexión', 'danger');
+  }
+
+  enviando = false;
+  document.getElementById('btnEnviar').disabled = false;
+  document.getElementById('chatInput').focus();
+}
+
+// ── Polling cada 5 segundos ───────────────────────────────────
+function iniciarPolling() {
+  clearInterval(pollingTimer);
+  pollingTimer = setInterval(async () => {
+    await cargarMensajes(true);       // solo nuevos del canal actual
+    await actualizarBadgesGlobales(); // badges de todos los canales
+  }, 5000);
+}
+
+// ── Actualizar badges globales (sidebar + contactos) ──────────
+async function actualizarBadgesGlobales() {
+  try {
+    const res = await FenixAPI.get('mensajeria.php?action=canales');
+    if (!res.ok) return;
+
+    const noLeidos = res.data || {};
+    let totalGlobal = 0;
+
+    // Actualizar badge de cada contacto en la lista
+    document.querySelectorAll('.chat-contact-item[data-canal]').forEach(el => {
+      const canal = el.dataset.canal;
+      const count = noLeidos[canal] || 0;
+      const badge = el.querySelector('.unread');
+      if (badge) {
+        if (count > 0 && canal !== canalActual) {
+          badge.textContent = count;
+          badge.style.display = 'flex';
+          totalGlobal += count;
+        } else {
+          badge.style.display = 'none';
+        }
+      }
+    });
+
+    // Badge sidebar principal
+    const sidebarBadge = document.getElementById('sidebarBadge');
+    if (sidebarBadge) {
+      if (totalGlobal > 0) {
+        sidebarBadge.textContent = totalGlobal;
+        sidebarBadge.style.display = 'inline-flex';
+      } else {
+        sidebarBadge.style.display = 'none';
+      }
+    }
+  } catch(e) {}
+}
+
+// ── Broadcast (anuncio general) ───────────────────────────────
+async function enviarBroadcast() {
+  const tipo = document.getElementById('tipoAnuncio').value;
+  const msg  = document.getElementById('broadcastMsg').value.trim();
+  if (!msg) { showToast('Escribe un mensaje antes de enviar', 'warning'); return; }
+
+  const texto = `${tipo}: ${msg}`;
+
+  try {
+    const res = await FenixAPI.post('mensajeria.php', {
+      canal:    'general',
+      contenido: texto,
+    });
+    if (res.ok) {
+      bootstrap.Modal.getInstance(document.getElementById('modalBroadcast')).hide();
+      document.getElementById('broadcastMsg').value = '';
+      showToast('Anuncio enviado al canal General', 'success');
+      if (canalActual === 'general') await cargarMensajes();
+    } else {
+      showToast('Error al enviar anuncio', 'danger');
+    }
+  } catch(e) {
+    showToast('Error de conexión', 'danger');
+  }
+}
+
+// ── Filtrar contactos ─────────────────────────────────────────
+function filtrarContactos(q) {
+  document.querySelectorAll('.chat-contact-item').forEach(el => {
+    const nombre = (el.dataset.nombre || el.querySelector('.fw-semibold')?.textContent || '').toLowerCase();
+    el.style.display = nombre.includes(q.toLowerCase()) ? '' : 'none';
+  });
+}
+
+// ── Utilidades ────────────────────────────────────────────────
+function formatFecha(str) {
+  const d = new Date(str + 'T00:00:00');
+  return d.toLocaleDateString('es-CL', {day:'numeric', month:'long', year:'numeric'});
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;')
+    .replace(/\n/g,'<br>');
+}
+</script>
+</body>
+</html>

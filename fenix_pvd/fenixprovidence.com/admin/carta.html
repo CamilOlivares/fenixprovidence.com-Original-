@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Carta — Fénix Coffee &amp; Lounge · Providence</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink:   #030714;
+      --gold:  #D4AF7A;
+      --teal:  #00D4AA;
+      --coral: #FF6B6B;
+      --dim:   rgba(248,242,232,.55);
+      --card:  rgba(255,255,255,.04);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--ink);
+      color: #f8f2e8;
+      font-family: 'Jost', sans-serif;
+      min-height: 100vh;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(3,7,20,.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(212,175,122,.15);
+      padding: 0 clamp(1rem,4vw,3rem);
+      display: flex; align-items: center; justify-content: space-between;
+      height: 64px;
+    }
+    .nav-logo { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+    .nav-logo-mark {
+      width: 38px; height: 38px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold), var(--coral));
+      display: flex; align-items: center; justify-content: center;
+      font-size: .9rem; font-weight: 700; color: var(--ink);
+    }
+    .nav-logo-text { font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; letter-spacing: 3px; color: #f8f2e8; }
+    .nav-back {
+      display: flex; align-items: center; gap: 8px;
+      color: var(--gold); text-decoration: none;
+      font-size: .8rem; letter-spacing: 1.5px; text-transform: uppercase;
+      opacity: .8; transition: opacity .2s;
+    }
+    .nav-back:hover { opacity: 1; }
+
+    /* ── HERO ── */
+    .hero {
+      text-align: center;
+      padding: clamp(3rem,8vw,5rem) 1.5rem clamp(2rem,5vw,3rem);
+    }
+    .eyebrow {
+      font-size: .65rem; letter-spacing: 5px; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 1rem;
+    }
+    .hero h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.4rem, 6vw, 4.5rem);
+      font-weight: 400; line-height: 1.1;
+      margin-bottom: 1rem;
+    }
+    .hero p { color: var(--dim); font-weight: 300; max-width: 480px; margin: 0 auto 2rem; }
+
+    /* ── LANG TOGGLE ── */
+    .lang-bar {
+      display: flex; justify-content: center; gap: 8px; margin-bottom: 2.5rem;
+    }
+    .lang-btn {
+      background: transparent; border: 1px solid rgba(212,175,122,.3);
+      color: var(--dim); padding: 5px 18px; border-radius: 20px;
+      font-size: .72rem; letter-spacing: 2px; text-transform: uppercase;
+      cursor: pointer; transition: all .25s;
+    }
+    .lang-btn.active {
+      background: var(--gold); border-color: var(--gold);
+      color: var(--ink); font-weight: 600;
+    }
+
+    /* ── TABS ── */
+    .tabs-wrap {
+      max-width: 900px; margin: 0 auto;
+      padding: 0 clamp(1rem,4vw,2rem);
+    }
+    .tabs {
+      display: flex; gap: 6px; overflow-x: auto;
+      scrollbar-width: none; padding-bottom: 4px;
+      border-bottom: 1px solid rgba(212,175,122,.12);
+      margin-bottom: 2.5rem;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      background: transparent; border: none; color: var(--dim);
+      padding: 10px 20px; white-space: nowrap;
+      font-family: 'Jost', sans-serif; font-size: .78rem;
+      letter-spacing: 1.5px; text-transform: uppercase;
+      cursor: pointer; border-bottom: 2px solid transparent;
+      transition: all .2s; flex-shrink: 0;
+    }
+    .tab-btn.active { color: var(--gold); border-bottom-color: var(--gold); }
+    .tab-btn:hover { color: #f8f2e8; }
+
+    /* ── ITEMS GRID ── */
+    .items-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%,320px),1fr));
+      gap: 1rem;
+      max-width: 900px; margin: 0 auto;
+      padding: 0 clamp(1rem,4vw,2rem) 4rem;
+    }
+    .item-card {
+      background: var(--card);
+      border: 1px solid rgba(212,175,122,.1);
+      border-radius: 12px;
+      padding: 1.25rem 1.4rem;
+      display: flex; justify-content: space-between; align-items: flex-start;
+      gap: 1rem;
+      transition: border-color .2s, background .2s;
+    }
+    .item-card:hover {
+      border-color: rgba(212,175,122,.3);
+      background: rgba(255,255,255,.07);
+    }
+    .item-info { flex: 1; }
+    .item-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.1rem; font-weight: 600;
+      margin-bottom: .3rem;
+    }
+    .item-desc { font-size: .78rem; color: var(--dim); line-height: 1.5; }
+    .item-price {
+      font-size: 1.05rem; font-weight: 600;
+      color: var(--gold); white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* ── LOADING ── */
+    .loading {
+      text-align: center; padding: 5rem 1rem;
+      color: var(--dim); font-size: .85rem; letter-spacing: 2px;
+    }
+    .spinner {
+      width: 36px; height: 36px;
+      border: 2px solid rgba(212,175,122,.2);
+      border-top-color: var(--gold);
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      margin: 0 auto 1.5rem;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── EMPTY ── */
+    .empty {
+      text-align: center; padding: 4rem 1rem;
+      color: var(--dim);
+    }
+    .empty i { font-size: 2.5rem; margin-bottom: 1rem; display: block; opacity: .4; }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center;
+      padding: 2rem 1rem;
+      border-top: 1px solid rgba(212,175,122,.1);
+      color: var(--dim); font-size: .72rem; letter-spacing: 1px;
+    }
+    footer a { color: var(--gold); text-decoration: none; }
+
+    @media (max-width: 480px) {
+      .item-card { flex-direction: column; gap: .5rem; }
+      .item-price { font-size: .95rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="landing.html" class="nav-logo">
+    <div class="nav-logo-mark">🦅</div>
+    <span class="nav-logo-text">FÉNIX</span>
+  </a>
+  <a href="landing.html" class="nav-back">
+    <i class="fas fa-arrow-left"></i>
+    <span id="nav-back-text">Volver</span>
+  </a>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="eyebrow" id="eyebrow">Providence · Rhode Island</div>
+  <h1 id="hero-title">Nuestra<br><em>Carta</em></h1>
+  <p id="hero-sub">Coctelería de autor, tapas y experiencias de barra únicas.</p>
+  <div class="lang-bar">
+    <button class="lang-btn active" id="btn-es" onclick="setLang('es')">ES</button>
+    <button class="lang-btn" id="btn-en" onclick="setLang('en')">EN</button>
+  </div>
+</div>
+
+<!-- TABS + ITEMS -->
+<div class="tabs-wrap">
+  <div class="tabs" id="tabs"></div>
+</div>
+<div class="items-grid" id="grid">
+  <div class="loading" style="grid-column:1/-1">
+    <div class="spinner"></div>
+    <span id="loading-text">Cargando carta...</span>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <p>© 2026 Fénix Coffee &amp; Lounge · 521-525 Hartford Ave, Providence, RI ·
+    <a href="landing.html#reservas" id="footer-res">Reservaciones</a>
+  </p>
+</footer>
+
+<script>
+const API = 'api/menu_publico.php';
+let LANG  = 'es';
+let MENU  = [];
+let CAT_ACTIVA = null;
+
+const T = {
+  es: {
+    eyebrow: 'Providence · Rhode Island',
+    title: 'Nuestra<br><em>Carta</em>',
+    sub: 'Coctelería de autor, tapas y experiencias de barra únicas.',
+    loading: 'Cargando carta...',
+    back: 'Volver',
+    res: 'Reservaciones',
+    empty: 'Sin items en esta categoría',
+    error: 'No se pudo cargar la carta. Intenta más tarde.',
+    price: (p) => '$' + parseFloat(p).toFixed(0),
+  },
+  en: {
+    eyebrow: 'Providence · Rhode Island',
+    title: 'Our<br><em>Menu</em>',
+    sub: 'Signature cocktails, tapas and unique bar experiences.',
+    loading: 'Loading menu...',
+    back: 'Back',
+    res: 'Reservations',
+    empty: 'No items in this category',
+    error: 'Could not load the menu. Please try again.',
+    price: (p) => '$' + parseFloat(p).toFixed(0),
+  }
+};
+
+function setLang(l) {
+  LANG = l;
+  document.getElementById('btn-es').classList.toggle('active', l === 'es');
+  document.getElementById('btn-en').classList.toggle('active', l === 'en');
+  document.getElementById('eyebrow').textContent  = T[l].eyebrow;
+  document.getElementById('hero-title').innerHTML = T[l].title;
+  document.getElementById('hero-sub').textContent = T[l].sub;
+  document.getElementById('nav-back-text').textContent = T[l].back;
+  document.getElementById('footer-res').textContent    = T[l].res;
+  renderItems(CAT_ACTIVA);
+}
+
+function renderTabs() {
+  const tabs = document.getElementById('tabs');
+  tabs.innerHTML = MENU.map(cat => `
+    <button class="tab-btn ${cat.id === CAT_ACTIVA ? 'active' : ''}"
+      onclick="selectCat(${cat.id})">${escHtml(cat.nombre)}</button>`
+  ).join('');
+}
+
+function selectCat(id) {
+  CAT_ACTIVA = id;
+  renderTabs();
+  renderItems(id);
+}
+
+function renderItems(catId) {
+  const cat  = MENU.find(c => c.id === catId);
+  const grid = document.getElementById('grid');
+  if (!cat || !cat.items.length) {
+    grid.innerHTML = `<div class="empty" style="grid-column:1/-1">
+      <i class="fas fa-wine-glass-alt"></i>
+      <p>${T[LANG].empty}</p></div>`;
+    return;
+  }
+  grid.innerHTML = cat.items.map(it => `
+    <div class="item-card">
+      <div class="item-info">
+        <div class="item-name">${escHtml(it.nombre)}</div>
+        ${it.descripcion ? `<div class="item-desc">${escHtml(it.descripcion)}</div>` : ''}
+      </div>
+      <div class="item-price">${T[LANG].price(it.precio)}</div>
+    </div>`).join('');
+}
+
+function escHtml(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+async function cargarMenu() {
+  try {
+    const res  = await fetch(API);
+    const json = await res.json();
+    MENU = Array.isArray(json.data) ? json.data : [];
+    if (!MENU.length) throw new Error('Sin datos');
+    CAT_ACTIVA = MENU[0].id;
+    renderTabs();
+    renderItems(CAT_ACTIVA);
+  } catch(e) {
+    document.getElementById('grid').innerHTML =
+      `<div class="empty" style="grid-column:1/-1">
+        <i class="fas fa-exclamation-circle"></i>
+        <p>${T[LANG].error}</p>
+      </div>`;
+  }
+}
+
+cargarMenu();
+</script>
+</body>
+</html>

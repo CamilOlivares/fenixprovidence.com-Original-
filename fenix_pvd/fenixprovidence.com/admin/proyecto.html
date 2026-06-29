@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Proyecto — Fénix Coffee &amp; Lounge</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <link href="assets/css/fenix.css" rel="stylesheet">
+  <style>
+    /* ── Etapa card ─────────────────────────────────────────── */
+    .etapa-card {
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 12px;
+      background: rgba(255,255,255,.03);
+      margin-bottom: 10px;
+      transition: border-color .2s;
+    }
+    .etapa-card:hover { border-color: rgba(201,168,76,.35); }
+    .etapa-card.activa { border-color: var(--gold); background: rgba(201,168,76,.05); }
+    .etapa-card.filtro-activo { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(201,168,76,.3); }
+
+    .etapa-header {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 14px; cursor: pointer; border-radius: 12px;
+    }
+    .etapa-num {
+      width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: .78rem; font-weight: 700;
+    }
+    .etapa-num.e-pendiente   { background: rgba(148,163,184,.15); color: #94a3b8; border: 1px solid #94a3b8; }
+    .etapa-num.e-en_curso    { background: rgba(201,168,76,.2);   color: var(--gold); border: 1px solid var(--gold); }
+    .etapa-num.e-completada  { background: rgba(34,197,94,.15);   color: #22c55e; border: 1px solid #22c55e; }
+    .etapa-num.e-cancelada   { background: rgba(239,68,68,.15);   color: #ef4444; border: 1px solid #ef4444; }
+
+    .etapa-body { padding: 0 14px 12px 14px; }
+    .etapa-progress { height: 4px; border-radius: 4px; background: rgba(255,255,255,.08); margin-top: 6px; }
+    .etapa-progress-bar { height: 4px; border-radius: 4px; background: var(--gold); transition: width .5s; }
+
+    .etapa-actions { display: flex; gap: 5px; margin-left: auto; }
+    .btn-etapa-action {
+      width: 26px; height: 26px; border-radius: 6px; border: 1px solid;
+      display: flex; align-items: center; justify-content: center;
+      font-size: .65rem; cursor: pointer; background: transparent; transition: .15s;
+    }
+    .btn-etapa-edit   { border-color: #3b82f6; color: #3b82f6; }
+    .btn-etapa-edit:hover   { background: #3b82f6; color: #fff; }
+    .btn-etapa-del    { border-color: #ef4444; color: #ef4444; }
+    .btn-etapa-del:hover    { background: #ef4444; color: #fff; }
+    .btn-etapa-filter { border-color: var(--gold); color: var(--gold); }
+    .btn-etapa-filter:hover, .btn-etapa-filter.active { background: var(--gold); color: #1a1a2e; }
+
+    /* ── Tabla tareas ────────────────────────────────────────── */
+    .btn-tarea-action {
+      padding: 3px 7px; font-size: .75rem; border-radius: 6px; border: 1px solid;
+      cursor: pointer; background: transparent; transition: .15s;
+    }
+    .btn-check  { border-color: #22c55e; color: #22c55e; }
+    .btn-check:hover  { background: #22c55e; color: #fff; }
+    .btn-edit   { border-color: #3b82f6; color: #3b82f6; }
+    .btn-edit:hover   { background: #3b82f6; color: #fff; }
+    .btn-del    { border-color: #ef4444; color: #ef4444; }
+    .btn-del:hover    { background: #ef4444; color: #fff; }
+    .btn-del-locked { border-color: #6b7280; color: #6b7280; cursor: not-allowed; opacity: .5; }
+    tr.completada td { opacity: .45; text-decoration: line-through; }
+    .fecha-vencida { color: #ef4444 !important; font-weight: 600; }
+    .fecha-ok { color: #22c55e; }
+
+    /* ── Filtro etapa activo ─────────────────────────────────── */
+    #filtroEtapaLabel {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(201,168,76,.12); border: 1px solid var(--gold);
+      color: var(--gold); padding: 2px 10px; border-radius: 20px;
+      font-size: .72rem; cursor: pointer;
+    }
+    #filtroEtapaLabel.d-none { display: none !important; }
+
+    /* ── Estado badge ────────────────────────────────────────── */
+    .estado-en_curso  { background: rgba(201,168,76,.18); color: var(--gold); border: 1px solid var(--gold); }
+    .estado-completada{ background: rgba(34,197,94,.15); color: #22c55e; border: 1px solid #22c55e; }
+    .estado-pendiente { background: rgba(148,163,184,.12); color: #94a3b8; border: 1px solid #94a3b8; }
+    .estado-cancelada { background: rgba(239,68,68,.12); color: #ef4444; border: 1px solid #ef4444; }
+    .estado-badge {
+      font-size: .65rem; font-weight: 600; padding: 2px 8px;
+      border-radius: 20px; display: inline-block;
+    }
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-title">🦅 FÉNIX</div>
+    <div class="brand-sub">Coffee &amp; Lounge · Providence RI</div>
+  </div>
+  <div class="sidebar-user">
+    <div class="user-info d-flex flex-column">
+      <span id="sidebarNombre">René Toro</span>
+      <small id="sidebarRolLabel">Admin / Asesor Matriz</small>
+    </div>
+  </div>
+  <nav>
+    <div class="nav-section">📋 Proyecto Fénix</div>
+    <a href="dashboard.html"   class="nav-link"><i class="fas fa-th-large"></i>Dashboard</a>
+    <a href="proyecto.html"    class="nav-link active"><i class="fas fa-project-diagram"></i>Resumen Proyecto</a>
+    <a href="etapas.html"      class="nav-link"><i class="fas fa-layer-group"></i>Etapas</a>
+    <a href="tareas.html"      class="nav-link"><i class="fas fa-tasks"></i>Tareas</a>
+    <a href="capex.html"       class="nav-link"><i class="fas fa-file-invoice-dollar"></i>CAPEX</a>
+
+    <div class="nav-section">🍸 Administración</div>
+    <a href="mesas.html"       class="nav-link"><i class="fas fa-chair"></i>Mesas</a>
+    <a href="comandas.html"    class="nav-link"><i class="fas fa-receipt"></i>Comandas</a>
+    <a href="menu.html"        class="nav-link"><i class="fas fa-utensils"></i>Menú</a>
+    <a href="inventario.html"  class="nav-link"><i class="fas fa-boxes"></i>Inventario</a>
+    <a href="proveedores.html"       class="nav-link"><i class="fas fa-truck"></i>Proveedores</a>
+    <a href="finanzas.html"    class="nav-link"><i class="fas fa-chart-line"></i>Finanzas</a>
+    <a href="gastos.html"      class="nav-link"><i class="fas fa-file-invoice"></i>Gastos</a>
+
+    <div class="nav-section">👥 Clientes</div>
+    <a href="clientes.html"    class="nav-link"><i class="fas fa-address-book"></i>Base de Clientes</a>
+    <a href="descuentos.html"  class="nav-link"><i class="fas fa-tags"></i>Descuentos &amp; Beneficios</a>
+
+    <div class="nav-section">👨‍💼 Equipo</div>
+    <a href="personal.html"    class="nav-link"><i class="fas fa-users"></i>Personal</a>
+    <a href="mensajeria.html"  class="nav-link"><i class="fas fa-comments"></i>Mensajería</a>
+
+    <div class="nav-section">📣 Comercial</div>
+    <a href="marketing.html"   class="nav-link"><i class="fas fa-bullhorn"></i>Marketing</a>
+    <a href="reportes.html"    class="nav-link"><i class="fas fa-chart-bar"></i>Reportes</a>
+
+    <div class="nav-section">⚙️ Sistema</div>
+    <a href="configuracion.html" class="nav-link"><i class="fas fa-cog"></i>Configuración</a>
+    <a href="login.html"         class="nav-link"><i class="fas fa-sign-out-alt"></i>Cerrar sesión</a>
+  </nav>
+  <div class="sidebar-footer"><small class="text-white-50">v3.0 · Fénix App © 2026</small></div>
+</div>
+<div class="sidebar-overlay d-none" id="sidebarOverlay"></div>
+
+<div id="main-content">
+  <!-- TOPBAR -->
+  <div id="topbar">
+    <div class="d-flex align-items-center gap-3">
+      <button class="topbar-icon-btn d-lg-none" id="sidebarToggler"><i class="fas fa-bars"></i></button>
+      <h5 class="page-title"><i class="fas fa-project-diagram me-2 text-navy"></i>Proyecto Fénix</h5>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-sm btn-outline-secondary" onclick="abrirModalNuevaEtapa()">
+        <i class="fas fa-layer-group me-1"></i>Nueva Etapa
+      </button>
+      <button class="btn btn-sm btn-gold" onclick="abrirModalNuevaTarea()">
+        <i class="fas fa-plus me-1"></i>Nueva Tarea
+      </button>
+    </div>
+  </div>
+
+  <div class="content-area">
+
+    <!-- KPIs -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-3">
+        <div class="kpi-card text-center">
+          <div class="kpi-label">Progreso General</div>
+          <div class="kpi-value text-navy" id="kpiProgreso">0%</div>
+          <div class="progress mt-2" style="height:6px">
+            <div class="progress-bar bg-warning" id="kpiProgresoBar" style="width:0%"></div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="kpi-card text-center">
+          <div class="kpi-label">Etapas</div>
+          <div class="kpi-value" id="kpiEtapas" style="font-size:1.6rem">0</div>
+          <div class="small text-muted" id="kpiEtapasDesc">—</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="kpi-card text-center">
+          <div class="kpi-label">Tareas Pendientes</div>
+          <div class="kpi-value text-danger" id="kpiPendientes">0</div>
+          <div class="small text-muted" id="kpiUrgentes">0 urgentes</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="kpi-card text-center">
+          <div class="kpi-label">Completadas</div>
+          <div class="kpi-value" style="color:#22c55e" id="kpiCompletadas">0</div>
+          <div class="small text-muted" id="kpiTotalTareas">de 0 tareas</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-3">
+      <!-- ETAPAS -->
+      <div class="col-lg-5">
+        <div class="section-card h-100">
+          <div class="section-header d-flex align-items-center justify-content-between">
+            <h6 class="mb-0"><i class="fas fa-layer-group text-navy me-2"></i>Etapas del Proyecto</h6>
+            <button class="btn btn-sm btn-gold" onclick="abrirModalNuevaEtapa()">
+              <i class="fas fa-plus me-1"></i>Agregar
+            </button>
+          </div>
+          <div class="section-body" id="listaEtapas">
+            <!-- Etapas cargadas dinámicamente -->
+            <div class="text-center text-muted py-4" id="loadingEtapas">
+              <span class="spinner-border spinner-border-sm me-2"></span>Cargando etapas...
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAREAS -->
+      <div class="col-lg-7">
+        <div class="section-card">
+          <div class="section-header d-flex align-items-center justify-content-between flex-wrap gap-2">
+            <div class="d-flex align-items-center gap-2">
+              <h6 class="mb-0"><i class="fas fa-list-check text-warning me-2"></i>Tareas</h6>
+              <!-- Chip de etapa activa como filtro -->
+              <span id="filtroEtapaLabel" class="d-none">
+                <i class="fas fa-filter" style="font-size:.6rem"></i>
+                <span id="filtroEtapaNombre"></span>
+                <i class="fas fa-times" onclick="limpiarFiltroEtapa()" title="Quitar filtro"></i>
+              </span>
+            </div>
+            <div class="d-flex gap-2 flex-wrap">
+              <select class="form-select form-select-sm" id="filtroEstado" style="width:130px" onchange="filtrarTabla()">
+                <option value="">Todos</option>
+                <option value="Pendiente">Pendiente</option>
+                <option value="En proceso">En proceso</option>
+                <option value="Completo">Completado</option>
+                <option value="No iniciado">No iniciado</option>
+              </select>
+              <select class="form-select form-select-sm" id="filtroPrio" style="width:120px" onchange="filtrarTabla()">
+                <option value="">Prioridad</option>
+                <option value="Urgente">Urgente</option>
+                <option value="Alta">Alta</option>
+                <option value="Media">Media</option>
+                <option value="Baja">Baja</option>
+              </select>
+              <button class="btn btn-sm btn-gold" onclick="abrirModalNuevaTarea()">
+                <i class="fas fa-plus me-1"></i>Agregar
+              </button>
+            </div>
+          </div>
+          <div class="section-body p-0">
+            <div class="table-responsive">
+              <table class="table table-fenix mb-0" id="tablaTareas">
+                <thead>
+                  <tr>
+                    <th style="width:32px"></th>
+                    <th>Tarea</th>
+                    <th>Etapa</th>
+                    <th>Responsable</th>
+                    <th>Fecha</th>
+                    <th>Prioridad</th>
+                    <th>Estado</th>
+                    <th style="width:70px">Acc.</th>
+                  </tr>
+                </thead>
+                <tbody id="tbodyTareas">
+                  <tr><td colspan="8" class="text-center py-4">
+                    <span class="spinner-border spinner-border-sm me-2"></span>Cargando...
+                  </td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div id="sinResultados" class="text-center text-muted py-3 d-none" style="font-size:.85rem">
+              <i class="fas fa-search me-2"></i>Sin tareas con ese filtro.
+            </div>
+          </div>
+        </div>
+      </div><!-- /col tareas -->
+    </div><!-- /row -->
+
+  </div><!-- /content-area -->
+</div><!-- /main-content -->
+
+
+<!-- ══════════════════════════════════════════════
+     MODAL: NUEVA / EDITAR ETAPA
+══════════════════════════════════════════════════ -->
+<div class="modal fade" id="modalEtapa" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <div class="modal-header bg-navy text-white">
+        <h6 class="modal-title">
+          <i class="fas fa-layer-group me-2" id="iconModalEtapa"></i>
+          <span id="tituloModalEtapa">Nueva Etapa</span>
+        </h6>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="etapaEditId">
+        <div class="row g-3">
+          <div class="col-12">
+            <label class="form-label small fw-semibold">Nombre de la etapa <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" id="etapaNombre" placeholder="Ej: Fase 4 — Construcción del local">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Responsable</label>
+            <input type="text" class="form-control" id="etapaResponsable" placeholder="Ej: Leonardo / René Toro">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Duración estimada</label>
+            <input type="text" class="form-control" id="etapaDuracion" placeholder="Ej: 6 semanas">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Estado</label>
+            <select class="form-select" id="etapaEstado">
+              <option value="pendiente">Pendiente</option>
+              <option value="en_curso">En curso</option>
+              <option value="completada">Completada</option>
+              <option value="cancelada">Cancelada</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Progreso manual (%)</label>
+            <input type="number" class="form-control" id="etapaProgreso" min="0" max="100" value="0">
+            <div class="form-text">Se calcula automático si hay tareas.</div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Orden de visualización</label>
+            <input type="number" class="form-control" id="etapaOrden" min="1" value="1">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Fecha inicio</label>
+            <input type="date" class="form-control" id="etapaFechaInicio">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Fecha fin estimada</label>
+            <input type="date" class="form-control" id="etapaFechaFin">
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-semibold">Descripción / Alcance</label>
+            <textarea class="form-control" id="etapaDesc" rows="2" placeholder="Qué incluye esta etapa, dependencias, hitos clave…"></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button class="btn btn-gold fw-bold" onclick="guardarEtapa()">
+          <i class="fas fa-save me-1"></i><span id="btnGuardarEtapaLabel">Guardar Etapa</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     MODAL: NUEVA / EDITAR TAREA
+══════════════════════════════════════════════════ -->
+<div class="modal fade" id="modalTarea" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <div class="modal-header bg-navy text-white">
+        <h6 class="modal-title">
+          <i class="fas fa-plus-circle me-2" id="iconModalTarea"></i>
+          <span id="tituloModalTarea">Nueva Tarea</span>
+        </h6>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="tareaEditId">
+        <div class="row g-3">
+          <div class="col-12">
+            <label class="form-label small fw-semibold">Descripción <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" id="tareaDesc" placeholder="Ej: Confirmar proveedor de cristalería">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Etapa asociada</label>
+            <select class="form-select" id="tareaEtapa">
+              <option value="">— Sin etapa —</option>
+              <!-- Cargado dinámicamente -->
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Categoría / Área</label>
+            <select class="form-select" id="tareaCategoria">
+              <option value="">— Sin categoría —</option>
+              <option value="Local / Arriendo">📍 Local / Arriendo</option>
+              <option value="Construcción">🔨 Construcción</option>
+              <option value="Cocina">🍳 Cocina</option>
+              <option value="Barra">🍸 Barra</option>
+              <option value="Inmobiliario">🪑 Inmobiliario</option>
+              <option value="Maquinaria">⚙️ Maquinaria</option>
+              <option value="Tecnología">💻 Tecnología</option>
+              <option value="Permisos / Legal">📋 Permisos / Legal</option>
+              <option value="Finanzas">💰 Finanzas</option>
+              <option value="Personal">👥 Personal</option>
+              <option value="Marketing">📣 Marketing</option>
+              <option value="Proveedores">🚚 Proveedores</option>
+              <option value="Otro">📌 Otro</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Responsable</label>
+            <select class="form-select" id="tareaResp">
+              <option value="">— Sin asignar —</option>
+              <!-- Cargado dinámicamente desde usuarios.php -->
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Prioridad</label>
+            <select class="form-select" id="tareaPrio">
+              <option value="Urgente">🔴 Urgente</option>
+              <option value="Alta">🟠 Alta</option>
+              <option value="Media" selected>🟡 Media</option>
+              <option value="Baja">🟢 Baja</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Estado</label>
+            <select class="form-select" id="tareaEstado">
+              <option value="Pendiente">Pendiente</option>
+              <option value="En proceso">En proceso</option>
+              <option value="No iniciado">No iniciado</option>
+              <option value="Completo">Completo</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Fecha límite</label>
+            <input type="date" class="form-control" id="tareaFecha">
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-semibold">Observaciones</label>
+            <textarea class="form-control" id="tareaObs" rows="2" placeholder="Notas adicionales, dependencias, contexto…"></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button class="btn btn-gold fw-bold" onclick="guardarTarea()">
+          <i class="fas fa-save me-1"></i><span id="btnGuardarTareaLabel">Guardar Tarea</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     MODAL: DETALLE TAREA
+══════════════════════════════════════════════════ -->
+<div class="modal fade" id="modalDetalle" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header bg-navy text-white">
+        <h6 class="modal-title"><i class="fas fa-info-circle me-2"></i>Detalle de Tarea</h6>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="detalleBody"></div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+        <button class="btn btn-outline-primary" id="btnDetalleEditar"><i class="fas fa-edit me-1"></i>Editar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container" class="toast-container-custom"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="assets/js/fenix.js?v=2026061701"></script>
+<script>
+/* ═══════════════════════════════════════════════════════════
+   ESTADO GLOBAL
+═══════════════════════════════════════════════════════════ */
+let etapasData = [];
+let tareasData = [];
+let filtroEtapaId = null; // null = todas
+
+// Mapeo DB ↔ UI (prioridad)
+const PRIO_DB  = { alta:'Urgente', media:'Media', baja:'Baja' };
+const PRIO_UI  = { Urgente:'alta', Alta:'alta', Media:'media', Baja:'baja' };
+const ESTADO_DB= { pendiente:'Pendiente', en_proceso:'En proceso', completada:'Completo', cancelada:'Cancelado' };
+const ESTADO_UI= { Pendiente:'pendiente', 'No iniciado':'pendiente', 'En proceso':'en_proceso', Completo:'completada', Cancelado:'cancelada' };
+
+const PRIO_BADGE = {
+  Urgente: `<span class="badge" style="background:#ef4444;font-size:.65rem;padding:2px 8px;border-radius:20px">🔴 Urgente</span>`,
+  Alta:    `<span class="badge" style="background:#f97316;font-size:.65rem;padding:2px 8px;border-radius:20px">🟠 Alta</span>`,
+  Media:   `<span class="badge bg-primary"    style="font-size:.65rem;padding:2px 8px;border-radius:20px">Media</span>`,
+  Baja:    `<span class="badge bg-secondary"  style="font-size:.65rem;padding:2px 8px;border-radius:20px">Baja</span>`,
+};
+const ESTADO_BADGE_UI = {
+  Pendiente:    `<span class="badge-status badge-pending">Pendiente</span>`,
+  'En proceso': `<span class="badge-status badge-progress">En proceso</span>`,
+  'No iniciado':`<span class="badge-status badge-wait">No iniciado</span>`,
+  Completo:     `<span class="badge-status badge-done">✓ Completo</span>`,
+  Cancelado:    `<span class="badge bg-secondary" style="font-size:.7rem">Cancelado</span>`,
+};
+const ESTADO_ETAPA_LABEL = {
+  pendiente:  { label:'Pendiente',  cls:'estado-pendiente'  },
+  en_curso:   { label:'En curso',   cls:'estado-en_curso'   },
+  completada: { label:'Completada', cls:'estado-completada' },
+  cancelada:  { label:'Cancelada',  cls:'estado-cancelada'  },
+};
+
+/* ═══════════════════════════════════════════════════════════
+   HELPERS
+═══════════════════════════════════════════════════════════ */
+function formatFecha(iso) {
+  if (!iso) return '<span class="text-muted">—</span>';
+  const [y,m,d] = iso.split('-');
+  const hoy = new Date(); hoy.setHours(0,0,0,0);
+  const f   = new Date(y,m-1,d);
+  const diff= Math.round((f-hoy)/(86400000));
+  const str = `${d}/${m}/${y}`;
+  if (diff < 0)  return `<span class="fecha-vencida" title="Vencida">${str} ⚠</span>`;
+  if (diff <= 3) return `<span style="color:#f59e0b;font-weight:600">${str}</span>`;
+  return `<span class="fecha-ok">${str}</span>`;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   CARGA INICIAL
+═══════════════════════════════════════════════════════════ */
+async function loadAll() {
+  await Promise.all([loadEtapas(), loadTareas(), loadUsuarios()]);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   USUARIOS — para el select de responsable
+═══════════════════════════════════════════════════════════ */
+let usuariosData = [];
+
+async function loadUsuarios() {
+  const res = await FenixAPI.get('usuarios.php');
+  if (!res.ok) return;
+  usuariosData = res.data;
+  const sel = document.getElementById('tareaResp');
+  const prev = sel.value;
+  sel.innerHTML = '<option value="">— Sin asignar —</option>';
+  usuariosData.forEach(u => {
+    const opt = document.createElement('option');
+    opt.value = u.id;
+    opt.textContent = `${u.nombre} (${u.rol})`;
+    sel.appendChild(opt);
+  });
+  if (prev) sel.value = prev;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   ETAPAS — LOAD + RENDER
+═══════════════════════════════════════════════════════════ */
+async function loadEtapas() {
+  const res = await FenixAPI.get('etapas.php');
+  if (res.ok) {
+    etapasData = res.data;
+    renderEtapas();
+    poblarSelectEtapas();
+    actualizarKPIs();
+  } else {
+    document.getElementById('loadingEtapas').innerHTML =
+      `<span class="text-danger small"><i class="fas fa-exclamation-circle me-1"></i>${res.error || 'Error cargando etapas'}</span>`;
+  }
+}
+
+function renderEtapas() {
+  const cont = document.getElementById('listaEtapas');
+  if (!etapasData.length) {
+    cont.innerHTML = `
+      <div class="text-center text-muted py-4">
+        <i class="fas fa-layer-group fa-2x mb-2 d-block" style="opacity:.25"></i>
+        <div class="small">Sin etapas aún.</div>
+        <button class="btn btn-sm btn-gold mt-2" onclick="abrirModalNuevaEtapa()"><i class="fas fa-plus me-1"></i>Crear primera etapa</button>
+      </div>`;
+    return;
+  }
+
+  const isAdmin = fenixCan('admin');
+  cont.innerHTML = etapasData.map(e => {
+    const est   = ESTADO_ETAPA_LABEL[e.estado] || { label:e.estado, cls:'estado-pendiente' };
+    const pct   = e.progreso_real ?? e.progreso ?? 0;
+    const filtroActivo = filtroEtapaId === e.id;
+
+    return `
+    <div class="etapa-card${e.estado === 'en_curso' ? ' activa' : ''}${filtroActivo ? ' filtro-activo' : ''}" data-id="${e.id}">
+      <div class="etapa-header">
+        <div class="etapa-num e-${e.estado}">${e.id}</div>
+        <div class="flex-grow-1 overflow-hidden">
+          <div class="fw-semibold small text-truncate" title="${e.nombre}">${e.nombre}</div>
+          <div class="d-flex align-items-center gap-2 mt-1 flex-wrap">
+            <span class="estado-badge ${est.cls}">${est.label}</span>
+            ${e.responsable ? `<span class="text-muted" style="font-size:.7rem"><i class="fas fa-user me-1"></i>${e.responsable}</span>` : ''}
+            ${e.duracion    ? `<span class="text-muted" style="font-size:.7rem"><i class="fas fa-clock me-1"></i>${e.duracion}</span>` : ''}
+          </div>
+          <div class="etapa-progress mt-1">
+            <div class="etapa-progress-bar" style="width:${pct}%"></div>
+          </div>
+          <div class="d-flex justify-content-between" style="font-size:.68rem;color:#94a3b8;margin-top:2px">
+            <span>${pct}% completo</span>
+            <span>${e.total_tareas} tarea${e.total_tareas !== 1 ? 's' : ''}</span>
+          </div>
+        </div>
+        <div class="etapa-actions">
+          <button class="btn-etapa-action btn-etapa-filter${filtroActivo ? ' active' : ''}"
+            onclick="toggleFiltroEtapa(${e.id}, '${e.nombre.replace(/'/g,'\\\'')}')"
+            title="${filtroActivo ? 'Quitar filtro' : 'Filtrar tareas de esta etapa'}">
+            <i class="fas fa-filter" style="font-size:.55rem"></i>
+          </button>
+          <button class="btn-etapa-action btn-etapa-edit" onclick="abrirModalEditarEtapa(${e.id})" title="Editar etapa">
+            <i class="fas fa-pen" style="font-size:.55rem"></i>
+          </button>
+          ${isAdmin
+            ? `<button class="btn-etapa-action btn-etapa-del" onclick="eliminarEtapa(${e.id})" title="Eliminar etapa"><i class="fas fa-trash-alt" style="font-size:.55rem"></i></button>`
+            : ''}
+        </div>
+      </div>
+      ${e.descripcion ? `<div class="etapa-body"><p class="text-muted mb-0" style="font-size:.75rem">${e.descripcion}</p></div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+function poblarSelectEtapas() {
+  const sel = document.getElementById('tareaEtapa');
+  // Guardar valor actual antes de repoblar
+  const prev = sel.value;
+  sel.innerHTML = '<option value="">— Sin etapa —</option>';
+  etapasData.forEach(e => {
+    const opt = document.createElement('option');
+    opt.value = e.id;
+    opt.textContent = e.nombre;
+    sel.appendChild(opt);
+  });
+  if (prev) sel.value = prev;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   ETAPAS — CRUD
+═══════════════════════════════════════════════════════════ */
+function abrirModalNuevaEtapa() {
+  document.getElementById('etapaEditId').value = '';
+  document.getElementById('tituloModalEtapa').textContent = 'Nueva Etapa';
+  document.getElementById('iconModalEtapa').className = 'fas fa-plus-circle me-2';
+  document.getElementById('btnGuardarEtapaLabel').textContent = 'Guardar Etapa';
+  ['etapaNombre','etapaResponsable','etapaDuracion','etapaDesc','etapaFechaInicio','etapaFechaFin'].forEach(id =>
+    document.getElementById(id).value = '');
+  document.getElementById('etapaEstado').value  = 'pendiente';
+  document.getElementById('etapaProgreso').value = '0';
+  document.getElementById('etapaOrden').value    = etapasData.length + 1;
+  new bootstrap.Modal(document.getElementById('modalEtapa')).show();
+}
+
+function abrirModalEditarEtapa(id) {
+  const e = etapasData.find(x => x.id === id);
+  if (!e) return;
+  document.getElementById('etapaEditId').value = id;
+  document.getElementById('tituloModalEtapa').textContent = 'Editar Etapa';
+  document.getElementById('iconModalEtapa').className = 'fas fa-edit me-2';
+  document.getElementById('btnGuardarEtapaLabel').textContent = 'Actualizar Etapa';
+  document.getElementById('etapaNombre').value       = e.nombre;
+  document.getElementById('etapaResponsable').value  = e.responsable  || '';
+  document.getElementById('etapaDuracion').value     = e.duracion     || '';
+  document.getElementById('etapaEstado').value       = e.estado       || 'pendiente';
+  document.getElementById('etapaProgreso').value     = e.progreso     ?? 0;
+  document.getElementById('etapaOrden').value        = e.orden        ?? 1;
+  document.getElementById('etapaFechaInicio').value  = e.fecha_inicio || '';
+  document.getElementById('etapaFechaFin').value     = e.fecha_fin    || '';
+  document.getElementById('etapaDesc').value         = e.descripcion  || '';
+  new bootstrap.Modal(document.getElementById('modalEtapa')).show();
+}
+
+async function guardarEtapa() {
+  const nombre = document.getElementById('etapaNombre').value.trim();
+  if (!nombre) { showToast('El nombre de la etapa es obligatorio.', 'warning'); return; }
+  const editId = parseInt(document.getElementById('etapaEditId').value) || null;
+
+  const body = {
+    nombre,
+    descripcion:  document.getElementById('etapaDesc').value.trim(),
+    responsable:  document.getElementById('etapaResponsable').value.trim(),
+    duracion:     document.getElementById('etapaDuracion').value.trim(),
+    estado:       document.getElementById('etapaEstado').value,
+    progreso:     parseInt(document.getElementById('etapaProgreso').value) || 0,
+    orden:        parseInt(document.getElementById('etapaOrden').value)    || 1,
+    fecha_inicio: document.getElementById('etapaFechaInicio').value || null,
+    fecha_fin:    document.getElementById('etapaFechaFin').value    || null,
+  };
+
+  const res = editId
+    ? await FenixAPI.put(`etapas.php?id=${editId}`, body)
+    : await FenixAPI.post('etapas.php', body);
+
+  if (res.ok) {
+    bootstrap.Modal.getInstance(document.getElementById('modalEtapa')).hide();
+    showToast(editId ? 'Etapa actualizada.' : 'Etapa creada.', 'success');
+    await loadEtapas();
+  } else {
+    showToast('Error: ' + (res.error || 'No se pudo guardar'), 'danger');
+  }
+}
+
+async function eliminarEtapa(id) {
+  if (!fenixCan('admin')) {
+    showToast('Solo el administrador puede eliminar etapas.', 'warning');
+    return;
+  }
+  const e = etapasData.find(x => x.id === id);
+  if (!e) return;
+  fenixConfirm(
+    `¿Eliminar etapa "<strong>${e.nombre}</strong>"?<br>
+     <small class="text-warning">Las tareas asociadas quedarán sin etapa.</small>`,
+    async () => {
+      const res = await FenixAPI.delete(`etapas.php?id=${id}`);
+      if (res.ok) {
+        if (filtroEtapaId === id) limpiarFiltroEtapa();
+        showToast('Etapa eliminada.', 'error');
+        await loadAll();
+      } else {
+        showToast('Error: ' + (res.error || ''), 'danger');
+      }
+    }
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════
+   FILTRO POR ETAPA
+═══════════════════════════════════════════════════════════ */
+function toggleFiltroEtapa(id, nombre) {
+  if (filtroEtapaId === id) {
+    limpiarFiltroEtapa();
+  } else {
+    filtroEtapaId = id;
+    document.getElementById('filtroEtapaLabel').classList.remove('d-none');
+    document.getElementById('filtroEtapaNombre').textContent = nombre;
+    renderEtapas(); // resaltar card activa
+    filtrarTabla();
+  }
+}
+
+function limpiarFiltroEtapa() {
+  filtroEtapaId = null;
+  document.getElementById('filtroEtapaLabel').classList.add('d-none');
+  renderEtapas();
+  filtrarTabla();
+}
+
+/* ═══════════════════════════════════════════════════════════
+   TAREAS — LOAD + RENDER
+═══════════════════════════════════════════════════════════ */
+async function loadTareas() {
+  const res = await FenixAPI.get('tareas.php');
+  if (res.ok) {
+    tareasData = res.data.map(t => ({
+      id:             t.id,
+      desc:           t.descripcion,
+      resp:           t.responsable_nombre || '',
+      responsable_id: t.responsable_id ? parseInt(t.responsable_id) : null,
+      etapa_id:       t.etapa_id ? parseInt(t.etapa_id) : null,
+      etapa_nombre:   t.etapa_nombre || '',
+      categoria:      t.categoria || '',
+      fecha:          t.fecha_limite || '',
+      prio:           PRIO_DB[t.prioridad] || 'Media',
+      estado:         ESTADO_DB[t.estado]  || 'Pendiente',
+      obs:            t.observaciones || '',
+    }));
+    actualizarKPIs();
+    filtrarTabla();
+  } else {
+    document.getElementById('tbodyTareas').innerHTML =
+      `<tr><td colspan="8" class="text-center text-danger py-3">${res.error || 'Error cargando tareas'}</td></tr>`;
+  }
+}
+
+function renderTabla(datos) {
+  const tbody = document.getElementById('tbodyTareas');
+  tbody.innerHTML = '';
+  if (!datos.length) {
+    document.getElementById('sinResultados').classList.remove('d-none');
+    return;
+  }
+  document.getElementById('sinResultados').classList.add('d-none');
+  const isAdmin = fenixCan('admin');
+
+  datos.forEach(t => {
+    const tr = document.createElement('tr');
+    if (t.estado === 'Completo') tr.classList.add('completada');
+    tr.dataset.id = t.id;
+
+    const delBtn = isAdmin
+      ? `<button class="btn-tarea-action btn-del" onclick="eliminarTarea(${t.id})" title="Eliminar"><i class="fas fa-trash-alt"></i></button>`
+      : `<button class="btn-tarea-action btn-del-locked" title="Solo admin"><i class="fas fa-lock"></i></button>`;
+
+    const etapaTag = t.etapa_nombre
+      ? `<span class="badge bg-secondary" style="font-size:.6rem;padding:2px 6px;border-radius:10px;cursor:pointer" onclick="toggleFiltroEtapa(${t.etapa_id},'${t.etapa_nombre.replace(/'/g,'\\\'')}')" title="Filtrar por esta etapa">${t.etapa_nombre.substring(0,18)}${t.etapa_nombre.length>18?'…':''}</span>`
+      : '<span class="text-muted" style="font-size:.7rem">—</span>';
+
+    const catTag = t.categoria
+      ? `<div class="text-muted" style="font-size:.65rem;margin-top:2px">${t.categoria}</div>`
+      : '';
+
+    tr.innerHTML = `
+      <td>
+        <button class="btn-tarea-action btn-check" onclick="toggleCompletar(${t.id})"
+          title="${t.estado==='Completo'?'Ya completada':'Marcar completo'}"
+          ${t.estado==='Completo'?'disabled':''}>
+          <i class="fas fa-check"></i>
+        </button>
+      </td>
+      <td>
+        <span class="small fw-semibold" style="cursor:pointer;text-decoration:underline dotted" onclick="verDetalle(${t.id})">${t.desc}</span>
+        ${catTag}
+        ${t.obs ? `<div class="text-muted" style="font-size:.68rem;margin-top:1px">${t.obs.substring(0,45)}${t.obs.length>45?'…':''}</div>` : ''}
+      </td>
+      <td>${etapaTag}</td>
+      <td class="small">${t.resp || '<span class="text-muted">—</span>'}</td>
+      <td class="small">${formatFecha(t.fecha)}</td>
+      <td>${PRIO_BADGE[t.prio]||t.prio}</td>
+      <td>${ESTADO_BADGE_UI[t.estado]||t.estado}</td>
+      <td>
+        <div class="d-flex gap-1">
+          <button class="btn-tarea-action btn-edit" onclick="abrirModalEditarTarea(${t.id})" title="Editar"><i class="fas fa-edit"></i></button>
+          ${delBtn}
+        </div>
+      </td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function filtrarTabla() {
+  const est  = document.getElementById('filtroEstado').value;
+  const prio = document.getElementById('filtroPrio').value;
+  let datos  = [...tareasData];
+  if (filtroEtapaId !== null) datos = datos.filter(t => t.etapa_id === filtroEtapaId);
+  if (est)                    datos = datos.filter(t => t.estado === est);
+  if (prio)                   datos = datos.filter(t => t.prio   === prio);
+  renderTabla(datos);
+}
+
+function actualizarKPIs() {
+  // Etapas
+  const enCurso = etapasData.filter(e => e.estado === 'en_curso').length;
+  const compEtapas = etapasData.filter(e => e.estado === 'completada').length;
+  document.getElementById('kpiEtapas').textContent    = etapasData.length;
+  document.getElementById('kpiEtapasDesc').textContent = `${enCurso} en curso · ${compEtapas} completadas`;
+
+  // Progreso general (promedio de etapas)
+  const pct = etapasData.length
+    ? Math.round(etapasData.reduce((s,e) => s + (e.progreso_real ?? e.progreso ?? 0), 0) / etapasData.length)
+    : 0;
+  document.getElementById('kpiProgreso').textContent    = pct + '%';
+  document.getElementById('kpiProgresoBar').style.width = pct + '%';
+
+  // Tareas
+  const pend = tareasData.filter(t => t.estado !== 'Completo' && t.estado !== 'Cancelado').length;
+  const urg  = tareasData.filter(t => (t.prio==='Urgente'||t.prio==='Alta') && t.estado !== 'Completo').length;
+  const comp = tareasData.filter(t => t.estado === 'Completo').length;
+  document.getElementById('kpiPendientes').textContent  = pend;
+  document.getElementById('kpiUrgentes').textContent    = `${urg} urgentes`;
+  document.getElementById('kpiCompletadas').textContent = comp;
+  document.getElementById('kpiTotalTareas').textContent = `de ${tareasData.length} tareas`;
+
+  // Badge sidebar
+  const badge = document.getElementById('badgeTareas');
+  if (badge) badge.textContent = pend;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   TAREAS — CRUD
+═══════════════════════════════════════════════════════════ */
+function abrirModalNuevaTarea() {
+  document.getElementById('tareaEditId').value = '';
+  document.getElementById('tituloModalTarea').textContent = 'Nueva Tarea';
+  document.getElementById('iconModalTarea').className = 'fas fa-plus-circle me-2';
+  document.getElementById('btnGuardarTareaLabel').textContent = 'Guardar Tarea';
+  ['tareaDesc','tareaObs','tareaFecha'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('tareaResp').value      = '';
+  document.getElementById('tareaEtapa').value     = filtroEtapaId || '';
+  document.getElementById('tareaCategoria').value = '';
+  document.getElementById('tareaPrio').value      = 'Media';
+  document.getElementById('tareaEstado').value    = 'Pendiente';
+  new bootstrap.Modal(document.getElementById('modalTarea')).show();
+}
+
+function abrirModalEditarTarea(id) {
+  const t = tareasData.find(x => x.id === id);
+  if (!t) return;
+  document.getElementById('tareaEditId').value = id;
+  document.getElementById('tituloModalTarea').textContent = 'Editar Tarea';
+  document.getElementById('iconModalTarea').className = 'fas fa-edit me-2';
+  document.getElementById('btnGuardarTareaLabel').textContent = 'Actualizar Tarea';
+  document.getElementById('tareaDesc').value        = t.desc;
+  document.getElementById('tareaResp').value        = t.responsable_id || '';
+  document.getElementById('tareaEtapa').value       = t.etapa_id || '';
+  document.getElementById('tareaCategoria').value   = t.categoria || '';
+  document.getElementById('tareaPrio').value        = t.prio;
+  document.getElementById('tareaEstado').value      = t.estado;
+  document.getElementById('tareaFecha').value       = t.fecha || '';
+  document.getElementById('tareaObs').value         = t.obs   || '';
+  new bootstrap.Modal(document.getElementById('modalTarea')).show();
+}
+
+async function guardarTarea() {
+  const desc = document.getElementById('tareaDesc').value.trim();
+  if (!desc) { showToast('La descripción es obligatoria.', 'warning'); return; }
+
+  const editId      = parseInt(document.getElementById('tareaEditId').value) || null;
+  const etapaVal    = document.getElementById('tareaEtapa').value;
+  const respId      = document.getElementById('tareaResp').value;
+
+  const body = {
+    descripcion:    desc,
+    responsable_id: respId ? parseInt(respId) : null,
+    etapa_id:       etapaVal ? parseInt(etapaVal) : null,
+    categoria:      document.getElementById('tareaCategoria').value || null,
+    fase:           etapaVal
+                    ? (etapasData.find(e => e.id === parseInt(etapaVal))?.nombre || '')
+                    : '',
+    observaciones:  document.getElementById('tareaObs').value.trim(),
+    fecha_limite:   document.getElementById('tareaFecha').value || null,
+    prioridad:      PRIO_UI[document.getElementById('tareaPrio').value] || 'media',
+    estado:         ESTADO_UI[document.getElementById('tareaEstado').value] || 'pendiente',
+  };
+
+  const res = editId
+    ? await FenixAPI.put(`tareas.php?id=${editId}`, body)
+    : await FenixAPI.post('tareas.php', body);
+
+  if (res.ok) {
+    bootstrap.Modal.getInstance(document.getElementById('modalTarea')).hide();
+    showToast(editId ? 'Tarea actualizada.' : 'Tarea creada.', 'success');
+    await loadAll();
+  } else {
+    showToast('Error: ' + (res.error || 'No se pudo guardar'), 'danger');
+  }
+}
+
+async function toggleCompletar(id) {
+  const t = tareasData.find(x => x.id === id);
+  if (!t) return;
+  const res = await FenixAPI.put(`tareas.php?id=${id}`, { estado: 'completada' });
+  if (res.ok) {
+    showToast(`"${t.desc.substring(0,40)}" marcada como completada.`, 'success');
+    await loadAll();
+  } else {
+    showToast('Error: ' + (res.error || ''), 'danger');
+  }
+}
+
+async function eliminarTarea(id) {
+  if (!fenixCan('admin')) {
+    showToast('Solo el administrador puede eliminar tareas.', 'warning');
+    return;
+  }
+  const t = tareasData.find(x => x.id === id);
+  if (!t) return;
+  fenixConfirm(
+    `¿Eliminar "<strong>${t.desc.substring(0,50)}</strong>"?<br><small class="text-danger">Esta acción no se puede deshacer.</small>`,
+    async () => {
+      const res = await FenixAPI.delete(`tareas.php?id=${id}`);
+      if (res.ok) {
+        showToast('Tarea eliminada.', 'error');
+        await loadAll();
+      } else {
+        showToast('Error: ' + (res.error || ''), 'danger');
+      }
+    }
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════
+   VER DETALLE
+═══════════════════════════════════════════════════════════ */
+function verDetalle(id) {
+  const t = tareasData.find(x => x.id === id);
+  if (!t) return;
+  document.getElementById('detalleBody').innerHTML = `
+    <dl class="row mb-0">
+      <dt class="col-sm-4 small text-muted">Descripción</dt>
+      <dd class="col-sm-8 small fw-semibold">${t.desc}</dd>
+      <dt class="col-sm-4 small text-muted">Etapa</dt>
+      <dd class="col-sm-8 small">${t.etapa_nombre || '—'}</dd>
+      <dt class="col-sm-4 small text-muted">Categoría</dt>
+      <dd class="col-sm-8 small">${t.categoria || '—'}</dd>
+      <dt class="col-sm-4 small text-muted">Responsable</dt>
+      <dd class="col-sm-8 small">${t.resp || '—'}</dd>
+      <dt class="col-sm-4 small text-muted">Prioridad</dt>
+      <dd class="col-sm-8">${PRIO_BADGE[t.prio]||t.prio}</dd>
+      <dt class="col-sm-4 small text-muted">Estado</dt>
+      <dd class="col-sm-8">${ESTADO_BADGE_UI[t.estado]||t.estado}</dd>
+      <dt class="col-sm-4 small text-muted">Fecha límite</dt>
+      <dd class="col-sm-8 small">${formatFecha(t.fecha)}</dd>
+      ${t.obs ? `<dt class="col-sm-4 small text-muted">Notas</dt><dd class="col-sm-8 small">${t.obs}</dd>` : ''}
+    </dl>`;
+  document.getElementById('btnDetalleEditar').onclick = () => {
+    bootstrap.Modal.getInstance(document.getElementById('modalDetalle')).hide();
+    setTimeout(() => abrirModalEditarTarea(id), 300);
+  };
+  new bootstrap.Modal(document.getElementById('modalDetalle')).show();
+}
+
+/* ═══════════════════════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════════════════════ */
+document.addEventListener('DOMContentLoaded', () => {
+  // FenixSession.init() ya se ejecuta automáticamente desde fenix.js
+  loadAll();
+});
+</script>
+</body>
+</html>

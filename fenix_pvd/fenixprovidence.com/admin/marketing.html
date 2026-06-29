@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Marketing — Fénix Coffee &amp; Lounge</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <link href="assets/css/fenix.css" rel="stylesheet">
+  <style>
+    .land-section-title {
+      font-size: .7rem; font-weight: 600; letter-spacing: 2px;
+      text-transform: uppercase; color: var(--navy);
+      border-bottom: 2px solid var(--navy); padding-bottom: 6px;
+      margin-bottom: 1rem;
+    }
+    .lang-badge { font-size: .65rem; padding: 2px 7px; vertical-align: middle; }
+    .reserva-badge-pendiente  { background:#ffc107; color:#000; }
+    .reserva-badge-confirmada { background:#198754; color:#fff; }
+    .reserva-badge-cancelada  { background:#dc3545; color:#fff; }
+    .reserva-badge-completada { background:#6c757d; color:#fff; }
+    .save-indicator {
+      display:inline-flex; align-items:center; gap:6px;
+      font-size:.78rem; color:#198754; opacity:0;
+      transition:opacity .4s;
+    }
+    .save-indicator.show { opacity:1; }
+    .section-footer {
+      padding: .75rem 1.25rem;
+      border-top: 1px solid rgba(0,0,0,.06);
+    }
+    .res-row-pendiente  { border-left: 3px solid #ffc107; }
+    .res-row-confirmada { border-left: 3px solid #198754; }
+    .res-row-cancelada  { border-left: 3px solid #dc3545; opacity:.65; }
+    .res-row-completada { border-left: 3px solid #6c757d; opacity:.65; }
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-title">🦅 FÉNIX</div>
+    <div class="brand-sub">Coffee &amp; Lounge · Providence RI</div>
+  </div>
+  <div class="sidebar-user">
+    <div class="user-info d-flex flex-column">
+      <span>René Toro</span>
+      <small>Admin / Asesor Matriz</small>
+    </div>
+  </div>
+  <nav>
+    <div class="nav-section">📋 Proyecto Fénix</div>
+    <a href="dashboard.html"   class="nav-link"><i class="fas fa-th-large"></i>Dashboard</a>
+    <a href="proyecto.html"    class="nav-link"><i class="fas fa-project-diagram"></i>Resumen Proyecto</a>
+    <a href="etapas.html"      class="nav-link"><i class="fas fa-layer-group"></i>Etapas</a>
+    <a href="tareas.html"      class="nav-link"><i class="fas fa-tasks"></i>Tareas</a>
+    <a href="capex.html"       class="nav-link"><i class="fas fa-file-invoice-dollar"></i>CAPEX</a>
+
+    <div class="nav-section">🍸 Administración</div>
+    <a href="mesas.html"       class="nav-link"><i class="fas fa-chair"></i>Mesas</a>
+    <a href="comandas.html"    class="nav-link"><i class="fas fa-receipt"></i>Comandas<span class="badge-pill">3</span></a>
+    <a href="menu.html"        class="nav-link"><i class="fas fa-utensils"></i>Menú</a>
+    <a href="inventario.html"  class="nav-link"><i class="fas fa-boxes"></i>Inventario</a>
+    <a href="proveedores.html"       class="nav-link"><i class="fas fa-truck"></i>Proveedores</a>
+    <a href="finanzas.html"    class="nav-link"><i class="fas fa-chart-line"></i>Finanzas</a>
+    <a href="gastos.html"      class="nav-link"><i class="fas fa-file-invoice"></i>Gastos</a>
+
+    <div class="nav-section">👥 Clientes</div>
+    <a href="clientes.html"    class="nav-link"><i class="fas fa-address-book"></i>Base de Clientes</a>
+    <a href="descuentos.html"  class="nav-link"><i class="fas fa-tags"></i>Descuentos &amp; Beneficios</a>
+
+    <div class="nav-section">👨‍💼 Equipo</div>
+    <a href="personal.html"    class="nav-link"><i class="fas fa-users"></i>Personal</a>
+    <a href="mensajeria.html"  class="nav-link"><i class="fas fa-comments"></i>Mensajería<span class="badge-pill">5</span></a>
+
+    <div class="nav-section">📣 Comercial</div>
+    <a href="marketing.html"   class="nav-link active"><i class="fas fa-bullhorn"></i>Marketing</a>
+    <a href="reportes.html"    class="nav-link"><i class="fas fa-chart-bar"></i>Reportes</a>
+
+    <div class="nav-section">⚙️ Sistema</div>
+    <a href="configuracion.html" class="nav-link"><i class="fas fa-cog"></i>Configuración</a>
+    <a href="login.html"         class="nav-link"><i class="fas fa-sign-out-alt"></i>Cerrar sesión</a>
+  </nav>
+  <div class="sidebar-footer">
+    <small class="text-white-50">v1.0 · Fénix App © 2026</small>
+  </div>
+</div>
+<div class="sidebar-overlay d-none" id="sidebarOverlay"></div>
+
+<div id="main-content">
+  <!-- TOPBAR -->
+  <div id="topbar">
+    <div class="d-flex align-items-center gap-3">
+      <button class="topbar-icon-btn d-lg-none" id="sidebarToggler"><i class="fas fa-bars"></i></button>
+      <h5 class="page-title">Marketing & Sitio Web</h5>
+    </div>
+    <div class="topbar-actions">
+      <span class="text-muted small me-2" id="topbar-clock"></span>
+      <button class="topbar-icon-btn" onclick="showToast('No hay nuevas alertas','info')">
+        <i class="fas fa-bell"></i><span class="notif-dot"></span>
+      </button>
+      <a href="mensajeria.html" class="topbar-icon-btn">
+        <i class="fas fa-comments"></i><span class="notif-dot"></span>
+      </a>
+    </div>
+  </div>
+
+  <div class="content-area">
+
+    <!-- KPIs -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-lg-3">
+        <div class="kpi-card d-flex align-items-start gap-3">
+          <div class="kpi-icon kpi-navy"><i class="fas fa-wallet"></i></div>
+          <div>
+            <div class="kpi-label">Presupuesto Mensual</div>
+            <div class="kpi-value">$1,500</div>
+            <div class="kpi-change text-muted small">5 canales activos</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="kpi-card d-flex align-items-start gap-3">
+          <div class="kpi-icon kpi-green"><i class="fas fa-calendar-check"></i></div>
+          <div>
+            <div class="kpi-label">Reservas Pendientes</div>
+            <div class="kpi-value" id="kpiResPend">—</div>
+            <div class="kpi-change text-warning small" id="kpiResPendSub">Cargando...</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="kpi-card d-flex align-items-start gap-3">
+          <div class="kpi-icon kpi-gold"><i class="fas fa-calendar-alt"></i></div>
+          <div>
+            <div class="kpi-label">Posts Programados</div>
+            <div class="kpi-value">7</div>
+            <div class="kpi-change text-muted small">Esta semana</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="kpi-card d-flex align-items-start gap-3">
+          <div class="kpi-icon kpi-blue"><i class="fas fa-globe"></i></div>
+          <div>
+            <div class="kpi-label">Sitio Web</div>
+            <div class="kpi-value" style="font-size:1rem">
+              <a href="landing.html" target="_blank" class="text-decoration-none" style="color:var(--navy)">
+                Ver Landing <i class="fas fa-external-link-alt" style="font-size:.7rem"></i>
+              </a>
+            </div>
+            <div class="kpi-change text-muted small">
+              <a href="carta.html" target="_blank" class="text-decoration-none text-muted">Carta online <i class="fas fa-external-link-alt" style="font-size:.65rem"></i></a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <ul class="nav nav-tabs mb-4" id="marketingTabs" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="landing-tab" data-bs-toggle="tab" data-bs-target="#landing-content" type="button" role="tab">
+          <i class="fas fa-edit me-1"></i>Editor Landing
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="reservas-tab" data-bs-toggle="tab" data-bs-target="#reservas-content" type="button" role="tab" onclick="cargarReservas()">
+          <i class="fas fa-calendar-check me-1"></i>Reservas
+          <span class="badge bg-warning text-dark ms-1" id="badgeResPend" style="display:none"></span>
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="presupuesto-tab" data-bs-toggle="tab" data-bs-target="#presupuesto-content" type="button" role="tab">Presupuesto</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="calendario-tab" data-bs-toggle="tab" data-bs-target="#calendario-content" type="button" role="tab">Calendario</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="eventos-tab" data-bs-toggle="tab" data-bs-target="#eventos-content" type="button" role="tab">Eventos</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="metricas-tab" data-bs-toggle="tab" data-bs-target="#metricas-content" type="button" role="tab">Métricas</button>
+      </li>
+    </ul>
+
+    <div class="tab-content" id="marketingTabContent">
+
+      <!-- ═══════════════════════════════════════════
+           TAB 1 — EDITOR LANDING
+      ═══════════════════════════════════════════ -->
+      <div class="tab-pane fade show active" id="landing-content" role="tabpanel">
+
+        <div class="row g-4">
+
+          <!-- Columna izquierda: Texto del sitio -->
+          <div class="col-lg-7">
+
+            <!-- Hero -->
+            <div class="section-card mb-4">
+              <div class="section-header">
+                <h6><i class="fas fa-star text-warning me-2"></i>Sección Hero (Encabezado Principal)</h6>
+                <span class="save-indicator" id="siHero"><i class="fas fa-check-circle"></i> Guardado</span>
+              </div>
+              <div class="section-body">
+                <div class="mb-3">
+                  <label class="form-label fw-semibold">Título Principal <span class="badge bg-secondary lang-badge">ES</span></label>
+                  <input type="text" class="form-control" id="land_hero_es" placeholder="Fénix Coffee &amp; Lounge">
+                </div>
+                <div class="mb-3">
+                  <label class="form-label fw-semibold">Subtítulo <span class="badge bg-secondary lang-badge">ES</span></label>
+                  <textarea class="form-control" id="land_sub_es" rows="2" placeholder="Donde cada noche se convierte en experiencia"></textarea>
+                </div>
+                <hr class="my-3">
+                <div class="mb-3">
+                  <label class="form-label fw-semibold">Hero Title <span class="badge bg-primary lang-badge">EN</span></label>
+                  <input type="text" class="form-control" id="land_hero_en" placeholder="Fénix Coffee &amp; Lounge">
+                </div>
+                <div class="mb-0">
+                  <label class="form-label fw-semibold">Subtitle <span class="badge bg-primary lang-badge">EN</span></label>
+                  <textarea class="form-control" id="land_sub_en" rows="2" placeholder="Where every night becomes an experience"></textarea>
+                </div>
+              </div>
+              <div class="section-footer text-end">
+                <button class="btn btn-sm btn-gold" onclick="guardarSeccion('hero')">
+                  <i class="fas fa-save me-1"></i>Guardar Hero
+                </button>
+              </div>
+            </div>
+
+            <!-- About -->
+            <div class="section-card mb-4">
+              <div class="section-header">
+                <h6><i class="fas fa-info-circle text-navy me-2"></i>Sección Nosotros</h6>
+                <span class="save-indicator" id="siAbout"><i class="fas fa-check-circle"></i> Guardado</span>
+              </div>
+              <div class="section-body">
+                <div class="mb-3">
+                  <label class="form-label fw-semibold">Descripción <span class="badge bg-secondary lang-badge">ES</span></label>
+                  <textarea class="form-control" id="land_about_es" rows="4" placeholder="Somos un espacio vibrante de coctelería de autor..."></textarea>
+                </div>
+                <div class="mb-0">
+                  <label class="form-label fw-semibold">Description <span class="badge bg-primary lang-badge">EN</span></label>
+                  <textarea class="form-control" id="land_about_en" rows="4" placeholder="We are a vibrant craft cocktail destination..."></textarea>
+                </div>
+              </div>
+              <div class="section-footer text-end">
+                <button class="btn btn-sm btn-gold" onclick="guardarSeccion('about')">
+                  <i class="fas fa-save me-1"></i>Guardar Nosotros
+                </button>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Columna derecha: Datos de contacto + Horarios -->
+          <div class="col-lg-5">
+
+            <!-- Contacto -->
+            <div class="section-card mb-4">
+              <div class="section-header">
+                <h6><i class="fas fa-address-card text-navy me-2"></i>Información de Contacto</h6>
+                <span class="save-indicator" id="siContacto"><i class="fas fa-check-circle"></i> Guardado</span>
+              </div>
+              <div class="section-body">
+                <div class="mb-3">
+                  <label class="form-label fw-semibold"><i class="fas fa-map-marker-alt text-danger me-1"></i>Dirección</label>
+                  <input type="text" class="form-control" id="land_direccion" placeholder="521-525 Hartford Ave, Providence, RI">
+                </div>
+                <div class="mb-3">
+                  <label class="form-label fw-semibold"><i class="fas fa-phone text-success me-1"></i>Teléfono</label>
+                  <input type="tel" class="form-control" id="land_telefono" placeholder="+1 (401) 555-0199">
+                </div>
+                <div class="mb-3">
+                  <label class="form-label fw-semibold"><i class="fab fa-whatsapp text-success me-1"></i>WhatsApp</label>
+                  <input type="tel" class="form-control" id="land_whatsapp" placeholder="+14015550199">
+                  <div class="form-text">Sin espacios ni guiones para el link directo</div>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label fw-semibold"><i class="fas fa-envelope text-primary me-1"></i>Email</label>
+                  <input type="email" class="form-control" id="land_email" placeholder="info@fenixbar.com">
+                </div>
+                <div class="mb-0">
+                  <label class="form-label fw-semibold"><i class="fab fa-instagram text-danger me-1"></i>Instagram</label>
+                  <div class="input-group">
+                    <span class="input-group-text">@</span>
+                    <input type="text" class="form-control" id="land_instagram" placeholder="fenixbarlounge">
+                  </div>
+                </div>
+              </div>
+              <div class="section-footer text-end">
+                <button class="btn btn-sm btn-gold" onclick="guardarSeccion('contacto')">
+                  <i class="fas fa-save me-1"></i>Guardar Contacto
+                </button>
+              </div>
+            </div>
+
+            <!-- Horarios -->
+            <div class="section-card">
+              <div class="section-header">
+                <h6><i class="fas fa-clock text-navy me-2"></i>Horarios de Atención</h6>
+                <span class="save-indicator" id="siHorarios"><i class="fas fa-check-circle"></i> Guardado</span>
+              </div>
+              <div class="section-body">
+                <div class="mb-3">
+                  <label class="form-label fw-semibold">Lunes – Jueves</label>
+                  <input type="text" class="form-control" id="land_horario_lj" placeholder="4:00 PM – 12:00 AM">
+                </div>
+                <div class="mb-3">
+                  <label class="form-label fw-semibold">Viernes – Sábado</label>
+                  <input type="text" class="form-control" id="land_horario_vs" placeholder="4:00 PM – 2:00 AM">
+                </div>
+                <div class="mb-0">
+                  <label class="form-label fw-semibold">Domingo</label>
+                  <input type="text" class="form-control" id="land_horario_dom" placeholder="Cerrado">
+                </div>
+              </div>
+              <div class="section-footer text-end">
+                <button class="btn btn-sm btn-gold" onclick="guardarSeccion('horarios')">
+                  <i class="fas fa-save me-1"></i>Guardar Horarios
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Preview links -->
+        <div class="alert alert-info d-flex align-items-center gap-3 mt-2 mb-0">
+          <i class="fas fa-eye fa-lg"></i>
+          <div>
+            Los cambios se reflejan de inmediato en el sitio público.
+            <strong>
+              <a href="landing.html" target="_blank" class="alert-link ms-2">Ver Landing <i class="fas fa-external-link-alt"></i></a>
+              &nbsp;·&nbsp;
+              <a href="carta.html" target="_blank" class="alert-link">Ver Carta Online <i class="fas fa-external-link-alt"></i></a>
+            </strong>
+          </div>
+        </div>
+
+      </div><!-- /landing-content -->
+
+
+      <!-- ═══════════════════════════════════════════
+           TAB 2 — RESERVAS
+      ═══════════════════════════════════════════ -->
+      <div class="tab-pane fade" id="reservas-content" role="tabpanel">
+
+        <!-- Filtros + acciones -->
+        <div class="section-card mb-4">
+          <div class="section-body py-3">
+            <div class="row g-3 align-items-end">
+              <div class="col-sm-4 col-lg-3">
+                <label class="form-label small fw-semibold mb-1">Filtrar por fecha</label>
+                <input type="date" class="form-control form-control-sm" id="resFiltroFecha"
+                  onchange="cargarReservas()">
+              </div>
+              <div class="col-sm-4 col-lg-2">
+                <label class="form-label small fw-semibold mb-1">Estado</label>
+                <select class="form-select form-select-sm" id="resFiltroEstado" onchange="cargarReservas()">
+                  <option value="">Todos</option>
+                  <option value="pendiente">Pendiente</option>
+                  <option value="confirmada">Confirmada</option>
+                  <option value="cancelada">Cancelada</option>
+                  <option value="completada">Completada</option>
+                </select>
+              </div>
+              <div class="col-auto">
+                <button class="btn btn-sm btn-outline-secondary" onclick="limpiarFiltrosRes()">
+                  <i class="fas fa-times me-1"></i>Limpiar
+                </button>
+                <button class="btn btn-sm btn-navy ms-1" onclick="cargarReservas()">
+                  <i class="fas fa-sync-alt me-1"></i>Actualizar
+                </button>
+              </div>
+              <div class="col-auto ms-auto text-muted small" id="resTotalLabel"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabla reservas -->
+        <div class="section-card">
+          <div class="section-body p-0">
+            <div class="table-responsive">
+              <table class="table table-fenix table-sm mb-0">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Cliente</th>
+                    <th>Teléfono</th>
+                    <th>Fecha</th>
+                    <th>Hora</th>
+                    <th class="text-center">Personas</th>
+                    <th>Notas</th>
+                    <th class="text-center">Estado</th>
+                    <th class="text-center">Acción</th>
+                  </tr>
+                </thead>
+                <tbody id="resBody">
+                  <tr><td colspan="9" class="text-center py-4 text-muted">
+                    <div class="spinner-border spinner-border-sm me-2" role="status"></div>
+                    Cargando reservas...
+                  </td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /reservas-content -->
+
+
+      <!-- ═══════════════════════════════════════════
+           TAB 3 — PRESUPUESTO
+      ═══════════════════════════════════════════ -->
+      <div class="tab-pane fade" id="presupuesto-content" role="tabpanel">
+        <div class="section-card">
+          <div class="section-header">
+            <h6><i class="fas fa-chart-pie text-navy me-2"></i>Distribución de Presupuesto Mensual</h6>
+          </div>
+          <div class="section-body">
+            <div class="row g-4">
+              <div class="col-lg-6" id="presupuestoCards"></div>
+              <div class="col-lg-6">
+                <canvas id="chartPresupuesto" height="200"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+
+      <!-- ═══════════════════════════════════════════
+           TAB 4 — CALENDARIO
+      ═══════════════════════════════════════════ -->
+      <div class="tab-pane fade" id="calendario-content" role="tabpanel">
+        <div class="section-card">
+          <div class="section-header">
+            <h6><i class="fas fa-calendar-alt text-navy me-2"></i>Plan de Contenido — Semana Actual</h6>
+          </div>
+          <div class="section-body p-0">
+            <div class="table-responsive">
+              <table class="table table-fenix table-sm mb-0">
+                <thead>
+                  <tr>
+                    <th>Día</th>
+                    <th>Acción de Marketing</th>
+                    <th>Objetivo</th>
+                    <th>Canal Principal</th>
+                    <th class="text-center">Estado</th>
+                  </tr>
+                </thead>
+                <tbody id="calendarioBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+
+      <!-- ═══════════════════════════════════════════
+           TAB 5 — EVENTOS
+      ═══════════════════════════════════════════ -->
+      <div class="tab-pane fade" id="eventos-content" role="tabpanel">
+        <div class="section-card">
+          <div class="section-header">
+            <h6><i class="fas fa-star text-warning me-2"></i>Eventos Especiales & Activaciones</h6>
+            <button class="btn btn-sm btn-gold" onclick="abrirModalEvento()">
+              <i class="fas fa-plus me-2"></i>Agregar Evento
+            </button>
+          </div>
+          <div class="section-body p-0">
+            <div class="table-responsive">
+              <table class="table table-fenix table-sm mb-0">
+                <thead>
+                  <tr>
+                    <th>Evento</th>
+                    <th>Fecha</th>
+                    <th>Descripción</th>
+                    <th class="text-end">Ingreso Est.</th>
+                    <th class="text-center">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="eventosBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+
+      <!-- ═══════════════════════════════════════════
+           TAB 6 — MÉTRICAS
+      ═══════════════════════════════════════════ -->
+      <div class="tab-pane fade" id="metricas-content" role="tabpanel">
+        <div class="row g-3">
+          <div class="col-lg-6">
+            <div class="section-card">
+              <div class="section-header">
+                <h6><i class="fas fa-instagram text-danger me-2"></i>Instagram Analytics</h6>
+                <button class="btn btn-sm btn-outline-danger" onclick="conectarInstagram()">Conectar</button>
+              </div>
+              <div class="section-body">
+                <div class="row g-3 text-center">
+                  <div class="col-6">
+                    <div class="text-muted small mb-1">Seguidores</div>
+                    <div style="font-size:1.8rem;font-weight:700;color:var(--navy)">0</div>
+                    <div class="text-success small">Meta: 2,000</div>
+                  </div>
+                  <div class="col-6">
+                    <div class="text-muted small mb-1">Posts Publicados</div>
+                    <div style="font-size:1.8rem;font-weight:700;color:var(--navy)">0</div>
+                    <div class="text-muted small">Pre-apertura</div>
+                  </div>
+                  <div class="col-6">
+                    <div class="text-muted small mb-1">Alcance Total</div>
+                    <div style="font-size:1.8rem;font-weight:700;color:var(--navy)">0</div>
+                    <div class="text-muted small">Este mes</div>
+                  </div>
+                  <div class="col-6">
+                    <div class="text-muted small mb-1">Reservas RRSS</div>
+                    <div style="font-size:1.8rem;font-weight:700;color:var(--navy)">0</div>
+                    <div class="text-warning small"><i class="fas fa-bell"></i> Próximamente</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-6">
+            <div class="section-card">
+              <div class="section-header">
+                <h6><i class="fas fa-tiktok me-2"></i>TikTok & YouTube</h6>
+              </div>
+              <div class="section-body">
+                <div class="alert alert-info mb-0">
+                  <i class="fas fa-info-circle me-2"></i>
+                  <strong>Estrategia Dual:</strong> TikTok para alcance masivo (jóvenes, vibey). YouTube para tutoriales de coctelería y contenido de valor.
+                </div>
+              </div>
+            </div>
+            <div class="section-card mt-3">
+              <div class="section-header">
+                <h6><i class="fas fa-map-location-dot text-danger me-2"></i>Google Maps & Local</h6>
+              </div>
+              <div class="section-body">
+                <div class="alert alert-warning mb-0">
+                  <strong>Presupuesto Local:</strong> $250/mes en Google Ads para capturar búsquedas locales "bar near me", "lounge Providence", posicionamiento en Google Maps desde apertura.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /tab-content -->
+
+  </div><!-- /content-area -->
+</div><!-- /main-content -->
+
+
+<!-- Modal Evento -->
+<div class="modal fade" id="modalEvento" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header bg-navy text-white">
+        <h5 class="modal-title">Agregar Evento</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label class="form-label">Nombre del Evento</label>
+          <input type="text" class="form-control" id="eventoNombre" placeholder="Ej: Noche DJ">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Fecha</label>
+          <input type="date" class="form-control" id="eventoFecha">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Descripción</label>
+          <textarea class="form-control" id="eventoDesc" rows="3" placeholder="Detalles del evento"></textarea>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Ingreso Estimado USD</label>
+          <input type="number" class="form-control" id="eventoIngreso" min="0" value="2000">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" class="btn btn-gold" onclick="crearEvento()">Crear Evento</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Detalle Reserva -->
+<div class="modal fade" id="modalReserva" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header bg-navy text-white">
+        <h5 class="modal-title"><i class="fas fa-calendar-check me-2"></i>Detalle de Reserva</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="modalResBody">
+        <!-- dinámico -->
+      </div>
+      <div class="modal-footer" id="modalResFooter">
+        <!-- dinámico -->
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container" class="toast-container-custom"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="assets/js/fenix.js?v=2026061701"></script>
+<script>
+// ── Auth Guard Fénix ───────────────────────────────────────
+(function(){
+  var s = FenixSession.get();
+  if (!s) { window.location.href = 'login.html'; return; }
+  document.addEventListener('DOMContentLoaded', function(){
+    var nombre = s.nombre || '';
+    var cargo  = s.cargo  || s.rol || '';
+    var avatar = s.avatar || '';
+    // Convención sb-* (etapas, menu, comandas, etc.)
+    var e; 
+    e = document.getElementById('sb-nombre');    if(e) e.textContent = nombre;
+    e = document.getElementById('sb-cargo');     if(e) e.textContent = cargo;
+    e = document.getElementById('sb-avatar');    if(e) e.textContent = avatar;
+    // Convención sidebar* (dashboard, reportes, etc.)
+    e = document.getElementById('sidebarNombre');    if(e) e.textContent = nombre;
+    e = document.getElementById('sidebarRolLabel');  if(e) e.textContent = cargo;
+    e = document.getElementById('sidebarAvatar');    if(e) e.textContent = avatar;
+    e = document.getElementById('topbarAvatar');     if(e) e.textContent = avatar;
+  });
+})();
+</script>
+<script>
+
+// ══════════════════════════════════════════════════════════
+//  EDITOR LANDING
+// ══════════════════════════════════════════════════════════
+const LAND_FIELDS = {
+  hero:     ['land_hero_es','land_sub_es','land_hero_en','land_sub_en'],
+  about:    ['land_about_es','land_about_en'],
+  contacto: ['land_direccion','land_telefono','land_whatsapp','land_email','land_instagram'],
+  horarios: ['land_horario_lj','land_horario_vs','land_horario_dom'],
+};
+
+async function cargarLanding() {
+  try {
+    const res = await FenixAPI.get('landing.php');
+    const cfg = res.data || {};
+    Object.entries(cfg).forEach(([k, v]) => {
+      const el = document.getElementById(k);
+      if (el) el.value = v || '';
+    });
+  } catch(e) {
+    // Sin conexión: campos vacíos, no bloquear UI
+  }
+}
+
+async function guardarSeccion(sec) {
+  const fields = LAND_FIELDS[sec] || [];
+  const payload = {};
+  fields.forEach(k => {
+    const el = document.getElementById(k);
+    if (el) payload[k] = el.value.trim();
+  });
+  const indicatorMap = { hero:'siHero', about:'siAbout', contacto:'siContacto', horarios:'siHorarios' };
+  try {
+    await FenixAPI.post('landing.php', payload);
+    const ind = document.getElementById(indicatorMap[sec]);
+    if (ind) {
+      ind.classList.add('show');
+      setTimeout(() => ind.classList.remove('show'), 3000);
+    }
+    showToast('Sección guardada en el sitio web', 'success');
+  } catch(e) {
+    showToast('Error al guardar: ' + (e.message || 'intenta de nuevo'), 'danger');
+  }
+}
+
+
+// ══════════════════════════════════════════════════════════
+//  RESERVAS
+// ══════════════════════════════════════════════════════════
+let RESERVAS = [];
+let resYaCargadas = false;
+
+const ESTADO_BADGE = {
+  pendiente:  '<span class="badge reserva-badge-pendiente">Pendiente</span>',
+  confirmada: '<span class="badge reserva-badge-confirmada">Confirmada</span>',
+  cancelada:  '<span class="badge reserva-badge-cancelada">Cancelada</span>',
+  completada: '<span class="badge reserva-badge-completada">Completada</span>',
+};
+
+async function cargarReservas() {
+  const fecha  = document.getElementById('resFiltroFecha')?.value  || '';
+  const estado = document.getElementById('resFiltroEstado')?.value || '';
+  let url = 'reservas.php?limit=200';
+  if (fecha)  url += '&fecha='  + encodeURIComponent(fecha);
+  if (estado) url += '&estado=' + encodeURIComponent(estado);
+
+  const tbody = document.getElementById('resBody');
+  tbody.innerHTML = `<tr><td colspan="9" class="text-center py-4 text-muted">
+    <div class="spinner-border spinner-border-sm me-2" role="status"></div>Cargando...</td></tr>`;
+
+  try {
+    const res = await FenixAPI.get(url);
+    RESERVAS = res.data || [];
+    renderReservas();
+    resYaCargadas = true;
+  } catch(e) {
+    tbody.innerHTML = `<tr><td colspan="9" class="text-center py-3 text-danger">
+      <i class="fas fa-exclamation-circle me-2"></i>No se pudieron cargar las reservas.</td></tr>`;
+  }
+}
+
+function renderReservas() {
+  const tbody = document.getElementById('resBody');
+  const label = document.getElementById('resTotalLabel');
+
+  const pendientes = RESERVAS.filter(r => r.estado === 'pendiente').length;
+  // Actualizar KPIs
+  document.getElementById('kpiResPend').textContent = pendientes;
+  document.getElementById('kpiResPendSub').textContent = pendientes ? 'Requieren atención' : 'Al día';
+  document.getElementById('kpiResPendSub').className = 'kpi-change small ' + (pendientes ? 'text-warning' : 'text-success');
+  // Badge en tab
+  const badge = document.getElementById('badgeResPend');
+  if (pendientes) { badge.textContent = pendientes; badge.style.display = ''; }
+  else badge.style.display = 'none';
+
+  if (label) label.textContent = RESERVAS.length + ' reservas';
+
+  if (!RESERVAS.length) {
+    tbody.innerHTML = `<tr><td colspan="9" class="text-center py-5 text-muted">
+      <i class="fas fa-calendar-times fa-2x mb-2 d-block opacity-50"></i>Sin reservas con estos filtros</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = RESERVAS.map(r => `
+    <tr class="res-row-${r.estado || 'pendiente'}">
+      <td class="text-muted small">#${r.id}</td>
+      <td><strong>${esc(r.nombre)}</strong></td>
+      <td>${r.telefono ? `<a href="tel:${esc(r.telefono)}">${esc(r.telefono)}</a>` : '—'}</td>
+      <td>${formatFecha(r.fecha)}</td>
+      <td>${r.hora || '—'}</td>
+      <td class="text-center">${r.personas || '—'}</td>
+      <td><small class="text-muted">${r.notas ? esc(r.notas).substring(0,40) + (r.notas.length>40?'…':'') : '—'}</small></td>
+      <td class="text-center">${ESTADO_BADGE[r.estado] || r.estado}</td>
+      <td class="text-center">
+        <button class="btn btn-sm btn-outline-primary py-0" onclick="verReserva(${r.id})" title="Detalle">
+          <i class="fas fa-eye"></i>
+        </button>
+      </td>
+    </tr>`).join('');
+}
+
+function verReserva(id) {
+  const r = RESERVAS.find(x => x.id == id);
+  if (!r) return;
+  const body = document.getElementById('modalResBody');
+  const footer = document.getElementById('modalResFooter');
+
+  body.innerHTML = `
+    <div class="mb-2"><strong>Cliente:</strong> ${esc(r.nombre)}</div>
+    <div class="mb-2"><strong>Teléfono:</strong> ${r.telefono || '—'}</div>
+    <div class="mb-2"><strong>Fecha:</strong> ${formatFecha(r.fecha)} a las ${r.hora || '—'}</div>
+    <div class="mb-2"><strong>Personas:</strong> ${r.personas}</div>
+    <div class="mb-3"><strong>Notas:</strong> ${r.notas ? esc(r.notas) : '<em class="text-muted">Sin notas</em>'}</div>
+    <div class="mb-3">
+      <label class="form-label fw-semibold">Cambiar estado:</label>
+      <select class="form-select" id="selectEstadoRes">
+        ${['pendiente','confirmada','cancelada','completada'].map(s =>
+          `<option value="${s}" ${r.estado===s?'selected':''}>${s.charAt(0).toUpperCase()+s.slice(1)}</option>`
+        ).join('')}
+      </select>
+    </div>
+    <div>
+      <label class="form-label fw-semibold">Notas internas (opcional):</label>
+      <textarea class="form-control" id="notasRes" rows="2">${r.notas ? esc(r.notas) : ''}</textarea>
+    </div>`;
+
+  footer.innerHTML = `
+    <button class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+    <button class="btn btn-gold" onclick="actualizarReserva(${r.id})">
+      <i class="fas fa-save me-1"></i>Guardar cambios
+    </button>`;
+
+  new bootstrap.Modal(document.getElementById('modalReserva')).show();
+}
+
+async function actualizarReserva(id) {
+  const estado = document.getElementById('selectEstadoRes').value;
+  const notas  = document.getElementById('notasRes').value;
+  try {
+    await FenixAPI.put('reservas.php?id=' + id, { estado, notas });
+    bootstrap.Modal.getInstance(document.getElementById('modalReserva')).hide();
+    showToast('Reserva actualizada', 'success');
+    cargarReservas();
+  } catch(e) {
+    showToast('Error al actualizar: ' + (e.message || ''), 'danger');
+  }
+}
+
+function limpiarFiltrosRes() {
+  document.getElementById('resFiltroFecha').value = '';
+  document.getElementById('resFiltroEstado').value = '';
+  cargarReservas();
+}
+
+function formatFecha(f) {
+  if (!f) return '—';
+  const [y,m,d] = f.split('-');
+  return `${d}/${m}/${y}`;
+}
+
+function esc(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+
+// ══════════════════════════════════════════════════════════
+//  PRESUPUESTO (existente)
+// ══════════════════════════════════════════════════════════
+const presupuesto = [
+  { canal: 'Instagram Ads', monto: 400, color: '#E4405F' },
+  { canal: 'Google Maps',   monto: 250, color: '#4285F4' },
+  { canal: 'Contenido/Foto',monto: 300, color: '#FF6B6B' },
+  { canal: 'Influencers',   monto: 200, color: '#9C27B0' },
+  { canal: 'Eventos DJ',    monto: 350, color: '#2E5D9E' }
+];
+
+const presupuestoCards = document.getElementById('presupuestoCards');
+presupuesto.forEach(p => {
+  const pct = (p.monto / 1500 * 100).toFixed(0);
+  const card = document.createElement('div');
+  card.className = 'mb-3';
+  card.innerHTML = `
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <span class="small"><i class="fas fa-circle" style="color:${p.color}"></i> <strong>${p.canal}</strong></span>
+      <span class="small">$${p.monto}</span>
+    </div>
+    <div class="progress" style="height:6px">
+      <div class="progress-bar" style="width:${pct}%;background:${p.color}"></div>
+    </div>
+    <div class="text-muted" style="font-size:.75rem">${pct}% del presupuesto</div>`;
+  presupuestoCards.appendChild(card);
+});
+
+new Chart(document.getElementById('chartPresupuesto'), {
+  type: 'doughnut',
+  data: {
+    labels: presupuesto.map(p => p.canal),
+    datasets: [{
+      data: presupuesto.map(p => p.monto),
+      backgroundColor: presupuesto.map(p => p.color),
+      borderColor: '#fff', borderWidth: 2
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: true,
+    plugins: { legend: { position: 'bottom', labels: { font: { size: 10 }, padding: 15 } } }
+  }
+});
+
+
+// ══════════════════════════════════════════════════════════
+//  CALENDARIO (existente)
+// ══════════════════════════════════════════════════════════
+const calendario = [
+  { dia: 'Lunes',    accion: 'Publicar menú semana',     objetivo: 'Recordación',  canal: 'Instagram' },
+  { dia: 'Martes',   accion: 'Reel coctelería (2 min)',   objetivo: 'Engagement',   canal: 'Instagram + TikTok' },
+  { dia: 'Miércoles',accion: 'Promo Happy Hour',          objetivo: 'Tráfico',      canal: 'Instagram Ads' },
+  { dia: 'Jueves',   accion: 'Anuncio DJ invitado',       objetivo: 'Reservas',     canal: 'Instagram' },
+  { dia: 'Viernes',  accion: 'Stories en vivo ambiente',  objetivo: 'FOMO',         canal: 'Instagram' },
+  { dia: 'Sábado',   accion: 'Video del lugar lleno',     objetivo: 'Prueba social',canal: 'IG + TikTok' },
+  { dia: 'Domingo',  accion: 'Post lifestyle',            objetivo: 'Marca',        canal: 'Instagram' }
+];
+const calendarioBody = document.getElementById('calendarioBody');
+calendario.forEach(c => {
+  const row = document.createElement('tr');
+  row.innerHTML = `
+    <td><strong>${c.dia}</strong></td>
+    <td>${c.accion}</td>
+    <td><small>${c.objetivo}</small></td>
+    <td><small><span class="badge bg-info">${c.canal}</span></small></td>
+    <td class="text-center"><span class="badge bg-success">Programado</span></td>`;
+  calendarioBody.appendChild(row);
+});
+
+
+// ══════════════════════════════════════════════════════════
+//  EVENTOS (existente)
+// ══════════════════════════════════════════════════════════
+let eventos = [
+  { nombre: 'Soft Opening',    fecha: 'Jul 2026', desc: 'Invitación privada amigos y familia', ingreso: 0 },
+  { nombre: 'Opening Party',   fecha: 'Jul 2026', desc: 'Lanzamiento oficial con influencers',  ingreso: 5000 },
+  { nombre: 'Noche DJ Invitado',fecha:'Jul 2026', desc: 'DJ residente semanal (viernes)',        ingreso: 2500 },
+  { nombre: 'Wine Night',      fecha: 'Agos 2026',desc: 'Cata de vinos y charcutería',           ingreso: 1500 }
+];
+
+function renderEventos() {
+  const body = document.getElementById('eventosBody');
+  body.innerHTML = '';
+  eventos.forEach((e, idx) => {
+    const row = document.createElement('tr');
+    row.innerHTML = `
+      <td><strong>${e.nombre}</strong></td>
+      <td>${e.fecha}</td>
+      <td><small>${e.desc}</small></td>
+      <td class="text-end">${e.ingreso > 0 ? '$' + e.ingreso : '—'}</td>
+      <td class="text-center">
+        <button class="btn btn-sm btn-outline-primary" onclick="editarEvento(${idx})">
+          <i class="fas fa-edit"></i>
+        </button>
+      </td>`;
+    body.appendChild(row);
+  });
+}
+
+function abrirModalEvento() {
+  ['eventoNombre','eventoDesc'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('eventoFecha').value = '';
+  document.getElementById('eventoIngreso').value = '2000';
+  new bootstrap.Modal(document.getElementById('modalEvento')).show();
+}
+
+function crearEvento() {
+  const nombre  = document.getElementById('eventoNombre').value;
+  const fecha   = document.getElementById('eventoFecha').value;
+  const desc    = document.getElementById('eventoDesc').value;
+  const ingreso = parseInt(document.getElementById('eventoIngreso').value) || 0;
+  if (!nombre || !fecha) { showToast('Completa los campos requeridos','warning'); return; }
+  eventos.push({ nombre, fecha, desc, ingreso });
+  renderEventos();
+  bootstrap.Modal.getInstance(document.getElementById('modalEvento')).hide();
+  showToast('Evento creado exitosamente','success');
+}
+
+function editarEvento(idx) {
+  showToast('Editar evento: ' + eventos[idx].nombre, 'info');
+}
+
+function conectarInstagram() {
+  showToast('Redirigiendo a configuración de Instagram...','info');
+  setTimeout(() => showToast('Conexión completada. Datos sincronizando...','success'), 1500);
+}
+
+
+// ══════════════════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════════════════
+(async function init() {
+  renderEventos();
+  await cargarLanding();
+  await cargarReservas();
+})();
+
+</script>
+</body>
+</html>

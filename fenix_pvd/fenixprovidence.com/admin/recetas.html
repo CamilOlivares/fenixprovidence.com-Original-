@@ -1,0 +1,1550 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Recetas & Gramajes — Fénix Coffee & Lounge</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <link href="assets/css/fenix.css" rel="stylesheet">
+  <style>
+    /* ══════════════════════════════════════
+       FICHAS TÉCNICAS
+    ══════════════════════════════════════ */
+    .ficha-card {
+      border:none;
+      border-radius:12px;
+      box-shadow:0 2px 10px rgba(0,0,0,.08);
+      transition:.2s;
+      overflow:hidden;
+      height:100%;
+    }
+    .ficha-card:hover { box-shadow:0 6px 24px rgba(0,0,0,.15); transform:translateY(-2px); }
+
+    .ficha-header-bar   { background:linear-gradient(135deg,#0d9488,#0f766e); color:#fff; padding:1rem 1.25rem .75rem; }
+    .ficha-header-cocina{ background:linear-gradient(135deg,#d97706,#b45309); color:#fff; padding:1rem 1.25rem .75rem; }
+
+    .ficha-nombre { font-size:1.05rem; font-weight:700; margin-bottom:.25rem; }
+    .ficha-badges { display:flex; gap:.4rem; flex-wrap:wrap; margin-bottom:.5rem; }
+    .badge-tipo   { font-size:.7rem; padding:.25rem .6rem; border-radius:20px; font-weight:600; background:rgba(255,255,255,.25); color:#fff; }
+
+    /* Stock indicator */
+    .stock-ok     { background:#d1fae5; color:#065f46; border-radius:6px; padding:.2rem .6rem; font-size:.75rem; font-weight:700; }
+    .stock-alerta { background:#fef3c7; color:#92400e; border-radius:6px; padding:.2rem .6rem; font-size:.75rem; font-weight:700; }
+    .stock-quiebre{ background:#fee2e2; color:#991b1b; border-radius:6px; padding:.2rem .6rem; font-size:.75rem; font-weight:700; }
+
+    /* Ingredient table */
+    .ing-table { font-size:.82rem; }
+    .ing-table th { font-size:.72rem; text-transform:uppercase; letter-spacing:.05em; color:#6b7280; font-weight:600; border-bottom:2px solid #e5e7eb; }
+    .ing-table td { border-bottom:1px solid #f3f4f6; padding:.4rem .5rem; vertical-align:middle; }
+    .ing-amount { font-weight:700; color:#1f2937; font-size:.9rem; }
+    .ing-unit   { color:#6b7280; font-size:.78rem; }
+
+    /* Preparation steps */
+    .steps-list { list-style:none; padding:0; margin:0; }
+    .steps-list li {
+      display:flex; align-items:flex-start; gap:.6rem;
+      padding:.4rem 0; border-bottom:1px solid #f3f4f6; font-size:.83rem;
+    }
+    .steps-list li:last-child { border-bottom:none; }
+    .step-num {
+      min-width:22px; height:22px; border-radius:50%;
+      background:#1F3864; color:#fff;
+      font-size:.68rem; font-weight:700;
+      display:flex; align-items:center; justify-content:center;
+      flex-shrink:0; margin-top:.1rem;
+    }
+    .step-num.bar-num { background:#0d9488; }
+    .step-num.cocina-num { background:#d97706; }
+
+    /* Cost footer */
+    .ficha-footer {
+      background:#f8fafc; border-top:1px solid #e5e7eb;
+      padding:.6rem 1rem; display:flex; gap:1rem;
+      font-size:.78rem; flex-wrap:wrap;
+    }
+    .cost-chip {
+      display:flex; flex-direction:column; align-items:center;
+      min-width:60px;
+    }
+    .cost-chip .cost-val { font-weight:700; font-size:.9rem; }
+    .cost-chip .cost-lbl { color:#9ca3af; font-size:.65rem; text-transform:uppercase; }
+    .margin-high  { color:#059669; }
+    .margin-med   { color:#d97706; }
+    .margin-low   { color:#dc2626; }
+
+    /* Vaso / herramienta badge */
+    .tool-badge {
+      background:#f1f5f9; border-radius:6px;
+      padding:.2rem .6rem; font-size:.73rem; color:#475569;
+      display:inline-flex; align-items:center; gap:.3rem;
+    }
+
+    /* ══════════════════════════════════════
+       PRE-SERVICIO
+    ══════════════════════════════════════ */
+    .preservice-row {
+      display:flex; align-items:center; padding:.65rem 1rem;
+      border-radius:8px; margin-bottom:.4rem;
+      border-left:4px solid transparent;
+    }
+    .preservice-row.ok      { background:#f0fdf4; border-color:#22c55e; }
+    .preservice-row.alerta  { background:#fffbeb; border-color:#f59e0b; }
+    .preservice-row.quiebre { background:#fef2f2; border-color:#ef4444; }
+
+    .ps-nombre  { font-weight:600; font-size:.88rem; flex:1; }
+    .ps-tipo    { font-size:.72rem; color:#9ca3af; }
+    .ps-porciones { font-size:.82rem; font-weight:700; min-width:80px; text-align:right; }
+
+    /* ══════════════════════════════════════
+       CONTROL ADMIN
+    ══════════════════════════════════════ */
+    .ctrl-stat {
+      background:#fff; border-radius:10px; padding:1rem 1.25rem;
+      box-shadow:0 1px 6px rgba(0,0,0,.07); text-align:center;
+    }
+    .ctrl-stat .val { font-size:1.4rem; font-weight:800; color:#1F3864; }
+    .ctrl-stat .lbl { font-size:.72rem; color:#9ca3af; text-transform:uppercase; letter-spacing:.05em; }
+
+    /* ══════════════════════════════════════
+       EDITOR
+    ══════════════════════════════════════ */
+    .editor-ing-row { display:flex; gap:.5rem; align-items:center; margin-bottom:.5rem; }
+    .editor-ing-row input, .editor-ing-row select { font-size:.82rem; }
+
+    /* ══════════════════════════════════════
+       MODO SERVICIO (full-screen recipe)
+    ══════════════════════════════════════ */
+    .servicio-overlay {
+      position:fixed; inset:0; background:rgba(0,0,0,.85);
+      z-index:9999; display:none;
+      align-items:center; justify-content:center; padding:1rem;
+    }
+    .servicio-overlay.active { display:flex; }
+    .servicio-card {
+      background:#fff; border-radius:16px;
+      max-width:560px; width:100%; max-height:90vh; overflow-y:auto;
+    }
+    .servicio-card .sv-header {
+      padding:1.5rem 1.5rem 1rem;
+      border-bottom:1px solid #e5e7eb;
+    }
+    .servicio-card .sv-body { padding:1.25rem 1.5rem; }
+    .sv-ing-row {
+      display:flex; align-items:center;
+      padding:.6rem 0; border-bottom:1px solid #f3f4f6;
+    }
+    .sv-ing-name { flex:1; font-size:.95rem; }
+    .sv-ing-amount {
+      font-size:1.3rem; font-weight:800;
+      color:#1F3864; min-width:80px; text-align:right;
+    }
+    .sv-step {
+      display:flex; gap:.75rem; padding:.7rem 0;
+      border-bottom:1px solid #f3f4f6; font-size:.9rem;
+    }
+    .sv-step-num {
+      min-width:28px; height:28px; border-radius:50%;
+      background:#1F3864; color:#fff; font-weight:700;
+      display:flex; align-items:center; justify-content:center;
+      font-size:.8rem; flex-shrink:0;
+    }
+
+    /* ══════════════════════════════════════
+       FILTROS & BÚSQUEDA
+    ══════════════════════════════════════ */
+    .filter-chips { display:flex; gap:.5rem; flex-wrap:wrap; }
+    .filter-chip {
+      border:2px solid #e5e7eb; background:#fff;
+      border-radius:20px; padding:.3rem .9rem;
+      font-size:.8rem; font-weight:600; cursor:pointer;
+      transition:.15s; color:#6b7280;
+    }
+    .filter-chip:hover { border-color:#1F3864; color:#1F3864; }
+    .filter-chip.active { background:#1F3864; border-color:#1F3864; color:#fff; }
+    .filter-chip.bar.active    { background:#0d9488; border-color:#0d9488; }
+    .filter-chip.cocina.active { background:#d97706; border-color:#d97706; }
+    .filter-chip.riesgo.active { background:#ef4444; border-color:#ef4444; }
+
+    /* ══════════════════════════════════════
+       IMAGEN DE FICHA
+    ══════════════════════════════════════ */
+    .ficha-img-wrap {
+      position:relative; height:160px; overflow:hidden;
+      background:linear-gradient(135deg,#1a1a2e,#16213e);
+      display:flex; align-items:center; justify-content:center;
+    }
+    .ficha-img-wrap img {
+      width:100%; height:100%; object-fit:cover; opacity:.92;
+      transition:.3s;
+    }
+    .ficha-card:hover .ficha-img-wrap img { opacity:1; transform:scale(1.03); }
+    .ficha-img-placeholder {
+      display:flex; flex-direction:column; align-items:center; justify-content:center;
+      color:rgba(255,255,255,.5); font-size:2.5rem; height:100%; width:100%;
+    }
+    .ficha-img-placeholder span { font-size:.75rem; margin-top:.4rem; letter-spacing:.08em; text-transform:uppercase; }
+    .ficha-img-overlay {
+      position:absolute; bottom:0; left:0; right:0;
+      background:linear-gradient(transparent, rgba(0,0,0,.65));
+      padding:.5rem .75rem;
+      display:flex; align-items:flex-end; justify-content:space-between;
+    }
+    .ficha-img-overlay .overlay-name {
+      color:#fff; font-weight:700; font-size:.9rem; text-shadow:0 1px 3px rgba(0,0,0,.5);
+    }
+
+    /* Garnish badge */
+    .garnish-section {
+      background:#f0fdf4; border-radius:8px; padding:.5rem .75rem;
+      margin:.5rem .75rem; font-size:.78rem;
+    }
+    .garnish-section strong { color:#065f46; }
+    .garnish-item {
+      display:inline-flex; align-items:center; gap:.3rem;
+      background:#fff; border:1px solid #bbf7d0; border-radius:12px;
+      padding:.15rem .5rem; margin:.15rem .1rem; font-size:.73rem; color:#065f46;
+    }
+
+    /* ══════════════════════════════════════
+       PRINT
+    ══════════════════════════════════════ */
+    @media print {
+      #sidebar, #topbar, .filter-bar, .tab-navigation,
+      .btn, .no-print { display:none !important; }
+      .ficha-card { break-inside:avoid; box-shadow:none; border:1px solid #ddd; }
+      .servicio-overlay { display:none !important; }
+    }
+
+    /* ══════════════════════════════════════
+       RESPONSIVE
+    ══════════════════════════════════════ */
+    @media (max-width:768px) {
+      .ficha-footer { gap:.5rem; }
+      .cost-chip { min-width:50px; }
+    }
+
+    /* Stats top row */
+    .stat-card {
+      background:#fff; border-radius:10px; padding:1rem 1.25rem;
+      box-shadow:0 1px 6px rgba(0,0,0,.07); display:flex;
+      align-items:center; gap:1rem;
+    }
+    .stat-icon {
+      width:44px; height:44px; border-radius:10px;
+      display:flex; align-items:center; justify-content:center;
+      font-size:1.2rem; flex-shrink:0;
+    }
+    .stat-val { font-size:1.5rem; font-weight:800; color:#1F3864; line-height:1; }
+    .stat-lbl { font-size:.72rem; color:#9ca3af; text-transform:uppercase; letter-spacing:.04em; }
+  </style>
+
+  <!-- Auth Guard Fénix -->
+  <script src="assets/js/fenix.js" defer></script>
+  <script>
+  (function(){
+    var s = (function(){ try{ return JSON.parse(localStorage.getItem('fenix_session')||'null'); }catch(e){ return null; } })();
+    if(!s){ window.location.href='login.html'; }
+    document.addEventListener('DOMContentLoaded',function(){
+      var n=s.nombre||'', c=s.cargo||s.rol||'', av=s.avatar||'', e;
+      e=document.getElementById('sb-nombre');     if(e)e.textContent=n;
+      e=document.getElementById('sb-cargo');      if(e)e.textContent=c;
+      e=document.getElementById('sidebarNombre'); if(e)e.textContent=n;
+      e=document.getElementById('sidebarRolLabel');if(e)e.textContent=c;
+      e=document.getElementById('sidebarAvatar'); if(e)e.textContent=av;
+      e=document.getElementById('topbarAvatar');  if(e)e.textContent=av;
+    });
+  })();
+  </script>
+</head>
+<body>
+
+<!-- ════════════════════ SIDEBAR ════════════════════ -->
+<div id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-title">🦅 FÉNIX</div>
+    <div class="brand-sub">Coffee &amp; Lounge · Providence RI</div>
+  </div>
+  <div class="sidebar-user">
+    <div class="avatar" id="sidebarAvatar">RT</div>
+    <div class="user-info d-flex flex-column">
+      <span id="sidebarNombre">René Toro</span>
+      <small id="sidebarRolLabel">Admin / Asesor Matriz</small>
+    </div>
+  </div>
+  <nav>
+    <div class="nav-section">📋 Proyecto Fénix</div>
+    <a href="dashboard.html"    class="nav-link"><i class="fas fa-th-large"></i>Dashboard</a>
+    <a href="proyecto.html"     class="nav-link"><i class="fas fa-project-diagram"></i>Resumen Proyecto</a>
+    <a href="etapas.html"       class="nav-link"><i class="fas fa-layer-group"></i>Etapas</a>
+    <a href="tareas.html"       class="nav-link"><i class="fas fa-tasks"></i>Tareas</a>
+    <a href="capex.html"        class="nav-link"><i class="fas fa-file-invoice-dollar"></i>CAPEX</a>
+    <div class="nav-section">🍸 Administración</div>
+    <a href="mesas.html"        class="nav-link"><i class="fas fa-chair"></i>Mesas</a>
+    <a href="config-mesas.html" class="nav-link"><i class="fas fa-sliders-h"></i>Config. Mesas</a>
+    <a href="comandas.html"     class="nav-link"><i class="fas fa-receipt"></i>Comandas</a>
+    <a href="menu.html"         class="nav-link"><i class="fas fa-utensils"></i>Menú</a>
+    <a href="recetas.html"      class="nav-link active"><i class="fas fa-flask"></i>Recetas</a>
+    <a href="inventario.html"   class="nav-link"><i class="fas fa-boxes"></i>Inventario</a>
+    <a href="proveedores.html"  class="nav-link"><i class="fas fa-truck"></i>Proveedores</a>
+    <a href="finanzas.html"     class="nav-link"><i class="fas fa-chart-line"></i>Finanzas</a>
+    <a href="gastos.html"       class="nav-link"><i class="fas fa-file-invoice"></i>Gastos</a>
+    <div class="nav-section">👥 Equipo & Clientes</div>
+    <a href="personal.html"     class="nav-link"><i class="fas fa-users"></i>Personal</a>
+    <a href="clientes.html"     class="nav-link"><i class="fas fa-user-friends"></i>Clientes</a>
+    <a href="mensajeria.html"   class="nav-link"><i class="fas fa-comments"></i>Mensajería</a>
+    <a href="marketing.html"    class="nav-link"><i class="fas fa-bullhorn"></i>Marketing</a>
+    <div class="nav-section">📊 Reportes</div>
+    <a href="reportes.html"     class="nav-link"><i class="fas fa-chart-bar"></i>Reportes</a>
+    <a href="biblioteca.html"   class="nav-link"><i class="fas fa-book"></i>Biblioteca</a>
+    <a href="descuentos.html"   class="nav-link"><i class="fas fa-tag"></i>Descuentos</a>
+  </nav>
+  <div class="sidebar-footer"><small class="text-white-50">v1.0 · Fénix App © 2026</small></div>
+</div>
+<div class="sidebar-overlay d-none" id="sidebarOverlay"></div>
+
+<!-- ════════════════════ MAIN ════════════════════ -->
+<div id="main-content">
+
+  <!-- TOPBAR -->
+  <div id="topbar">
+    <button class="btn btn-link" id="sidebarToggler"><i class="fas fa-bars"></i></button>
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item"><a href="dashboard.html">Fénix</a></li>
+        <li class="breadcrumb-item active">Recetas &amp; Gramajes</li>
+      </ol>
+    </nav>
+    <div class="topbar-actions">
+      <span class="text-muted small me-2" id="topbar-clock"></span>
+      <button class="btn btn-sm btn-outline-secondary me-2 no-print" onclick="window.print()" title="Imprimir fichas visibles">
+        <i class="fas fa-print"></i>
+      </button>
+      <div id="topbarAvatar" class="avatar">RT</div>
+    </div>
+  </div>
+
+  <!-- PAGE BODY -->
+  <div class="app-body">
+
+    <!-- HEADER -->
+    <div class="d-flex align-items-start justify-content-between flex-wrap gap-2 mb-3">
+      <div>
+        <h4 class="mb-0 fw-bold">🧪 Recetas &amp; Control de Gramajes</h4>
+        <p class="text-muted small mb-0">Fichas técnicas operacionales · Barra (ml) · Cocina (g) · Control de mermas</p>
+      </div>
+      <div class="d-flex gap-2 no-print">
+        <button class="btn btn-sm btn-warning" id="btnPreServicio" onclick="switchTab('preservicio')">
+          <i class="fas fa-exclamation-triangle me-1"></i>Pre-Servicio
+          <span class="badge bg-dark ms-1" id="badgeRiesgo">—</span>
+        </button>
+        <button class="btn btn-sm btn-primary" onclick="switchTab('editor')" id="btnEditor" style="display:none">
+          <i class="fas fa-plus me-1"></i>Nueva Receta
+        </button>
+      </div>
+    </div>
+
+    <!-- STATS ROW -->
+    <div class="row g-3 mb-3" id="statsRow">
+      <div class="col-6 col-md-3">
+        <div class="stat-card">
+          <div class="stat-icon" style="background:#eff6ff"><i class="fas fa-flask" style="color:#3b82f6"></i></div>
+          <div>
+            <div class="stat-val" id="statTotal">—</div>
+            <div class="stat-lbl">Recetas activas</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card">
+          <div class="stat-icon" style="background:#f0fdf4"><i class="fas fa-cocktail" style="color:#10b981"></i></div>
+          <div>
+            <div class="stat-val" id="statBarra">—</div>
+            <div class="stat-lbl">Cocktails barra</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card">
+          <div class="stat-icon" style="background:#fffbeb"><i class="fas fa-fire" style="color:#f59e0b"></i></div>
+          <div>
+            <div class="stat-val" id="statCocina">—</div>
+            <div class="stat-lbl">Platos cocina</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card">
+          <div class="stat-icon" style="background:#fef2f2"><i class="fas fa-exclamation-triangle" style="color:#ef4444"></i></div>
+          <div>
+            <div class="stat-val text-danger" id="statQuiebre">—</div>
+            <div class="stat-lbl">En riesgo hoy</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB NAVIGATION -->
+    <div class="d-flex gap-2 mb-3 no-print" id="tabNav">
+      <button class="filter-chip active" onclick="switchTab('barra')" data-tab="barra">🍸 Barra</button>
+      <button class="filter-chip" onclick="switchTab('cocina')" data-tab="cocina">🍳 Cocina</button>
+      <button class="filter-chip" onclick="switchTab('preservicio')" data-tab="preservicio">⚠️ Pre-Servicio</button>
+      <button class="filter-chip" onclick="switchTab('control')" data-tab="control" id="tabControl">📊 Control</button>
+      <button class="filter-chip" onclick="switchTab('editor')" data-tab="editor" id="tabEditor">✏️ Editor</button>
+    </div>
+
+    <!-- SEARCH (visible en barra/cocina) -->
+    <div class="mb-3 no-print" id="searchBar">
+      <div class="input-group" style="max-width:320px">
+        <span class="input-group-text bg-white"><i class="fas fa-search text-muted"></i></span>
+        <input type="text" class="form-control border-start-0" placeholder="Buscar receta..." id="searchInput" oninput="filtrarFichas()">
+      </div>
+    </div>
+
+    <!-- ══════════════════ TAB: BARRA ══════════════════ -->
+    <div id="tab-barra">
+      <div class="row g-3" id="gridBarra"></div>
+    </div>
+
+    <!-- ══════════════════ TAB: COCINA ══════════════════ -->
+    <div id="tab-cocina" style="display:none">
+      <div class="row g-3" id="gridCocina"></div>
+    </div>
+
+    <!-- ══════════════════ TAB: PRE-SERVICIO ══════════════════ -->
+    <div id="tab-preservicio" style="display:none">
+      <div class="card shadow-sm border-0">
+        <div class="card-header bg-white d-flex align-items-center justify-content-between">
+          <div>
+            <h6 class="mb-0 fw-bold"><i class="fas fa-clipboard-check text-primary me-2"></i>Checklist Pre-Servicio</h6>
+            <small class="text-muted">Verifica stock antes de abrir turno · Actualizado en tiempo real</small>
+          </div>
+          <button class="btn btn-sm btn-outline-primary" onclick="loadPreservicio()"><i class="fas fa-sync-alt me-1"></i>Actualizar</button>
+        </div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <p class="fw-semibold text-teal mb-2"><i class="fas fa-cocktail me-1"></i>🍸 BARRA</p>
+              <div id="psListBarra"><div class="text-muted small">Cargando...</div></div>
+            </div>
+            <div class="col-md-6">
+              <p class="fw-semibold text-warning mb-2"><i class="fas fa-fire me-1"></i>🍳 COCINA</p>
+              <div id="psListCocina"><div class="text-muted small">Cargando...</div></div>
+            </div>
+          </div>
+          <!-- Resumen semáforo -->
+          <div class="mt-4 p-3 rounded" style="background:#f8fafc">
+            <h6 class="fw-bold mb-3">Resumen de turno</h6>
+            <div class="d-flex gap-4 flex-wrap">
+              <div class="d-flex align-items-center gap-2">
+                <div style="width:12px;height:12px;border-radius:50%;background:#22c55e"></div>
+                <span class="small"><strong id="psOkCount">0</strong> OK para servicio</span>
+              </div>
+              <div class="d-flex align-items-center gap-2">
+                <div style="width:12px;height:12px;border-radius:50%;background:#f59e0b"></div>
+                <span class="small"><strong id="psAlertaCount">0</strong> con stock bajo</span>
+              </div>
+              <div class="d-flex align-items-center gap-2">
+                <div style="width:12px;height:12px;border-radius:50%;background:#ef4444"></div>
+                <span class="small"><strong id="psQuiebreCount">0</strong> en quiebre (NO servir)</span>
+              </div>
+            </div>
+            <div id="psQuiebreAlerta" class="mt-3" style="display:none">
+              <div class="alert alert-danger py-2 mb-0">
+                <i class="fas fa-ban me-2"></i>
+                <strong>Atención:</strong> Los ítems en quiebre <u>no deben ofrecerse</u> hasta reponer stock.
+                Informa al manager inmediatamente.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════ TAB: CONTROL ══════════════════ -->
+    <div id="tab-control" style="display:none">
+      <div class="card shadow-sm border-0 mb-3">
+        <div class="card-header bg-white">
+          <h6 class="mb-0 fw-bold"><i class="fas fa-chart-bar text-primary me-2"></i>Control de Costos — Consumo Teórico vs Real</h6>
+          <small class="text-muted">Detecta mermas y desviaciones por ítem</small>
+        </div>
+        <div class="card-body">
+          <div class="row g-3 mb-3">
+            <div class="col-6 col-md-3">
+              <div class="ctrl-stat">
+                <div class="val text-success" id="ctrlMargenProm">—</div>
+                <div class="lbl">Margen promedio</div>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="ctrl-stat">
+                <div class="val" id="ctrlCostoProm">—</div>
+                <div class="lbl">Costo promedio/receta</div>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="ctrl-stat">
+                <div class="val text-danger" id="ctrlQuiebreCount">—</div>
+                <div class="lbl">Ítems en quiebre</div>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="ctrl-stat">
+                <div class="val text-warning" id="ctrlAlertaCount">—</div>
+                <div class="lbl">Ítems en alerta</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tabla control por ítem -->
+          <div class="table-responsive">
+            <table class="table table-sm align-middle" style="font-size:.83rem">
+              <thead class="table-light">
+                <tr>
+                  <th>Ítem</th>
+                  <th>Tipo</th>
+                  <th class="text-end">Costo receta</th>
+                  <th class="text-end">Precio venta</th>
+                  <th class="text-end">Margen</th>
+                  <th class="text-center">Porciones disp.</th>
+                  <th class="text-center">Estado</th>
+                </tr>
+              </thead>
+              <tbody id="ctrlTableBody">
+                <tr><td colspan="7" class="text-center text-muted py-3">Cargando datos de API...</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Nota sobre consumo teórico -->
+          <div class="alert alert-info py-2 mt-2 small">
+            <i class="fas fa-info-circle me-1"></i>
+            <strong>Próxima versión:</strong> Consumo teórico (unidades vendidas × gramaje) vs consumo real de inventario.
+            Actualmente se muestra stock disponible y alertas en tiempo real desde la API.
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabla de ingredientes críticos -->
+      <div class="card shadow-sm border-0">
+        <div class="card-header bg-white">
+          <h6 class="mb-0 fw-bold"><i class="fas fa-exclamation-triangle text-warning me-2"></i>Ingredientes en Quiebre o Alerta</h6>
+        </div>
+        <div class="card-body" id="ctrlIngCriticos">
+          <div class="text-muted small">Cargando...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════ TAB: EDITOR ══════════════════ -->
+    <div id="tab-editor" style="display:none">
+      <div class="card shadow-sm border-0">
+        <div class="card-header bg-white">
+          <h6 class="mb-0 fw-bold"><i class="fas fa-edit text-primary me-2"></i>Editor de Recetas</h6>
+          <small class="text-muted">Crea o actualiza gramajes para cualquier ítem del menú</small>
+        </div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-5">
+              <label class="form-label fw-semibold small">Ítem de Menú</label>
+              <select class="form-select form-select-sm" id="editorMenuItem" onchange="loadEditorReceta()">
+                <option value="">— Seleccionar ítem —</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold small">Precio de venta (USD)</label>
+              <input type="number" class="form-control form-control-sm" id="editorPrecio" step="0.5" min="0" placeholder="0.00">
+            </div>
+          </div>
+
+          <hr class="my-3">
+          <p class="fw-semibold small mb-2">Ingredientes de la receta <span class="text-muted fw-normal">(con gramaje / ml exacto)</span></p>
+
+          <div id="editorIngs"></div>
+          <button class="btn btn-sm btn-outline-primary mt-2" onclick="addIngRow()">
+            <i class="fas fa-plus me-1"></i>Agregar ingrediente
+          </button>
+
+          <hr class="my-3">
+          <div class="d-flex gap-2">
+            <button class="btn btn-primary btn-sm" onclick="saveReceta()">
+              <i class="fas fa-save me-1"></i>Guardar receta
+            </button>
+            <button class="btn btn-outline-secondary btn-sm" onclick="clearEditor()">
+              <i class="fas fa-times me-1"></i>Limpiar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /app-body -->
+</div><!-- /main-content -->
+
+<!-- ════════════ MODAL MODO SERVICIO ════════════ -->
+<div class="servicio-overlay" id="servicioOverlay" onclick="cerrarServicio(event)">
+  <div class="servicio-card" onclick="event.stopPropagation()">
+    <div class="sv-header" id="svHeader"></div>
+    <div class="sv-body" id="svBody"></div>
+    <div class="px-4 pb-4">
+      <button class="btn btn-dark w-100" onclick="cerrarServicio()">
+        <i class="fas fa-times me-2"></i>Cerrar
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     SCRIPTS
+════════════════════════════════════════════ -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+
+/* ════════════════════════════════════════════
+   DATOS EMBEBIDOS — Fichas técnicas estándar
+   (se usan cuando la API no tiene recetas cargadas)
+════════════════════════════════════════════ */
+const FICHAS = {
+  barra: [
+    {
+      nombre: 'Fenix Spritz',
+      precio: 16, costo: 3.20,
+      img: 'https://images.unsplash.com/photo-1558171813-0c4f8c46aefd?w=500&q=80',
+      vaso: 'Copa spritz / vino', hielo: 'Hielo normal (3-4 cubos)',
+      ingredientes: [
+        { nombre:'Aperol',         cantidad:45, unidad:'ml' },
+        { nombre:'Prosecco',       cantidad:90, unidad:'ml' },
+        { nombre:'Soda',           cantidad:30, unidad:'ml' },
+        { nombre:'Rodaja naranja', cantidad:1,  unidad:'un' },
+      ],
+      garnish: ['Rodaja naranja en borde','Ramita de menta (opcional)','Peel expresado de naranja'],
+      pasos: ['Llenar copa con hielo','Verter Aperol con jigger (45 ml)','Agregar Prosecco frío (90 ml)','Completar con soda (30 ml)','Expresar peel naranja sobre la copa','Decorar con rodaja de naranja en borde'],
+      nota: 'Siempre Prosecco bien frío. No agitar. Garnish SIEMPRE en el último paso.',
+    },
+    {
+      nombre: 'Hartford Mule',
+      precio: 15, costo: 3.50,
+      img: 'https://images.unsplash.com/photo-1586703523806-ee4c5d62fb6d?w=500&q=80',
+      vaso: 'Vaso cobre (copper mug)', hielo: 'Hielo picado o chips',
+      ingredientes: [
+        { nombre:'Vodka',             cantidad:45,  unidad:'ml' },
+        { nombre:'Ginger beer',       cantidad:90,  unidad:'ml' },
+        { nombre:'Jugo de lima',      cantidad:22,  unidad:'ml' },
+        { nombre:'Jarabe jengibre',   cantidad:15,  unidad:'ml' },
+        { nombre:'Menta fresca',      cantidad:4,   unidad:'hojas' },
+        { nombre:'Rodaja lima',       cantidad:1,   unidad:'un' },
+      ],
+      garnish: ['Bouquet de menta fresca (4-5 ramitas)','Rodaja lima en borde','Pajita negra corta (half straw)','Pajita de papel kraft (branding)'],
+      pasos: ['Llenar copper mug con hielo picado','Exprimir lima (22 ml) con jigger','Verter vodka (45 ml)','Verter jarabe jengibre (15 ml)','Completar con ginger beer (90 ml)','Remover suave desde abajo 2 veces','Insertar bouquet menta empujando en hielo','Decorar con rodaja de lima en borde'],
+      nota: 'La menta NO se machaca — solo se inserta. El copper mug debe estar frío de nevera.',
+    },
+    {
+      nombre: 'Fuego Tropical',
+      precio: 16, costo: 3.80,
+      img: 'https://images.unsplash.com/photo-1512389142860-9c449e58a543?w=500&q=80',
+      vaso: 'Vaso highball', hielo: 'Hielo normal',
+      ingredientes: [
+        { nombre:'Ron blanco',        cantidad:45, unidad:'ml' },
+        { nombre:'Licor maracuyá',    cantidad:15, unidad:'ml' },
+        { nombre:'Jugo de lima',      cantidad:22, unidad:'ml' },
+        { nombre:'Jarabe simple',     cantidad:15, unidad:'ml' },
+        { nombre:'Puré de maracuyá',  cantidad:30, unidad:'ml' },
+        { nombre:'Rodaja naranja',    cantidad:1,  unidad:'un' },
+      ],
+      garnish: ['Rodaja naranja en borde o twist','Semillas de maracuyá en superficie (1 cdta)','Pajita colorida','Flor comestible (si disponible)'],
+      pasos: ['Shaker con hielo','Verter ron, licor maracuyá, lima, jarabe y puré','Shaker 12 segundos vigoroso','Colar en highball con hielo fresco','Verter semillas de maracuyá en superficie','Decorar con rodaja naranja y pajita colorida'],
+      nota: 'Usar puré de maracuyá fresco si disponible. Las semillas van ENCIMA al final, no adentro del shaker.',
+    },
+    {
+      nombre: 'Midnight Espresso',
+      precio: 15, costo: 3.60,
+      img: 'https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=500&q=80',
+      vaso: 'Copa martini', hielo: 'Solo en shaker (no en copa)',
+      ingredientes: [
+        { nombre:'Vodka',         cantidad:45, unidad:'ml' },
+        { nombre:'Kahlúa',        cantidad:30, unidad:'ml' },
+        { nombre:'Espresso',      cantidad:30, unidad:'ml' },
+        { nombre:'Jarabe simple', cantidad:10, unidad:'ml' },
+        { nombre:'3 granos café', cantidad:3,  unidad:'un' },
+      ],
+      garnish: ['3 granos de café (triángulo perfecto en superficie)','Cacao en polvo espolvoreado (opcional, pizca)','Sin pajita — copa martini'],
+      pasos: ['Preparar espresso y dejar enfriar 2 min','Enfriar copa martini con hielo y agua (descartar)','Shaker con hielo','Verter vodka, Kahlúa, espresso y jarabe','Shaker 15-20 segundos muy fuerte','Colar en copa fría (doble colado si es necesario)','Colocar 3 granos de café en triángulo sobre la crema'],
+      nota: 'La crema se forma con shaker muy vigoroso. Copa DEBE estar fría. Los 3 granos = presentación firma Fénix.',
+    },
+    {
+      nombre: 'Smoked Old Fashioned',
+      precio: 17, costo: 4.20,
+      img: 'https://images.unsplash.com/photo-1574073526919-41a1a7e4cb1f?w=500&q=80',
+      vaso: 'Rocks glass (ancho y bajo)', hielo: 'Bloque de hielo 1 cubo grande',
+      ingredientes: [
+        { nombre:'Bourbon',           cantidad:60, unidad:'ml' },
+        { nombre:'Jarabe simple',     cantidad:10, unidad:'ml' },
+        { nombre:'Angostura bitters', cantidad:4,  unidad:'ml' },
+        { nombre:'Peel naranja',      cantidad:1,  unidad:'un' },
+      ],
+      garnish: ['Peel ancho de naranja expresado y en borde','Cereza maraschino (Luxardo preferido)','Humo de madera cerezo bajo campana (30 seg)','Ramita de romero quemada (opcional firma)'],
+      pasos: ['Mezclar bourbon, jarabe y bitters en vaso mezclador con hielo','Remover lento 30 segundos (NUNCA shaker)','Colocar bloque de hielo en rocks glass limpio','Colar sobre el hielo','Ahumar vaso con campana de madera cerezo 30 seg','Servir bebida sobre el hielo ahumado','Expresar peel de naranja sobre el trago','Colocar peel en borde + cereza'],
+      nota: 'El ahumado es el diferenciador del Smoked. Si no hay campana de humo, quemar romero y cubrir vaso 10 seg.',
+    },
+    {
+      nombre: 'Lavender Gin',
+      precio: 16, costo: 3.70,
+      img: 'https://images.unsplash.com/photo-1547595628-c61a29f498af?w=500&q=80',
+      vaso: 'Copa balloon (gin & tonic)', hielo: 'Hielo normal',
+      ingredientes: [
+        { nombre:'Gin London Dry',  cantidad:45, unidad:'ml' },
+        { nombre:'Jarabe lavanda',  cantidad:15, unidad:'ml' },
+        { nombre:'Jugo de limón',   cantidad:22, unidad:'ml' },
+        { nombre:'Soda',            cantidad:60, unidad:'ml' },
+        { nombre:'Ramita lavanda',  cantidad:1,  unidad:'un' },
+        { nombre:'Rodaja limón',    cantidad:1,  unidad:'un' },
+      ],
+      garnish: ['Ramita de lavanda fresca (insertar en hielo)','Rodaja de limón en borde','Twist de peel de limón expresado','Flor de lavanda seca sobre superficie (presentación premium)'],
+      pasos: ['Aromatizar copa balloon con ramita lavanda (frotar borde)','Llenar copa con hielo','Verter gin (45 ml)','Agregar jarabe lavanda (15 ml) con jigger','Exprimir limón fresco (22 ml)','Completar con soda (60 ml)','Remover suave 1 vez','Insertar ramita lavanda + rodaja limón + flor seca'],
+      nota: 'Jarabe lavanda se prepara diario (lavanda seca + azúcar + agua caliente 1:1). La copa se aromatiza ANTES del hielo.',
+    },
+    {
+      nombre: 'Margarita',
+      precio: 14, costo: 3.00,
+      img: 'https://images.unsplash.com/photo-1615937657715-bc7b4b7962c1?w=500&q=80',
+      vaso: 'Copa margarita o rocks', hielo: 'Shaker + hielo en copa',
+      ingredientes: [
+        { nombre:'Tequila blanco', cantidad:45, unidad:'ml' },
+        { nombre:'Triple Sec',     cantidad:22, unidad:'ml' },
+        { nombre:'Jugo de lima',   cantidad:30, unidad:'ml' },
+        { nombre:'Sal gruesa',     cantidad:2,  unidad:'g' },
+        { nombre:'Rodaja lima',    cantidad:1,  unidad:'un' },
+      ],
+      garnish: ['Borde escarchado con sal kosher (solo mitad)','Rodaja lima en borde (corte perpendicular)','Twist de peel de lima (opcional premium)','Flor de sal si hay (presentación elevada)'],
+      pasos: ['Humedecer mitad del borde con rodaja lima','Escarchar en sal kosher (solo mitad del borde)','Shaker con hielo','Verter tequila, Triple Sec y lima fresca','Shaker 12 segundos','Colar en copa con hielo','Colocar rodaja lima en borde'],
+      nota: 'Lima SIEMPRE fresca. Borde: exactamente la mitad escarchada — es estético y funcional.',
+    },
+    {
+      nombre: 'Mojito',
+      precio: 14, costo: 2.80,
+      img: 'https://images.unsplash.com/photo-1551538827-9c037cb4f32a?w=500&q=80',
+      vaso: 'Highball largo (30 cl)', hielo: 'Hielo picado',
+      ingredientes: [
+        { nombre:'Ron blanco',    cantidad:45,  unidad:'ml' },
+        { nombre:'Jugo de lima',  cantidad:30,  unidad:'ml' },
+        { nombre:'Jarabe simple', cantidad:15,  unidad:'ml' },
+        { nombre:'Menta fresca',  cantidad:8,   unidad:'hojas' },
+        { nombre:'Soda',          cantidad:90,  unidad:'ml' },
+        { nombre:'Rodaja lima',   cantidad:1,   unidad:'un' },
+      ],
+      garnish: ['Bouquet de menta fresca en borde (aplaudir hojas para liberar aroma)','Rodaja de lima en borde','Pajita de papel kraft o negra','Peel de lima twist sobre bouquet'],
+      pasos: ['Colocar 8 hojas menta en vaso','Agregar jarabe (15 ml) y SUAVE muddle (no triturar)','Exprimir lima (30 ml) directamente','Llenar con hielo picado hasta el borde','Verter ron (45 ml)','Completar con soda fría (90 ml)','Remover suave desde el fondo con cuchara larga','Aplaudir bouquet de menta con palmas para activar aroma','Insertar bouquet en hielo + rodaja lima + pajita'],
+      nota: 'APLAUDIR la menta libera aceites aromáticos sin romper las hojas. Soda SIEMPRE al final.',
+    },
+    {
+      nombre: 'Negroni',
+      precio: 15, costo: 3.50,
+      img: 'https://images.unsplash.com/photo-1555862124-71b7f00b5e7e?w=500&q=80',
+      vaso: 'Rocks glass cuadrado', hielo: 'Bloque grande o esfera de hielo',
+      ingredientes: [
+        { nombre:'Gin',         cantidad:30, unidad:'ml' },
+        { nombre:'Campari',     cantidad:30, unidad:'ml' },
+        { nombre:'Vermut rojo', cantidad:30, unidad:'ml' },
+        { nombre:'Peel naranja',cantidad:1,  unidad:'un' },
+      ],
+      garnish: ['Peel ancho de naranja (expresado y quemado en llama 1 seg)','Peel insertado en el trago verticalmente','Sin cereza — el Negroni clásico no lleva'],
+      pasos: ['Mezclar gin, Campari y vermut en vaso mezclador','Agregar hielo abundante','Remover lento 25-30 segundos','Colar sobre bloque de hielo en rocks glass','Tomar peel naranja — pasar llama por el lado exterior 1 seg','Expresar aceites del peel sobre el vaso (sonido de spray)','Insertar peel verticalmente en el trago'],
+      nota: 'Partes EXACTAMENTE iguales (30:30:30). Vermut refrigerado siempre. El quemado del peel es el sello del Negroni.',
+    },
+    {
+      nombre: 'Old Fashioned',
+      precio: 15, costo: 3.60,
+      img: 'https://images.unsplash.com/photo-1527761939622-933c972a6cc3?w=500&q=80',
+      vaso: 'Rocks glass (ancho)', hielo: 'Bloque grande 1 cubo',
+      ingredientes: [
+        { nombre:'Bourbon',           cantidad:60, unidad:'ml' },
+        { nombre:'Jarabe simple',     cantidad:10, unidad:'ml' },
+        { nombre:'Angostura bitters', cantidad:4,  unidad:'ml' },
+        { nombre:'Peel naranja',      cantidad:1,  unidad:'un' },
+        { nombre:'Cereza maraschino', cantidad:1,  unidad:'un' },
+      ],
+      garnish: ['Peel ancho de naranja expresado','Cereza Luxardo (no maraschino genérica)','Peel colocado en borde doblado sobre vaso','Sin pajita — nunca'],
+      pasos: ['Mezclar bourbon, jarabe y bitters en vaso mezclador con hielo','Remover lento 30 segundos','Colar sobre bloque de hielo en rocks glass limpio','Expresar peel de naranja sobre el trago','Frotar peel en borde del vaso','Colocar peel doblado en borde','Insertar cereza Luxardo al fondo del vaso'],
+      nota: '60 ml exactos de bourbon — NUNCA menos. Es la medida que define el balance del trago.',
+    },
+    {
+      nombre: 'Cosmopolitan',
+      precio: 14, costo: 3.20,
+      img: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=500&q=80',
+      vaso: 'Copa martini elegante', hielo: 'Solo en shaker',
+      ingredientes: [
+        { nombre:'Vodka citrus',  cantidad:45, unidad:'ml' },
+        { nombre:'Triple Sec',    cantidad:15, unidad:'ml' },
+        { nombre:'Jugo de lima',  cantidad:15, unidad:'ml' },
+        { nombre:'Cranberry',     cantidad:30, unidad:'ml' },
+        { nombre:'Peel limón',    cantidad:1,  unidad:'un' },
+      ],
+      garnish: ['Twist de peel de limón (expresado, no colocado)','Peel en espiral sobre borde','Sin cereza — es un Cosmo, no un Manhattan'],
+      pasos: ['Copa martini al freezer mínimo 5 min','Shaker con hielo abundante','Verter todos los líquidos','Shaker 12 segundos','Colar doble en copa helada','Expresar peel limón sobre el trago (chorro de aceites)','Colocar peel en espiral en borde'],
+      nota: 'El color debe ser rosado-fucsia. Si sale rojo, hay demasiado cranberry. La copa FRÍA es clave.',
+    },
+    {
+      nombre: 'Espresso Martini',
+      precio: 15, costo: 3.40,
+      img: 'https://images.unsplash.com/photo-1610890716171-6b1bb98ffd09?w=500&q=80',
+      vaso: 'Copa martini', hielo: 'Solo en shaker',
+      ingredientes: [
+        { nombre:'Vodka',         cantidad:45, unidad:'ml' },
+        { nombre:'Kahlúa',        cantidad:30, unidad:'ml' },
+        { nombre:'Espresso',      cantidad:30, unidad:'ml' },
+        { nombre:'Jarabe simple', cantidad:10, unidad:'ml' },
+        { nombre:'3 granos café', cantidad:3,  unidad:'un' },
+      ],
+      garnish: ['3 granos de café en triángulo sobre la crema (firma Fénix)','Cacao en polvo espolvoreado (presentación premium)','Sin pajita — copa martini','Cáscara de naranja seca crujiente (opcional especial)'],
+      pasos: ['Preparar espresso fresco, enfriar 2 min','Enfriar copa martini con hielo (descartar agua)','Shaker con hielo abundante','Verter vodka, Kahlúa, espresso y jarabe','Shaker 20 segundos muy fuerte (genera crema)','Doble colado en copa fría','Colocar 3 granos café en triángulo perfecto sobre crema'],
+      nota: 'Los 3 granos en triángulo son la presentación estándar Fénix. NO se omiten. Crema espesa = shaker correcto.',
+    },
+  ],
+
+  cocina: [
+    {
+      nombre: 'Brioche Palta Huevo',
+      img: 'https://images.unsplash.com/photo-1541519227354-08fa5d50c820?w=500&q=80',
+      turno: 'Mañana / Brunch', precio: 11, costo: 3.20,
+      tiempo: '8 min', temp: 'Caliente',
+      alergenos: ['Gluten','Huevo','Lácteos'],
+      ingredientes: [
+        { nombre:'Pan brioche',   cantidad:80, unidad:'g' },
+        { nombre:'Palta',         cantidad:70, unidad:'g' },
+        { nombre:'Huevo',         cantidad:1,  unidad:'un' },
+        { nombre:'Microgreens',   cantidad:5,  unidad:'g' },
+        { nombre:'Aceite oliva',  cantidad:5,  unidad:'ml' },
+        { nombre:'Sal gruesa',    cantidad:1,  unidad:'g' },
+      ],
+      pasos: ['Tostar brioche 2 min en plancha a 180°C','Triturar palta con sal y gotas de limón','Pochar huevo: agua hirviendo + vinagre, 3 min exactos','Untar guacamole sobre brioche (70 g con espátula)','Colocar huevo pochado bien escurrido','Terminar con microgreens (5 g) y aceite oliva en hilo'],
+      nota: 'Huevo pochado se hace AL MOMENTO. Nunca anticipar. Palta siempre fresca.',
+    },
+    {
+      nombre: 'Bagel Salmón',
+      img: 'https://images.unsplash.com/photo-1484723091739-30a097e8f929?w=500&q=80',
+      turno: 'Mañana / Brunch', precio: 16, costo: 5.80,
+      tiempo: '5 min', temp: 'Temperatura ambiente',
+      alergenos: ['Gluten','Pescado','Lácteos'],
+      ingredientes: [
+        { nombre:'Bagel',           cantidad:1,  unidad:'un' },
+        { nombre:'Salmón ahumado',  cantidad:80, unidad:'g' },
+        { nombre:'Queso crema',     cantidad:40, unidad:'g' },
+        { nombre:'Pepino',          cantidad:20, unidad:'g' },
+        { nombre:'Eneldo fresco',   cantidad:1,  unidad:'g' },
+        { nombre:'Alcaparras',      cantidad:5,  unidad:'g' },
+      ],
+      pasos: ['Abrir bagel y tostar ligeramente 1 min','Untar queso crema (40 g) con espátula','Laminar salmón ahumado (80 g) en capas','Cortar pepino en láminas finas (20 g)','Colocar pepino sobre salmón','Terminar con eneldo fresco y alcaparras'],
+      nota: 'Salmón se pesa ANTES de laminar. Queso crema a temperatura ambiente para untar bien.',
+    },
+    {
+      nombre: 'Ceviche Tártaro',
+      img: 'https://images.unsplash.com/photo-1535400255456-984e0a24a09b?w=500&q=80',
+      turno: 'Brunch / Noche', precio: 19, costo: 6.90,
+      tiempo: '10 min', temp: 'Frío',
+      alergenos: ['Pescado','Gluten (tostadas)'],
+      ingredientes: [
+        { nombre:'Salmón fresco',    cantidad:120, unidad:'g' },
+        { nombre:'Palta',            cantidad:40,  unidad:'g' },
+        { nombre:'Pepino',           cantidad:20,  unidad:'g' },
+        { nombre:'Cebolla morada',   cantidad:10,  unidad:'g' },
+        { nombre:'Jugo de limón',    cantidad:10,  unidad:'ml' },
+        { nombre:'Aceite oliva',     cantidad:8,   unidad:'ml' },
+        { nombre:'Tostadas',         cantidad:3,   unidad:'un' },
+      ],
+      pasos: ['Cortar salmón en cubos de 1 cm (120 g pesados)','Cortar palta, pepino y cebolla en brunoise fino','Mezclar todo suave con limón y aceite','Rectificar sal (NO agregar limón de más)','Montar en plato frío con cucharas de presentación','Servir tostadas aparte, calientas'],
+      nota: 'Salmón SIEMPRE fresco, nunca congelado para este plato. Temperatura: plato frío.',
+    },
+    {
+      nombre: 'Sliders Fénix',
+      img: 'https://images.unsplash.com/photo-1565299507177-b0ac66763828?w=500&q=80',
+      turno: 'Noche', precio: 16, costo: 4.90,
+      tiempo: '12 min', temp: 'Caliente',
+      alergenos: ['Gluten','Lácteos'],
+      ingredientes: [
+        { nombre:'Mini brioche',       cantidad:3,   unidad:'un' },
+        { nombre:'Carne molida',       cantidad:150, unidad:'g' },
+        { nombre:'Queso mantecoso',    cantidad:45,  unidad:'g' },
+        { nombre:'Cebolla caramelizada',cantidad:30, unidad:'g' },
+        { nombre:'Salsa especial',     cantidad:15,  unidad:'ml' },
+      ],
+      pasos: ['Dividir carne en 3 porciones de 50 g','Sellar en plancha caliente 3 min por lado','Fundir queso sobre carne (15 g c/u)','Tostar mini brioche ligeramente','Untar salsa en base del brioche (5 ml c/u)','Montar carne + cebolla caramelizada (10 g c/u)','Servir los 3 sliders en tabla o plato'],
+      nota: 'Carne 80/20 de grasa. NUNCA bien cocida — término medio. Cebolla caramelizada se prepara en mise en place.',
+    },
+    {
+      nombre: 'Truffle Fries',
+      img: 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=500&q=80',
+      turno: 'Noche', precio: 12, costo: 2.80,
+      tiempo: '8 min', temp: 'Caliente (servir inmediato)',
+      alergenos: ['Gluten','Lácteos'],
+      ingredientes: [
+        { nombre:'Papas bastón',      cantidad:200, unidad:'g' },
+        { nombre:'Aceite trufa',      cantidad:5,   unidad:'ml' },
+        { nombre:'Parmesano rallado', cantidad:15,  unidad:'g' },
+        { nombre:'Sal',               cantidad:2,   unidad:'g' },
+        { nombre:'Perejil picado',    cantidad:2,   unidad:'g' },
+      ],
+      pasos: ['Freír papas bastón a 175°C hasta doradas (5-6 min)','Escurrir en papel absorbente','Sazonar con sal inmediatamente','Rociar aceite de trufa (5 ml en hilo)','Espolvorear parmesano rallado (15 g)','Terminar con perejil picado (2 g)','Servir INMEDIATAMENTE en canasta o twist de papel'],
+      nota: 'El aceite de trufa se aplica DESPUÉS de freír, nunca antes. No reutilizar aceite de fritura más de 3 turnos.',
+    },
+    {
+      nombre: 'Gambas al Ajillo',
+      img: 'https://images.unsplash.com/photo-1559847844-5315695dadae?w=500&q=80',
+      turno: 'Noche', precio: 18, costo: 6.20,
+      tiempo: '7 min', temp: 'Caliente',
+      alergenos: ['Mariscos','Gluten'],
+      ingredientes: [
+        { nombre:'Gambas/camarones', cantidad:160, unidad:'g' },
+        { nombre:'Ajo',              cantidad:10,  unidad:'g' },
+        { nombre:'Aceite oliva',     cantidad:30,  unidad:'ml' },
+        { nombre:'Guindilla',        cantidad:2,   unidad:'g' },
+        { nombre:'Vino blanco',      cantidad:20,  unidad:'ml' },
+        { nombre:'Sal y perejil',    cantidad:2,   unidad:'g' },
+        { nombre:'Pan rústico',      cantidad:2,   unidad:'rebanadas' },
+      ],
+      pasos: ['Pelar y desvenar gambas (160 g)','Calentar aceite oliva en sartén al fuego fuerte','Dorar ajo laminado 30 seg (no quemar)','Agregar guindilla seca (2 g)','Incorporar gambas — 2 min por lado máximo','Desglasar con vino blanco (20 ml)','Servir en cazuela caliente con pan rústico'],
+      nota: 'Gambas se sobre-cocinan fácil. 2 min por lado = punto exacto. Nunca congelar gambas ya cocinadas.',
+    },
+    {
+      nombre: 'Tuna Tartare',
+      img: 'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?w=500&q=80',
+      turno: 'Noche', precio: 19, costo: 7.50,
+      tiempo: '10 min', temp: 'Frío',
+      alergenos: ['Pescado','Sésamo'],
+      ingredientes: [
+        { nombre:'Atún sashimi grade', cantidad:120, unidad:'g' },
+        { nombre:'Aguacate',           cantidad:40,  unidad:'g' },
+        { nombre:'Soja',               cantidad:10,  unidad:'ml' },
+        { nombre:'Aceite sésamo',      cantidad:5,   unidad:'ml' },
+        { nombre:'Jengibre fresco',    cantidad:3,   unidad:'g' },
+        { nombre:'Cebollino',          cantidad:3,   unidad:'g' },
+        { nombre:'Sésamo tostado',     cantidad:2,   unidad:'g' },
+        { nombre:'Chips wonton',       cantidad:4,   unidad:'un' },
+      ],
+      pasos: ['Cortar atún en cubos de 5-6 mm en frío','Mezclar soja, aceite sésamo y jengibre rallado','Marinar atún 2 min MAX (no más)','Cortar aguacate en brunoise','Montar con molde: base aguacate, capa atún','Terminar con cebollino, sésamo y chips wonton aparte','Servir inmediatamente en plato frío'],
+      nota: 'Atún debe ser sashimi grade. Cadena de frío estricta. NO marinar más de 2 min — el ácido cocina el atún.',
+    },
+    {
+      nombre: 'Tabla Fénix',
+      img: 'https://images.unsplash.com/photo-1546039907-7fa05f864c02?w=500&q=80',
+      turno: 'Noche', precio: 22, costo: 8.00,
+      tiempo: '6 min', temp: 'Temperatura ambiente',
+      alergenos: ['Lácteos','Gluten','Frutos secos'],
+      ingredientes: [
+        { nombre:'Queso variado',     cantidad:120, unidad:'g' },
+        { nombre:'Salmón ahumado',    cantidad:60,  unidad:'g' },
+        { nombre:'Jamón serrano',     cantidad:60,  unidad:'g' },
+        { nombre:'Aceitunas',         cantidad:30,  unidad:'g' },
+        { nombre:'Frutos secos mix',  cantidad:20,  unidad:'g' },
+        { nombre:'Crackers/tostadas', cantidad:6,   unidad:'un' },
+        { nombre:'Mermelada higo',    cantidad:20,  unidad:'ml' },
+      ],
+      pasos: ['Sacar quesos de refrigeración 15 min antes (atemperado)','Cortar quesos en porciones: cuña + láminas','Laminar jamón serrano en rosetas','Disponer salmón en abanico','Rellenar espacios con aceitunas y frutos secos','Agregar mermelada en pequeño recipiente','Colocar crackers alrededor de la tabla'],
+      nota: 'La tabla se arma en mise en place por secciones. Queso a temperatura ambiente = sabor óptimo.',
+    },
+    {
+      nombre: 'Chicken Bites',
+      img: 'https://images.unsplash.com/photo-1562967914-608f82629710?w=500&q=80',
+      turno: 'Noche', precio: 13, costo: 3.90,
+      tiempo: '12 min', temp: 'Caliente',
+      alergenos: ['Gluten','Huevo'],
+      ingredientes: [
+        { nombre:'Pechuga pollo',   cantidad:160, unidad:'g' },
+        { nombre:'Panko',           cantidad:50,  unidad:'g' },
+        { nombre:'Huevo',           cantidad:1,   unidad:'un' },
+        { nombre:'Harina',          cantidad:30,  unidad:'g' },
+        { nombre:'Sal y especias',  cantidad:3,   unidad:'g' },
+        { nombre:'Salsa dipping',   cantidad:30,  unidad:'ml' },
+      ],
+      pasos: ['Cortar pechuga en cubos de 3 cm (160 g)','Sazonar con sal y especias','Pasar por harina → huevo batido → panko (en ese orden)','Freír a 175°C por 4-5 min hasta dorado','Escurrir y reposar 1 min en papel','Servir con salsa dipping (30 ml) aparte'],
+      nota: 'Rebozar AL MOMENTO del pedido, nunca anticipado. Temperatura interna pollo: 74°C mínimo.',
+    },
+  ],
+
+  digestivos: [
+    { nombre:'Amaretto',     cantidad:45, unidad:'ml', precio:9,  costo:1.20 },
+    { nombre:'Jägermeister', cantidad:45, unidad:'ml', precio:9,  costo:1.30 },
+    { nombre:'Limoncello',   cantidad:45, unidad:'ml', precio:10, costo:1.40 },
+    { nombre:'Baileys',      cantidad:45, unidad:'ml', precio:10, costo:1.50 },
+    { nombre:'Sambuca',      cantidad:45, unidad:'ml', precio:9,  costo:1.30 },
+    { nombre:'Fernet',       cantidad:45, unidad:'ml', precio:9,  costo:1.20 },
+  ],
+};
+
+/* ════════════════════════════════════════════
+   RENDER FICHAS
+════════════════════════════════════════════ */
+function margenClase(m) {
+  return m >= 70 ? 'margin-high' : m >= 60 ? 'margin-med' : 'margin-low';
+}
+
+function renderFicha(f, tipo) {
+  const margen = Math.round(((f.precio - f.costo) / f.precio) * 100);
+  const mc = margenClase(margen);
+  const numCls = tipo === 'barra' ? 'bar-num' : 'cocina-num';
+  const accentColor = tipo === 'barra' ? '#0d9488' : '#d97706';
+  const icono = tipo === 'barra' ? '🍸' : '🍳';
+
+  // Imagen o placeholder
+  const imgBlock = f.img
+    ? `<img src="${f.img}" alt="${f.nombre}" loading="lazy" onerror="this.parentElement.innerHTML='<div class=\\'ficha-img-placeholder\\'><span style=\\'font-size:2.5rem\\'>${icono}</span><span>${f.nombre}</span></div>'">`
+    : `<div class="ficha-img-placeholder">${icono}<span>${f.nombre}</span></div>`;
+
+  const ings = f.ingredientes.map(i => `
+    <tr>
+      <td>${i.nombre}</td>
+      <td class="text-end"><span class="ing-amount">${i.cantidad}</span> <span class="ing-unit">${i.unidad}</span></td>
+    </tr>`).join('');
+
+  const pasos = f.pasos.map((p, idx) => `
+    <li>
+      <span class="step-num ${numCls}">${idx+1}</span>
+      <span>${p}</span>
+    </li>`).join('');
+
+  const garnishBlock = (tipo === 'barra' && f.garnish?.length) ? `
+    <div class="garnish-section">
+      <strong><i class="fas fa-leaf me-1"></i>Garnish</strong><br>
+      ${f.garnish.map(g => `<span class="garnish-item"><i class="fas fa-check" style="font-size:.6rem"></i>${g}</span>`).join('')}
+    </div>` : '';
+
+  const herramientas = tipo === 'barra'
+    ? `<div class="px-3 pb-1 d-flex gap-2 flex-wrap">
+         <span class="tool-badge"><i class="fas fa-glass-martini-alt"></i>${f.vaso}</span>
+         <span class="tool-badge"><i class="fas fa-snowflake"></i>${f.hielo}</span>
+       </div>`
+    : `<div class="px-3 pb-1 d-flex gap-2 flex-wrap">
+         <span class="tool-badge"><i class="fas fa-clock"></i>${f.tiempo}</span>
+         <span class="tool-badge"><i class="fas fa-thermometer-half"></i>${f.temp}</span>
+         ${f.alergenos ? `<span class="tool-badge" style="color:#b91c1c"><i class="fas fa-exclamation-triangle"></i>${f.alergenos.join(' · ')}</span>` : ''}
+       </div>`;
+
+  return `
+  <div class="col-12 col-md-6 col-xl-4 ficha-item" data-tipo="${tipo}" data-nombre="${f.nombre.toLowerCase()}">
+    <div class="ficha-card card">
+
+      <!-- IMAGEN -->
+      <div class="ficha-img-wrap">
+        ${imgBlock}
+        <div class="ficha-img-overlay">
+          <span class="overlay-name">${icono} ${f.nombre}</span>
+          <button class="btn btn-sm flex-shrink-0"
+            style="background:rgba(255,255,255,.2);color:#fff;border:none;padding:.25rem .5rem"
+            onclick='abrirServicio(${JSON.stringify(f).replace(/'/g,"\\'")} , "${tipo}")'
+            title="Modo servicio — pantalla completa">
+            <i class="fas fa-expand-alt"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- TURNO (cocina) -->
+      ${tipo === 'cocina' ? `<div class="px-3 pt-2"><span class="badge" style="background:#fff3cd;color:#92400e;font-size:.7rem">${f.turno}</span></div>` : ''}
+
+      <div class="card-body p-0">
+        <!-- Herramientas -->
+        <div class="pt-2 pb-1">${herramientas}</div>
+
+        <!-- Ingredientes -->
+        <div class="px-3 pt-1 pb-1">
+          <p class="mb-1" style="font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:#9ca3af;font-weight:700">Ingredientes</p>
+          <table class="table ing-table mb-0">
+            <thead><tr><th>Ingrediente</th><th class="text-end">Cant.</th></tr></thead>
+            <tbody>${ings}</tbody>
+          </table>
+        </div>
+
+        <!-- Garnish (solo barra) -->
+        ${garnishBlock}
+
+        <!-- Preparación -->
+        <div class="px-3 pb-2 pt-1">
+          <p class="mb-1 mt-1" style="font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:#9ca3af;font-weight:700">Preparación</p>
+          <ul class="steps-list">${pasos}</ul>
+        </div>
+
+        ${f.nota ? `<div class="mx-3 mb-3 p-2 rounded" style="background:#fffbeb;font-size:.78rem;color:#92400e;border-left:3px solid #f59e0b"><i class="fas fa-lightbulb me-1"></i><strong>Nota clave:</strong> ${f.nota}</div>` : ''}
+      </div>
+
+      <!-- Footer costos -->
+      <div class="ficha-footer">
+        <div class="cost-chip">
+          <span class="cost-val">$${f.costo.toFixed(2)}</span>
+          <span class="cost-lbl">Costo</span>
+        </div>
+        <div class="cost-chip">
+          <span class="cost-val">$${f.precio}</span>
+          <span class="cost-lbl">Precio</span>
+        </div>
+        <div class="cost-chip">
+          <span class="cost-val ${mc}">${margen}%</span>
+          <span class="cost-lbl">Margen</span>
+        </div>
+        <div class="ms-auto d-flex align-items-center gap-1">
+          <span class="badge" style="background:${accentColor};color:#fff;font-size:.67rem">
+            ${tipo === 'barra' ? '🍹 Barra' : '🔥 Cocina'}
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderGrid() {
+  const barra  = FICHAS.barra.map(f => renderFicha(f, 'barra')).join('');
+  const cocina = FICHAS.cocina.map(f => renderFicha(f, 'cocina')).join('');
+  document.getElementById('gridBarra').innerHTML = barra;
+  document.getElementById('gridCocina').innerHTML = cocina;
+
+  // Stats
+  document.getElementById('statTotal').textContent  = FICHAS.barra.length + FICHAS.cocina.length;
+  document.getElementById('statBarra').textContent  = FICHAS.barra.length;
+  document.getElementById('statCocina').textContent = FICHAS.cocina.length;
+}
+
+/* ════════════════════════════════════════════
+   FILTRO / BÚSQUEDA
+════════════════════════════════════════════ */
+function filtrarFichas() {
+  const q = document.getElementById('searchInput').value.toLowerCase().trim();
+  document.querySelectorAll('.ficha-item').forEach(el => {
+    const match = !q || el.dataset.nombre.includes(q);
+    el.style.display = match ? '' : 'none';
+  });
+}
+
+/* ════════════════════════════════════════════
+   NAVEGACIÓN POR TABS
+════════════════════════════════════════════ */
+const TABS = ['barra','cocina','preservicio','control','editor'];
+function switchTab(name) {
+  TABS.forEach(t => {
+    document.getElementById('tab-'+t).style.display = t === name ? '' : 'none';
+    document.querySelector(`[data-tab="${t}"]`)?.classList.toggle('active', t === name);
+  });
+  const showSearch = name === 'barra' || name === 'cocina';
+  document.getElementById('searchBar').style.display = showSearch ? '' : 'none';
+
+  if (name === 'preservicio') loadPreservicio();
+  if (name === 'control') loadControl();
+  if (name === 'editor') loadEditorMenu();
+}
+
+/* ════════════════════════════════════════════
+   PRE-SERVICIO — Carga desde API
+════════════════════════════════════════════ */
+async function loadPreservicio() {
+  const [bEl, cEl] = [document.getElementById('psListBarra'), document.getElementById('psListCocina')];
+  bEl.innerHTML = cEl.innerHTML = '<div class="text-muted small py-2"><i class="fas fa-spinner fa-spin me-1"></i>Consultando stock...</div>';
+
+  try {
+    const res = await fetch('api/recetas.php');
+    const data = await res.json();
+    const items = Array.isArray(data.data) ? data.data : [];
+
+    if (!items.length) {
+      // Fallback con datos embebidos (sin stock real)
+      renderPsLocal(bEl, cEl);
+      return;
+    }
+
+    let ok = 0, alerta = 0, quiebre = 0;
+    const bItems = [], cItems = [];
+
+    items.forEach(item => {
+      const isBarra = ['Cocktails','Bebidas','Cocteles','Barra'].some(c =>
+        (item.categoria||'').toLowerCase().includes(c.toLowerCase()));
+      const row = buildPsRow(item);
+      if (item.en_quiebre) quiebre++;
+      else if (item.en_alerta) alerta++;
+      else ok++;
+      (isBarra ? bItems : cItems).push(row);
+    });
+
+    bEl.innerHTML = bItems.join('') || '<p class="text-muted small">Sin recetas de barra en base de datos.</p>';
+    cEl.innerHTML = cItems.join('') || '<p class="text-muted small">Sin recetas de cocina en base de datos.</p>';
+
+    document.getElementById('psOkCount').textContent      = ok;
+    document.getElementById('psAlertaCount').textContent  = alerta;
+    document.getElementById('psQuiebreCount').textContent = quiebre;
+    document.getElementById('badgeRiesgo').textContent    = quiebre + alerta;
+    document.getElementById('statQuiebre').textContent    = quiebre;
+    document.getElementById('psQuiebreAlerta').style.display = quiebre > 0 ? '' : 'none';
+
+  } catch(e) {
+    renderPsLocal(bEl, cEl);
+  }
+}
+
+function buildPsRow(item) {
+  const cls = item.en_quiebre ? 'quiebre' : item.en_alerta ? 'alerta' : 'ok';
+  const icon = item.en_quiebre ? '🔴' : item.en_alerta ? '🟡' : '🟢';
+  const porcTxt = item.en_quiebre
+    ? '<span class="text-danger fw-bold">QUIEBRE</span>'
+    : `<span class="text-success">${item.porciones_disponibles} porciones</span>`;
+  return `
+    <div class="preservice-row ${cls}">
+      <div>
+        <div class="ps-nombre">${icon} ${item.nombre}</div>
+        <div class="ps-tipo">${item.categoria || ''} · $${(item.costo_receta||0).toFixed(2)} costo</div>
+      </div>
+      <div class="ps-porciones">${porcTxt}</div>
+    </div>`;
+}
+
+function renderPsLocal(bEl, cEl) {
+  // Sin API — mostrar fichas locales con "Sin dato de stock"
+  const mkRow = (f, tipo) => `
+    <div class="preservice-row ok">
+      <div>
+        <div class="ps-nombre">🟢 ${f.nombre}</div>
+        <div class="ps-tipo">${tipo} · $${f.costo.toFixed(2)} costo estimado</div>
+      </div>
+      <div class="ps-porciones"><span class="text-muted small">Sin API</span></div>
+    </div>`;
+  bEl.innerHTML = FICHAS.barra.map(f => mkRow(f,'Barra')).join('');
+  cEl.innerHTML = FICHAS.cocina.map(f => mkRow(f,'Cocina')).join('');
+  document.getElementById('psOkCount').textContent = FICHAS.barra.length + FICHAS.cocina.length;
+  document.getElementById('statQuiebre').textContent = '0';
+  document.getElementById('badgeRiesgo').textContent = '0';
+}
+
+/* ════════════════════════════════════════════
+   CONTROL ADMIN
+════════════════════════════════════════════ */
+async function loadControl() {
+  const tbody = document.getElementById('ctrlTableBody');
+  const ingCrit = document.getElementById('ctrlIngCriticos');
+  tbody.innerHTML = '<tr><td colspan="7" class="text-center py-3"><i class="fas fa-spinner fa-spin me-1"></i>Cargando...</td></tr>';
+
+  try {
+    const res = await fetch('api/recetas.php');
+    const data = await res.json();
+    const items = Array.isArray(data.data) ? data.data : [];
+
+    if (!items.length) {
+      tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-3">No hay recetas en base de datos todavía. Usa el Editor para cargar gramajes.</td></tr>';
+      ingCrit.innerHTML = '<p class="text-muted small">Sin datos de API disponibles.</p>';
+      // Usar datos embebidos para mostrar el control
+      renderControlLocal();
+      return;
+    }
+
+    let totalMargen = 0, totalCosto = 0, quiebreCount = 0, alertaCount = 0;
+    const critIngMap = {};
+
+    tbody.innerHTML = items.map(item => {
+      const margen = item.precio > 0 ? Math.round(((item.precio - item.costo_receta) / item.precio) * 100) : 0;
+      const mc = margenClase(margen);
+      totalMargen += margen; totalCosto += item.costo_receta || 0;
+      if (item.en_quiebre) quiebreCount++;
+      if (item.en_alerta) alertaCount++;
+
+      const estadoBadge = item.en_quiebre
+        ? '<span class="badge bg-danger">Quiebre</span>'
+        : item.en_alerta
+          ? '<span class="badge bg-warning text-dark">Alerta</span>'
+          : '<span class="badge bg-success">OK</span>';
+
+      // Ingredientes críticos
+      (item.ingredientes||[]).forEach(ing => {
+        if (ing.en_quiebre || ing.en_alerta) {
+          if (!critIngMap[ing.nombre]) critIngMap[ing.nombre] = { ...ing, afecta: [] };
+          critIngMap[ing.nombre].afecta.push(item.nombre);
+        }
+      });
+
+      return `<tr>
+        <td class="fw-semibold">${item.nombre}</td>
+        <td><span class="badge bg-light text-muted">${item.categoria||'—'}</span></td>
+        <td class="text-end">$${(item.costo_receta||0).toFixed(2)}</td>
+        <td class="text-end">$${(item.precio||0).toFixed(2)}</td>
+        <td class="text-end fw-bold ${mc}">${margen}%</td>
+        <td class="text-center">${item.porciones_disponibles}</td>
+        <td class="text-center">${estadoBadge}</td>
+      </tr>`;
+    }).join('');
+
+    const n = items.length;
+    document.getElementById('ctrlMargenProm').textContent   = Math.round(totalMargen/n) + '%';
+    document.getElementById('ctrlCostoProm').textContent    = '$' + (totalCosto/n).toFixed(2);
+    document.getElementById('ctrlQuiebreCount').textContent = quiebreCount;
+    document.getElementById('ctrlAlertaCount').textContent  = alertaCount;
+
+    // Ingredientes críticos
+    const crits = Object.values(critIngMap);
+    ingCrit.innerHTML = crits.length
+      ? crits.map(ing => `
+          <div class="d-flex align-items-center gap-3 py-2 border-bottom">
+            <span class="badge ${ing.en_quiebre ? 'bg-danger' : 'bg-warning text-dark'}">${ing.en_quiebre ? 'Quiebre' : 'Alerta'}</span>
+            <div>
+              <div class="fw-semibold small">${ing.nombre}</div>
+              <div class="text-muted" style="font-size:.75rem">Stock: ${ing.stock_actual} ${ing.unidad} · Mínimo: ${ing.stock_minimo} ${ing.unidad}</div>
+              <div class="text-muted" style="font-size:.73rem">Afecta: ${ing.afecta.join(', ')}</div>
+            </div>
+          </div>`).join('')
+      : '<p class="text-success small"><i class="fas fa-check-circle me-1"></i>Todos los ingredientes en niveles adecuados.</p>';
+
+  } catch(e) {
+    renderControlLocal();
+  }
+}
+
+function renderControlLocal() {
+  // Usar datos embebidos
+  const all = [...FICHAS.barra.map(f=>({...f,tipo:'Barra'})), ...FICHAS.cocina.map(f=>({...f,tipo:'Cocina'}))];
+  let tm = 0, tc = 0;
+  const rows = all.map(f => {
+    const m = Math.round(((f.precio-f.costo)/f.precio)*100);
+    tm += m; tc += f.costo;
+    return `<tr>
+      <td class="fw-semibold">${f.nombre}</td>
+      <td><span class="badge bg-light text-muted">${f.tipo}</span></td>
+      <td class="text-end">$${f.costo.toFixed(2)}</td>
+      <td class="text-end">$${f.precio}</td>
+      <td class="text-end fw-bold ${margenClase(m)}">${m}%</td>
+      <td class="text-center text-muted small">—</td>
+      <td class="text-center"><span class="badge bg-secondary">Sin API</span></td>
+    </tr>`;
+  }).join('');
+  document.getElementById('ctrlTableBody').innerHTML = rows;
+  document.getElementById('ctrlMargenProm').textContent   = Math.round(tm/all.length) + '%';
+  document.getElementById('ctrlCostoProm').textContent    = '$' + (tc/all.length).toFixed(2);
+  document.getElementById('ctrlQuiebreCount').textContent = '—';
+  document.getElementById('ctrlAlertaCount').textContent  = '—';
+  document.getElementById('ctrlIngCriticos').innerHTML    = '<p class="text-muted small">Conectar base de datos para ver ingredientes críticos en tiempo real.</p>';
+}
+
+/* ════════════════════════════════════════════
+   EDITOR DE RECETAS
+════════════════════════════════════════════ */
+let inventarioItems = [];
+async function loadEditorMenu() {
+  try {
+    const [rMenu, rInv] = await Promise.all([
+      fetch('api/menu.php').then(r=>r.json()),
+      fetch('api/inventario.php').then(r=>r.json()),
+    ]);
+    const menuItems = Array.isArray(rMenu.data) ? rMenu.data : [];
+    inventarioItems = Array.isArray(rInv.data) ? rInv.data : [];
+
+    const sel = document.getElementById('editorMenuItem');
+    sel.innerHTML = '<option value="">— Seleccionar ítem —</option>';
+    menuItems.forEach(it => {
+      sel.innerHTML += `<option value="${it.id}">${it.nombre} · $${it.precio}</option>`;
+    });
+  } catch(e) {
+    document.getElementById('editorMenuItem').innerHTML =
+      '<option value="">— No se pudo cargar menú —</option>';
+  }
+}
+
+async function loadEditorReceta() {
+  const id = document.getElementById('editorMenuItem').value;
+  if (!id) { clearEditor(); return; }
+  try {
+    const res = await fetch(`api/recetas.php?id=${id}`);
+    const data = await res.json();
+    const items = Array.isArray(data.data) ? data.data : [];
+    if (items.length && items[0].ingredientes?.length) {
+      const r = items[0];
+      document.getElementById('editorPrecio').value = r.precio || '';
+      document.getElementById('editorIngs').innerHTML = '';
+      r.ingredientes.forEach(ing => {
+        addIngRow(ing.inventario_id, ing.cantidad);
+      });
+    } else {
+      clearEditorIngs();
+    }
+  } catch(e) { clearEditorIngs(); }
+}
+
+function addIngRow(invId = '', cantidad = '') {
+  const options = inventarioItems.map(i =>
+    `<option value="${i.id}" ${i.id == invId ? 'selected' : ''}>${i.nombre} (${i.unidad})</option>`
+  ).join('');
+  const div = document.createElement('div');
+  div.className = 'editor-ing-row';
+  div.innerHTML = `
+    <select class="form-select form-select-sm" style="flex:2" name="inv_id">
+      <option value="">— Ingrediente —</option>
+      ${options}
+    </select>
+    <input type="number" class="form-control form-control-sm" style="width:90px" placeholder="Cant."
+      name="cantidad" value="${cantidad}" step="0.5" min="0">
+    <button class="btn btn-sm btn-outline-danger" onclick="this.parentElement.remove()">
+      <i class="fas fa-times"></i>
+    </button>`;
+  document.getElementById('editorIngs').appendChild(div);
+}
+
+function clearEditorIngs() {
+  document.getElementById('editorIngs').innerHTML = '';
+  addIngRow();
+}
+function clearEditor() {
+  document.getElementById('editorMenuItem').value = '';
+  document.getElementById('editorPrecio').value   = '';
+  clearEditorIngs();
+}
+
+async function saveReceta() {
+  const menuItemId = parseInt(document.getElementById('editorMenuItem').value);
+  if (!menuItemId) { alert('Selecciona un ítem de menú primero.'); return; }
+
+  const rows = document.querySelectorAll('#editorIngs .editor-ing-row');
+  const ingredientes = [];
+  rows.forEach(row => {
+    const invId = parseInt(row.querySelector('[name="inv_id"]').value);
+    const cantidad = parseFloat(row.querySelector('[name="cantidad"]').value);
+    if (invId && cantidad > 0) ingredientes.push({ inventario_id: invId, cantidad });
+  });
+
+  if (!ingredientes.length) { alert('Agrega al menos un ingrediente con cantidad.'); return; }
+
+  try {
+    const res = await fetch('api/recetas.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+      credentials: 'include',
+      body: JSON.stringify({ menu_item_id: menuItemId, ingredientes }),
+    });
+    const data = await res.json();
+    if (data.ok) {
+      showToast('Receta guardada correctamente', 'success');
+      clearEditor();
+    } else {
+      showToast(data.error || 'Error al guardar', 'danger');
+    }
+  } catch(e) {
+    showToast('Error de conexión', 'danger');
+  }
+}
+
+/* ════════════════════════════════════════════
+   MODO SERVICIO (pantalla completa para staff)
+════════════════════════════════════════════ */
+function abrirServicio(f, tipo) {
+  const icono = tipo === 'barra' ? '🍸' : '🍳';
+  const headerColor = tipo === 'barra' ? '#0d9488' : '#d97706';
+  const margen = Math.round(((f.precio - f.costo) / f.precio) * 100);
+
+  const ings = f.ingredientes.map(i => `
+    <div class="sv-ing-row">
+      <span class="sv-ing-name">${i.nombre}</span>
+      <span class="sv-ing-amount">${i.cantidad} <span style="font-size:.85rem;font-weight:400;color:#6b7280">${i.unidad}</span></span>
+    </div>`).join('');
+
+  const pasos = f.pasos.map((p, idx) => `
+    <div class="sv-step">
+      <div class="sv-step-num">${idx+1}</div>
+      <div>${p}</div>
+    </div>`).join('');
+
+  const extras = tipo === 'barra'
+    ? `<div class="d-flex gap-2 flex-wrap mt-2">
+        <span class="tool-badge"><i class="fas fa-glass-martini-alt"></i>${f.vaso}</span>
+        <span class="tool-badge"><i class="fas fa-snowflake"></i>${f.hielo}</span>
+       </div>`
+    : `<div class="d-flex gap-2 flex-wrap mt-2">
+        <span class="tool-badge"><i class="fas fa-clock"></i>${f.tiempo}</span>
+        <span class="tool-badge"><i class="fas fa-thermometer-half"></i>${f.temp}</span>
+       </div>`;
+
+  // Imagen en modo servicio
+  const svImgHtml = f.img
+    ? `<img src="${f.img}" style="width:100%;height:200px;object-fit:cover;border-radius:16px 16px 0 0" alt="${f.nombre}">`
+    : `<div style="height:100px;background:${headerColor};border-radius:16px 16px 0 0;display:flex;align-items:center;justify-content:center;font-size:3rem">${icono}</div>`;
+
+  document.getElementById('svHeader').innerHTML = `
+    ${svImgHtml}
+    <div style="background:${headerColor};margin:0 -1.5rem;padding:1rem 1.5rem .75rem;color:#fff">
+      <div style="font-size:1.25rem;font-weight:800">${icono} ${f.nombre}</div>
+      ${extras}
+    </div>
+    <div class="d-flex gap-4 pt-3">
+      <div class="text-center">
+        <div style="font-size:1.3rem;font-weight:800">$${f.costo.toFixed(2)}</div>
+        <div style="font-size:.68rem;color:#9ca3af;text-transform:uppercase">Costo</div>
+      </div>
+      <div class="text-center">
+        <div style="font-size:1.3rem;font-weight:800">$${f.precio}</div>
+        <div style="font-size:.68rem;color:#9ca3af;text-transform:uppercase">Precio</div>
+      </div>
+      <div class="text-center">
+        <div style="font-size:1.3rem;font-weight:800;color:${margen>=70?'#059669':margen>=60?'#d97706':'#dc2626'}">${margen}%</div>
+        <div style="font-size:.68rem;color:#9ca3af;text-transform:uppercase">Margen</div>
+      </div>
+    </div>`;
+
+  // Garnish en modo servicio
+  const garnishSv = (tipo === 'barra' && f.garnish?.length) ? `
+    <div style="background:#f0fdf4;border-radius:8px;padding:.75rem;margin-bottom:1rem">
+      <h6 class="fw-bold mb-2" style="color:#065f46"><i class="fas fa-leaf me-1"></i>Garnish</h6>
+      ${f.garnish.map((g,i) => `
+        <div style="display:flex;align-items:center;gap:.6rem;padding:.35rem 0;border-bottom:1px solid #d1fae5">
+          <span style="min-width:22px;height:22px;border-radius:50%;background:#059669;color:#fff;display:flex;align-items:center;justify-content:center;font-size:.68rem;font-weight:700;flex-shrink:0">${i+1}</span>
+          <span style="font-size:.88rem">${g}</span>
+        </div>`).join('')}
+    </div>` : '';
+
+  document.getElementById('svBody').innerHTML = `
+    <h6 class="fw-bold mb-2" style="color:#374151"><i class="fas fa-list me-1" style="color:${headerColor}"></i>Ingredientes exactos</h6>
+    ${ings}
+    ${garnishSv}
+    <h6 class="fw-bold mt-3 mb-2" style="color:#374151"><i class="fas fa-tasks me-1" style="color:${headerColor}"></i>Preparación paso a paso</h6>
+    ${pasos}
+    ${f.nota ? `<div class="mt-3 p-3 rounded" style="background:#fffbeb;font-size:.85rem;color:#92400e;border-left:3px solid #f59e0b"><i class="fas fa-lightbulb me-1"></i><strong>Nota clave:</strong> ${f.nota}</div>` : ''}`;
+
+  document.getElementById('servicioOverlay').classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+
+function cerrarServicio(e) {
+  if (!e || e.target === document.getElementById('servicioOverlay') || !e.target) {
+    document.getElementById('servicioOverlay').classList.remove('active');
+    document.body.style.overflow = '';
+  }
+}
+
+/* ════════════════════════════════════════════
+   PERMISOS — mostrar editor y control solo a admin/manager
+════════════════════════════════════════════ */
+function applyPermisos() {
+  const s = (function(){ try{ return JSON.parse(localStorage.getItem('fenix_session')||'null'); }catch(e){ return null; } })();
+  if (!s) return;
+  const isAdmin = ['admin','manager'].includes(s.rol);
+  if (!isAdmin) {
+    document.getElementById('tabEditor').style.display  = 'none';
+    document.getElementById('tabControl').style.display = 'none';
+    document.getElementById('btnEditor').style.display  = 'none';
+  } else {
+    document.getElementById('btnEditor').style.display = '';
+  }
+}
+
+/* ════════════════════════════════════════════
+   INIT
+════════════════════════════════════════════ */
+document.addEventListener('DOMContentLoaded', () => {
+  renderGrid();
+  applyPermisos();
+  switchTab('barra');
+  // Intentar cargar datos de API para mostrar quiebre en badge
+  loadPreservicioSilent();
+});
+
+async function loadPreservicioSilent() {
+  try {
+    const res = await fetch('api/recetas.php?scope=quiebre');
+    const data = await res.json();
+    const n = Array.isArray(data.data) ? data.data.length : 0;
+    document.getElementById('badgeRiesgo').textContent = n || '0';
+    document.getElementById('statQuiebre').textContent = n || '0';
+  } catch(e) {
+    document.getElementById('badgeRiesgo').textContent = '0';
+    document.getElementById('statQuiebre').textContent = '0';
+  }
+}
+</script>
+
+</body>
+</html>

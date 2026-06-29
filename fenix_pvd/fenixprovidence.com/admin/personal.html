@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Personal — Fénix Coffee &amp; Lounge</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <link href="assets/css/fenix.css" rel="stylesheet">
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-title">🦅 FÉNIX</div>
+    <div class="brand-sub">Coffee &amp; Lounge · Providence RI</div>
+  </div>
+  <div class="sidebar-user">
+    <div class="user-info d-flex flex-column">
+      <span>René Toro</span>
+      <small>Admin / Asesor Matriz</small>
+    </div>
+  </div>
+  <nav>
+    <div class="nav-section">📋 Proyecto Fénix</div>
+    <a href="dashboard.html"   class="nav-link"><i class="fas fa-th-large"></i>Dashboard</a>
+    <a href="proyecto.html"    class="nav-link"><i class="fas fa-project-diagram"></i>Resumen Proyecto</a>
+    <a href="etapas.html"      class="nav-link"><i class="fas fa-layer-group"></i>Etapas</a>
+    <a href="tareas.html"      class="nav-link"><i class="fas fa-tasks"></i>Tareas</a>
+    <a href="capex.html"       class="nav-link"><i class="fas fa-file-invoice-dollar"></i>CAPEX</a>
+    <div class="nav-section">🍸 Administración</div>
+    <a href="mesas.html"       class="nav-link"><i class="fas fa-chair"></i>Mesas</a>
+    <a href="comandas.html"    class="nav-link"><i class="fas fa-receipt"></i>Comandas</a>
+    <a href="menu.html"        class="nav-link"><i class="fas fa-utensils"></i>Menú</a>
+    <a href="inventario.html"  class="nav-link"><i class="fas fa-boxes"></i>Inventario</a>
+    <a href="proveedores.html"       class="nav-link"><i class="fas fa-truck"></i>Proveedores</a>
+    <a href="finanzas.html"    class="nav-link"><i class="fas fa-chart-line"></i>Finanzas</a>
+    <a href="gastos.html"      class="nav-link"><i class="fas fa-file-invoice"></i>Gastos</a>
+    <div class="nav-section">👥 Clientes</div>
+    <a href="clientes.html"    class="nav-link"><i class="fas fa-address-book"></i>Base de Clientes</a>
+    <a href="descuentos.html"  class="nav-link"><i class="fas fa-tags"></i>Descuentos &amp; Beneficios</a>
+    <div class="nav-section">👨‍💼 Equipo</div>
+    <a href="personal.html"    class="nav-link active"><i class="fas fa-users"></i>Personal</a>
+    <a href="mensajeria.html"  class="nav-link"><i class="fas fa-comments"></i>Mensajería</a>
+    <div class="nav-section">📣 Comercial</div>
+    <a href="marketing.html"   class="nav-link"><i class="fas fa-bullhorn"></i>Marketing</a>
+    <a href="reportes.html"    class="nav-link"><i class="fas fa-chart-bar"></i>Reportes</a>
+    <div class="nav-section">⚙️ Sistema</div>
+    <a href="configuracion.html" class="nav-link"><i class="fas fa-cog"></i>Configuración</a>
+    <a href="login.html"         class="nav-link"><i class="fas fa-sign-out-alt"></i>Cerrar sesión</a>
+  </nav>
+  <div class="sidebar-footer"><small class="text-white-50">v1.0 · Fénix App © 2026</small></div>
+</div>
+<div class="sidebar-overlay d-none" id="sidebarOverlay"></div>
+
+<div id="main-content">
+  <!-- TOPBAR -->
+  <div id="topbar">
+    <button class="btn btn-link" id="sidebarToggle"><i class="fas fa-bars"></i></button>
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item"><a href="dashboard.html">Fénix</a></li>
+        <li class="breadcrumb-item active">Personal</li>
+      </ol>
+    </nav>
+    <div class="topbar-actions">
+      <button class="btn btn-link position-relative"><i class="fas fa-bell"></i><span class="badge-pill">2</span></button>
+      </div>
+  </div>
+
+  <div class="content-area">
+
+    <!-- KPIs Personal -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-lg-3">
+        <div class="kpi-card d-flex align-items-start gap-3">
+          <div class="kpi-icon kpi-navy"><i class="fas fa-users"></i></div>
+          <div>
+            <div class="kpi-label">Total Equipo</div>
+            <div class="kpi-value" id="totalEmpleados">4</div>
+            <div class="kpi-change text-muted small">Personal activo</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="kpi-card d-flex align-items-start gap-3">
+          <div class="kpi-icon kpi-green"><i class="fas fa-credit-card"></i></div>
+          <div>
+            <div class="kpi-label">Costo Planilla</div>
+            <div class="kpi-value" id="costoPlanilla">$0</div>
+            <div class="kpi-change text-muted small">Mensual bruto</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="kpi-card d-flex align-items-start gap-3">
+          <div class="kpi-icon kpi-gold"><i class="fas fa-tasks"></i></div>
+          <div>
+            <div class="kpi-label">Tareas Asignadas</div>
+            <div class="kpi-value" id="totalTareas">0</div>
+            <div class="kpi-change text-muted small">Activas en equipo</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="kpi-card d-flex align-items-start gap-3">
+          <div class="kpi-icon" style="background:rgba(201,168,76,.15);color:var(--gold)"><i class="fas fa-user-clock"></i></div>
+          <div>
+            <div class="kpi-label">Candidatos</div>
+            <div class="kpi-value" id="totalCandidatos">0</div>
+            <div class="kpi-change text-muted small">En proceso reclutamiento</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabs Personal -->
+    <ul class="nav nav-tabs mb-4" id="personalTabs" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="staff-tab" data-bs-toggle="tab" data-bs-target="#staff-content" type="button" role="tab">
+          <i class="fas fa-users me-1"></i>Personal Activo
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="candidatos-tab" data-bs-toggle="tab" data-bs-target="#candidatos-content" type="button" role="tab">
+          <i class="fas fa-user-clock me-1"></i>Candidatos
+          <span class="badge bg-gold text-dark ms-1" id="badgeCandidatos">0</span>
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="tareas-tab" data-bs-toggle="tab" data-bs-target="#tareas-content" type="button" role="tab">
+          <i class="fas fa-tasks me-1"></i>Equipo
+        </button>
+      </li>
+    </ul>
+
+    <div class="tab-content" id="personalTabContent">
+
+      <!-- TAB 1: Personal Activo -->
+      <div class="tab-pane fade show active" id="staff-content" role="tabpanel">
+        <div class="section-card">
+          <div class="section-header">
+            <h6><i class="fas fa-users text-navy me-2"></i>Personal Activo</h6>
+            <button class="btn btn-sm btn-gold" onclick="abrirModalAgregarPersonal()"><i class="fas fa-plus me-2"></i>Agregar Personal</button>
+          </div>
+          <div class="section-body p-0">
+            <div class="table-responsive">
+              <table class="table table-fenix table-sm mb-0">
+                <thead>
+                  <tr>
+                    <th>Nombre</th>
+                    <th>Puesto/Rol</th>
+                    <th>Email</th>
+                    <th>Teléfono</th>
+                    <th class="text-center">Turno</th>
+                    <th class="text-end">Salario Base</th>
+                    <th class="text-center">Estado</th>
+                    <th class="text-center">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="staffTableBody">
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: Candidatos -->
+      <div class="tab-pane fade" id="candidatos-content" role="tabpanel">
+        <div class="section-card">
+          <div class="section-header">
+            <h6><i class="fas fa-user-clock text-navy me-2"></i>Candidatos en Proceso — RECLUTAMIENTO FÉNIX 2026</h6>
+            <div class="d-flex gap-2 align-items-center">
+              <select class="form-select form-select-sm" id="filtroRolCand" style="width:auto" onchange="renderCandidatosCards()">
+                <option value="">Todos los roles</option>
+                <option value="bartender">Bartender</option>
+                <option value="mesero">Mesero</option>
+                <option value="cocinero">Cocinero</option>
+                <option value="host">Host</option>
+                <option value="manager">Gerente</option>
+              </select>
+              <select class="form-select form-select-sm" id="filtroIdiomaCand" style="width:auto" onchange="renderCandidatosCards()">
+                <option value="">Todos los idiomas</option>
+                <option value="bilingue">Bilingüe</option>
+                <option value="ingles">Inglés</option>
+                <option value="espanol">Español</option>
+              </select>
+            </div>
+          </div>
+          <div class="section-body">
+            <div class="row g-3" id="candidatosContainer">
+              <div class="col-12 text-center text-muted py-4"><i class="fas fa-spinner fa-spin me-2"></i>Cargando candidatos...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: Tareas del Equipo -->
+      <div class="tab-pane fade" id="tareas-content" role="tabpanel">
+        <div class="section-header mb-3">
+          <h6><i class="fas fa-tasks text-navy me-2"></i>Tareas Asignadas por Persona</h6>
+        </div>
+        <div class="row g-3" id="tareasContainer">
+        </div>
+      </div>
+
+    </div><!-- /tab-content -->
+
+  </div><!-- /content-area -->
+</div><!-- /main-content -->
+
+<!-- Modal Agregar Personal -->
+<div class="modal fade" id="modalAgregarPersonal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <div class="modal-header bg-navy text-white">
+        <h5 class="modal-title">Agregar Personal</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label class="form-label">Nombre Completo</label>
+          <input type="text" class="form-control" id="addNombre" placeholder="Ej: Juan García">
+        </div>
+        <div class="row g-2 mb-3">
+          <div class="col-md-6">
+            <label class="form-label">Puesto/Rol</label>
+            <select class="form-select" id="addPuesto">
+              <option value="manager">Gerente</option>
+              <option value="bartender" selected>Bartender</option>
+              <option value="mesero">Mesero</option>
+              <option value="cocinero">Cocinero</option>
+              <option value="host">Host</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Tipo Contrato</label>
+            <select class="form-select" id="addContrato">
+              <option value="Full-time">Full-time</option>
+              <option value="Part-time">Part-time</option>
+              <option value="Por llamado">Por llamado</option>
+            </select>
+          </div>
+        </div>
+        <div class="row g-2 mb-3">
+          <div class="col-md-6">
+            <label class="form-label">Email</label>
+            <input type="email" class="form-control" id="addEmail" placeholder="correo@example.com">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Teléfono</label>
+            <input type="tel" class="form-control" id="addTelefono" placeholder="+1 (401) 555-1234">
+          </div>
+        </div>
+        <div class="mb-3" id="addPasswordRow">
+          <label class="form-label">Contraseña <span class="text-danger">*</span></label>
+          <input type="password" class="form-control" id="addPassword" placeholder="Mínimo 8 caracteres" autocomplete="new-password">
+          <div class="form-text text-muted">Requerida al crear. Dejar vacío al editar para no cambiarla.</div>
+        </div>
+        <div class="row g-2 mb-3">
+          <div class="col-md-6">
+            <label class="form-label">Fecha Ingreso</label>
+            <input type="date" class="form-control" id="addFechaIngreso">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Turno</label>
+            <select class="form-select" id="addTurno">
+              <option value="Diurno">Diurno</option>
+              <option value="Nocturno">Nocturno</option>
+              <option value="Mixto">Mixto</option>
+            </select>
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Salario Base ($)</label>
+          <input type="number" class="form-control" id="addSalario" min="0" step="100" placeholder="3000">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Observaciones</label>
+          <textarea class="form-control" id="addObservaciones" rows="2" placeholder="Notas adicionales..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" class="btn btn-gold" onclick="crearPersonal()">Agregar Personal</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Nueva Tarea -->
+<div class="modal fade" id="modalNuevaTarea" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header bg-navy text-white">
+        <h5 class="modal-title">Nueva Tarea</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label class="form-label">Asignado a</label>
+          <input type="text" class="form-control" id="tareaAsignado" readonly>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Descripción Tarea</label>
+          <input type="text" class="form-control" id="tareaDescripcion" placeholder="Ej: Revisar stock de bebidas">
+        </div>
+        <div class="row g-2 mb-3">
+          <div class="col-md-6">
+            <label class="form-label">Fecha Límite</label>
+            <input type="date" class="form-control" id="tareaFechaLimite">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Prioridad</label>
+            <select class="form-select" id="tareaPrioridad">
+              <option value="Alta">Alta</option>
+              <option value="Media">Media</option>
+              <option value="Baja">Baja</option>
+            </select>
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Anotaciones/Notas</label>
+          <textarea class="form-control" id="tareaNotas" rows="2" placeholder="Detalles adicionales..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" class="btn btn-gold" onclick="crearTarea()">Crear Tarea</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Anotación -->
+<div class="modal fade" id="modalAnotacion" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header bg-navy text-white">
+        <h5 class="modal-title">Agregar Anotación</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label class="form-label">Tipo de Anotación</label>
+          <select class="form-select" id="anotacionTipo">
+            <option value="Positiva">Positiva</option>
+            <option value="Negativa">Negativa</option>
+            <option value="Neutra">Neutra</option>
+            <option value="Incidencia">Incidencia</option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Descripción</label>
+          <textarea class="form-control" id="anotacionDescripcion" rows="3" placeholder="Detalles de la anotación..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" class="btn btn-gold" onclick="crearAnotacion()">Guardar Anotación</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container" class="toast-container-custom"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="assets/js/fenix.js?v=2026061701"></script>
+<script>
+// ── Auth Guard Fénix ───────────────────────────────────────
+(function(){
+  var s = FenixSession.get();
+  if (!s) { window.location.href = 'login.html'; return; }
+  document.addEventListener('DOMContentLoaded', function(){
+    var nombre = s.nombre || '';
+    var cargo  = s.cargo  || s.rol || '';
+    var avatar = s.avatar || '';
+    // Convención sb-* (etapas, menu, comandas, etc.)
+    var e; 
+    e = document.getElementById('sb-nombre');    if(e) e.textContent = nombre;
+    e = document.getElementById('sb-cargo');     if(e) e.textContent = cargo;
+    e = document.getElementById('sb-avatar');    if(e) e.textContent = avatar;
+    // Convención sidebar* (dashboard, reportes, etc.)
+    e = document.getElementById('sidebarNombre');    if(e) e.textContent = nombre;
+    e = document.getElementById('sidebarRolLabel');  if(e) e.textContent = cargo;
+    e = document.getElementById('sidebarAvatar');    if(e) e.textContent = avatar;
+    e = document.getElementById('topbarAvatar');     if(e) e.textContent = avatar;
+  });
+})();
+</script>
+<script>
+// ── Estado global ─────────────────────────────────────────────
+let PERSONAL = [];
+let EDIT_ID  = null;   // ID del empleado que se está editando
+let ANN_UID  = null;   // usuario_id para nueva anotación
+
+const TURNO_COLORS = { Diurno:'bg-info', Nocturno:'bg-primary', Mixto:'bg-warning text-dark' };
+const ROL_LABEL    = { admin:'Admin', manager:'Gerente', bartender:'Bartender', mesero:'Mesero', cocinero:'Cocinero', host:'Host' };
+
+// ── Cargar datos ──────────────────────────────────────────────
+async function cargarPersonal() {
+  try {
+    const res = await FenixAPI.get('usuarios.php?todos=1');
+    PERSONAL = Array.isArray(res) ? res : (res?.data ?? []);
+    renderStaffTable();
+    renderCandidatosCards();
+    renderTareasCards();
+    actualizarKPIs();
+  } catch(e) {
+    showToast('Error cargando personal: ' + e.message, 'danger');
+  }
+}
+
+// ── KPIs ──────────────────────────────────────────────────────
+function actualizarKPIs() {
+  const activos    = PERSONAL.filter(p => p.activo == 1);
+  const candidatos = PERSONAL.filter(p => p.activo == 0);
+  const planilla   = activos.reduce((s,p) => s + (parseFloat(p.salario) || 0), 0);
+  document.getElementById('totalEmpleados').textContent  = activos.length;
+  document.getElementById('costoPlanilla').textContent   = '$' + planilla.toLocaleString('en-US', {minimumFractionDigits:0});
+  document.getElementById('totalTareas').textContent     = '—';
+  document.getElementById('totalCandidatos').textContent = candidatos.length;
+  const badge = document.getElementById('badgeCandidatos');
+  if (badge) badge.textContent = candidatos.length;
+}
+
+// ── Tabla principal (solo activos) ────────────────────────────
+function renderStaffTable() {
+  const body   = document.getElementById('staffTableBody');
+  const lista  = PERSONAL.filter(p => p.activo == 1);
+  if (!lista.length) {
+    body.innerHTML = '<tr><td colspan="8" class="text-center text-muted py-4">Sin personal activo registrado</td></tr>';
+    return;
+  }
+  body.innerHTML = lista.map(p => {
+    const activo   = p.activo == 1;
+    const badge    = activo ? 'bg-success' : 'bg-secondary';
+    const label    = activo ? 'Activo' : 'Baja';
+    const turno    = p.turno   || '—';
+    const salario  = p.salario ? '$' + parseFloat(p.salario).toLocaleString('en-US', {minimumFractionDigits:0}) : '—';
+    const colTurno = TURNO_COLORS[turno] || 'bg-secondary';
+    return `
+      <tr>
+        <td>
+          <div class="d-flex align-items-center gap-2">
+            <div class="staff-avatar" style="width:32px;height:32px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.7rem;flex-shrink:0;">
+              ${p.avatar || p.nombre.substring(0,2).toUpperCase()}
+            </div>
+            <strong>${escHtml(p.nombre)}</strong>
+          </div>
+        </td>
+        <td>${escHtml(ROL_LABEL[p.rol] || p.rol)} ${p.cargo ? `<small class="text-muted d-block">${escHtml(p.cargo)}</small>` : ''}</td>
+        <td><small>${escHtml(p.email)}</small></td>
+        <td><small>${escHtml(p.telefono || '—')}</small></td>
+        <td class="text-center"><span class="badge ${colTurno}">${turno}</span></td>
+        <td class="text-end"><strong>${salario}</strong></td>
+        <td class="text-center"><span class="badge ${badge}">${label}</span></td>
+        <td class="text-center">
+          <div class="btn-group btn-group-sm">
+            <button class="btn btn-outline-primary" onclick="abrirEditarPersonal(${p.id})" title="Editar"><i class="fas fa-edit"></i></button>
+            <button class="btn btn-outline-warning" onclick="abrirAnotacion(${p.id})" title="Anotación"><i class="fas fa-comment-alt"></i></button>
+            ${activo
+              ? `<button class="btn btn-outline-danger" onclick="darDeBaja(${p.id},'${escHtml(p.nombre)}')" title="Dar de baja"><i class="fas fa-ban"></i></button>`
+              : `<button class="btn btn-outline-success" onclick="reactivar(${p.id},'${escHtml(p.nombre)}')" title="Reactivar"><i class="fas fa-check"></i></button>`
+            }
+          </div>
+        </td>
+      </tr>`;
+  }).join('');
+}
+
+// ── Candidatos (activo=0) ─────────────────────────────────────
+const IDIOMA_KEYWORDS = {
+  bilingue: ['bilingüe','bilingual','bilingue'],
+  ingles:   ['inglés','ingles','english only'],
+  espanol:  ['español','espanol','solo español','spanish only']
+};
+
+function detectarIdioma(obs) {
+  if (!obs) return '';
+  const lower = obs.toLowerCase();
+  for (const [key, kws] of Object.entries(IDIOMA_KEYWORDS)) {
+    if (kws.some(k => lower.includes(k))) return key;
+  }
+  return '';
+}
+
+function idiomaLabel(idioma) {
+  const cfg = {
+    bilingue: { label:'Bilingüe 🌎', cls:'bg-success' },
+    ingles:   { label:'Inglés',      cls:'bg-primary' },
+    espanol:  { label:'Español',     cls:'bg-warning text-dark' }
+  };
+  return cfg[idioma] || { label:'—', cls:'bg-secondary' };
+}
+
+function renderCandidatosCards() {
+  const container  = document.getElementById('candidatosContainer');
+  const filtroRol  = document.getElementById('filtroRolCand')?.value    || '';
+  const filtroIdioma = document.getElementById('filtroIdiomaCand')?.value || '';
+
+  let lista = PERSONAL.filter(p => p.activo == 0);
+  if (filtroRol)    lista = lista.filter(p => p.rol === filtroRol);
+  if (filtroIdioma) lista = lista.filter(p => detectarIdioma(p.observaciones) === filtroIdioma);
+
+  if (!lista.length) {
+    container.innerHTML = '<div class="col-12 text-center text-muted py-4"><i class="fas fa-search me-2"></i>Sin candidatos con ese filtro</div>';
+    return;
+  }
+
+  container.innerHTML = lista.map(p => {
+    const iniciales = p.nombre.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
+    const idioma    = detectarIdioma(p.observaciones);
+    const idLabel   = idiomaLabel(idioma);
+    const rolLabel  = ROL_LABEL[p.rol] || p.rol || '—';
+    const obs       = p.observaciones || '';
+    // Extraer disponibilidad (texto después de "Disponible" si existe)
+    const dispMatch = obs.match(/Disponible[:\s]+([^·\|]+)/i);
+    const disp      = dispMatch ? dispMatch[1].trim() : (obs ? obs.split('·')[1]?.trim() : '');
+
+    return `
+    <div class="col-md-6 col-lg-4">
+      <div class="section-card h-100 border-0 shadow-sm">
+        <div class="section-body p-3">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <div style="width:44px;height:44px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.9rem;flex-shrink:0;">${iniciales}</div>
+            <div>
+              <div class="fw-bold lh-1">${escHtml(p.nombre)}</div>
+              <small class="text-muted">${escHtml(rolLabel)}</small>
+            </div>
+            <span class="badge ${idLabel.cls} ms-auto">${idLabel.label}</span>
+          </div>
+
+          ${p.email ? `<div class="small text-muted mb-1"><i class="fas fa-envelope me-2 text-navy"></i>${escHtml(p.email)}</div>` : ''}
+          ${p.telefono ? `<div class="small text-muted mb-1"><i class="fas fa-phone me-2 text-navy"></i>${escHtml(p.telefono)}</div>` : ''}
+          ${disp ? `<div class="small text-muted mb-1"><i class="fas fa-calendar-alt me-2 text-gold"></i>${escHtml(disp)}</div>` : ''}
+          ${obs ? `<div class="small bg-light rounded p-2 mt-2 text-muted" style="font-size:.75rem">${escHtml(obs)}</div>` : ''}
+
+          <div class="d-flex gap-2 mt-3">
+            <button class="btn btn-sm btn-gold flex-grow-1" onclick="contratarCandidato(${p.id},'${escHtml(p.nombre)}')">
+              <i class="fas fa-check me-1"></i>Contratar
+            </button>
+            <button class="btn btn-sm btn-outline-primary" onclick="abrirEditarPersonal(${p.id})" title="Editar perfil">
+              <i class="fas fa-edit"></i>
+            </button>
+            <button class="btn btn-sm btn-outline-secondary" onclick="abrirAnotacion(${p.id})" title="Agregar nota">
+              <i class="fas fa-comment-alt"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function contratarCandidato(id, nombre) {
+  fenixConfirm(`¿Contratar a ${nombre} y moverlo al equipo activo?`, async () => {
+    try {
+      await FenixAPI.put(`usuarios.php?id=${id}`, { activo: 1 });
+      showToast(`¡${nombre} agregado al equipo! 🎉`, 'success');
+      await cargarPersonal();
+      // Cambiar al tab Personal para ver al nuevo empleado
+      const tab = document.getElementById('staff-tab');
+      if (tab) bootstrap.Tab.getOrCreateInstance(tab).show();
+    } catch(e) { showToast('Error: ' + e.message, 'danger'); }
+  });
+}
+
+// ── Cards tareas (por ahora muestra perfil del empleado) ──────
+function renderTareasCards() {
+  const container = document.getElementById('tareasContainer');
+  const activos = PERSONAL.filter(p => p.activo == 1);
+  if (!activos.length) {
+    container.innerHTML = '<div class="col-12 text-center text-muted py-4">Sin personal activo</div>';
+    return;
+  }
+  container.innerHTML = activos.map(p => `
+    <div class="col-md-6 col-lg-4">
+      <div class="section-card h-100">
+        <div class="section-body text-center">
+          <div class="staff-avatar mx-auto mb-2" style="width:52px;height:52px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.1rem;">
+            ${p.avatar || p.nombre.substring(0,2).toUpperCase()}
+          </div>
+          <h6 class="mb-0">${escHtml(p.nombre)}</h6>
+          <small class="text-muted">${escHtml(ROL_LABEL[p.rol] || p.rol)} ${p.cargo ? '· ' + escHtml(p.cargo) : ''}</small>
+          <div class="mt-2">
+            ${p.turno ? `<span class="badge ${TURNO_COLORS[p.turno]||'bg-secondary'} me-1">${p.turno}</span>` : ''}
+            ${p.contrato ? `<span class="badge bg-light text-dark border">${escHtml(p.contrato)}</span>` : ''}
+          </div>
+          ${p.telefono ? `<div class="mt-2 small text-muted"><i class="fas fa-phone me-1"></i>${escHtml(p.telefono)}</div>` : ''}
+          <hr class="my-2">
+          <button class="btn btn-sm btn-gold w-100" onclick="abrirAnotacion(${p.id})">
+            <i class="fas fa-comment-alt me-1"></i>Agregar Anotación
+          </button>
+          <button class="btn btn-sm btn-outline-primary w-100 mt-1" onclick="verAnotaciones(${p.id},'${escHtml(p.nombre)}')">
+            <i class="fas fa-history me-1"></i>Ver Historial
+          </button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+// ── Modal Agregar Personal ────────────────────────────────────
+function abrirModalAgregarPersonal() {
+  EDIT_ID = null;
+  document.querySelector('#modalAgregarPersonal .modal-title').textContent = 'Agregar Personal';
+  document.querySelector('#modalAgregarPersonal [onclick="crearPersonal()"]').textContent = 'Agregar Personal';
+  document.getElementById('addNombre').value      = '';
+  document.getElementById('addPuesto').value      = 'bartender';
+  document.getElementById('addEmail').value       = '';
+  document.getElementById('addPassword').value    = '';
+  document.getElementById('addTelefono').value    = '';
+  document.getElementById('addFechaIngreso').value= new Date().toISOString().split('T')[0];
+  document.getElementById('addContrato').value    = 'Full-time';
+  document.getElementById('addTurno').value       = 'Diurno';
+  document.getElementById('addSalario').value     = '';
+  document.getElementById('addObservaciones').value = '';
+  document.getElementById('addPasswordRow').style.display = '';
+  new bootstrap.Modal(document.getElementById('modalAgregarPersonal')).show();
+}
+
+function abrirEditarPersonal(id) {
+  const p = PERSONAL.find(x => x.id == id);
+  if (!p) return;
+  EDIT_ID = id;
+  document.querySelector('#modalAgregarPersonal .modal-title').textContent = 'Editar Personal';
+  document.querySelector('#modalAgregarPersonal [onclick="crearPersonal()"]').textContent = 'Guardar Cambios';
+  document.getElementById('addNombre').value        = p.nombre || '';
+  document.getElementById('addPuesto').value        = p.rol    || 'mesero';
+  document.getElementById('addEmail').value         = p.email  || '';
+  document.getElementById('addPassword').value      = '';
+  document.getElementById('addTelefono').value      = p.telefono    || '';
+  document.getElementById('addFechaIngreso').value  = p.fecha_ingreso || '';
+  document.getElementById('addContrato').value      = p.contrato    || 'Full-time';
+  document.getElementById('addTurno').value         = p.turno       || 'Diurno';
+  document.getElementById('addSalario').value       = p.salario     || '';
+  document.getElementById('addObservaciones').value = p.observaciones || '';
+  // En edición el password es opcional — mostrarlo pero no requerido
+  document.getElementById('addPasswordRow').style.display = '';
+  document.getElementById('addPassword').placeholder = 'Dejar vacío para no cambiar';
+  new bootstrap.Modal(document.getElementById('modalAgregarPersonal')).show();
+}
+
+async function crearPersonal() {
+  const nombre       = document.getElementById('addNombre').value.trim();
+  const rol          = document.getElementById('addPuesto').value;
+  const email        = document.getElementById('addEmail').value.trim();
+  const password     = document.getElementById('addPassword').value;
+  const telefono     = document.getElementById('addTelefono').value.trim();
+  const fecha_ingreso= document.getElementById('addFechaIngreso').value;
+  const contrato     = document.getElementById('addContrato').value;
+  const turno        = document.getElementById('addTurno').value;
+  const salario      = document.getElementById('addSalario').value;
+  const observaciones= document.getElementById('addObservaciones').value.trim();
+
+  if (!nombre || !email) { showToast('Nombre y email son requeridos', 'warning'); return; }
+  if (!EDIT_ID && !password) { showToast('La contraseña es requerida al crear personal', 'warning'); return; }
+
+  const payload = { nombre, rol, cargo: ROL_LABEL[rol]||rol, email, telefono, fecha_ingreso, contrato, turno, observaciones };
+  if (salario)  payload.salario  = salario;
+  if (password) payload.password = password;
+
+  const btn = document.querySelector('#modalAgregarPersonal [onclick="crearPersonal()"]');
+  btn.disabled = true;
+
+  try {
+    if (EDIT_ID) {
+      await FenixAPI.put(`usuarios.php?id=${EDIT_ID}`, payload);
+      showToast('Personal actualizado', 'success');
+    } else {
+      await FenixAPI.post('usuarios.php', payload);
+      showToast('Personal agregado', 'success');
+    }
+    bootstrap.Modal.getInstance(document.getElementById('modalAgregarPersonal')).hide();
+    await cargarPersonal();
+  } catch(e) {
+    showToast('Error: ' + e.message, 'danger');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+// ── Dar de baja / Reactivar ───────────────────────────────────
+function darDeBaja(id, nombre) {
+  fenixConfirm(`¿Dar de baja a ${nombre}?`, async () => {
+    try {
+      await FenixAPI.delete(`usuarios.php?id=${id}`);
+      showToast(`${nombre} dado de baja`, 'info');
+      await cargarPersonal();
+    } catch(e) { showToast('Error: ' + e.message, 'danger'); }
+  });
+}
+
+async function reactivar(id, nombre) {
+  try {
+    await FenixAPI.put(`usuarios.php?id=${id}`, { activo: 1 });
+    showToast(`${nombre} reactivado`, 'success');
+    await cargarPersonal();
+  } catch(e) { showToast('Error: ' + e.message, 'danger'); }
+}
+
+// ── Anotaciones ───────────────────────────────────────────────
+function abrirAnotacion(usuarioId) {
+  ANN_UID = usuarioId;
+  document.getElementById('anotacionTipo').value        = 'neutra';
+  document.getElementById('anotacionDescripcion').value = '';
+  new bootstrap.Modal(document.getElementById('modalAnotacion')).show();
+}
+
+async function crearAnotacion() {
+  const tipo  = document.getElementById('anotacionTipo').value;
+  const texto = document.getElementById('anotacionDescripcion').value.trim();
+  if (!texto) { showToast('Agrega una descripción', 'warning'); return; }
+
+  const btn = document.querySelector('#modalAnotacion [onclick="crearAnotacion()"]');
+  btn.disabled = true;
+  try {
+    await FenixAPI.post('usuarios.php?action=anotaciones', { usuario_id: ANN_UID, tipo, texto });
+    showToast('Anotación guardada', 'success');
+    bootstrap.Modal.getInstance(document.getElementById('modalAnotacion')).hide();
+  } catch(e) { showToast('Error: ' + e.message, 'danger'); }
+  finally { btn.disabled = false; }
+}
+
+async function verAnotaciones(id, nombre) {
+  try {
+    const rows = await FenixAPI.get(`usuarios.php?action=anotaciones&usuario_id=${id}`);
+    const lista = Array.isArray(rows) ? rows : (rows?.data ?? []);
+    const TIPO_C = { positiva:'success', negativa:'danger', neutra:'secondary', incidencia:'warning' };
+    const html = lista.length
+      ? lista.map(a => `
+          <div class="d-flex gap-2 mb-2">
+            <span class="badge bg-${TIPO_C[a.tipo]||'secondary'} align-self-start text-capitalize">${a.tipo}</span>
+            <div class="flex-grow-1">
+              <div class="small">${escHtml(a.texto)}</div>
+              <div style="font-size:.68rem;color:#9ca3af">${a.created_at?.substring(0,10)||''} ${a.creado_por ? '· ' + escHtml(a.creado_por) : ''}</div>
+            </div>
+          </div>`).join('')
+      : '<div class="text-center text-muted py-3 small">Sin anotaciones registradas</div>';
+
+    // Reusar modal de anotación para mostrar historial
+    document.querySelector('#modalAnotacion .modal-title').textContent = `Historial · ${nombre}`;
+    document.querySelector('#modalAnotacion .modal-body').innerHTML = html;
+    document.querySelector('#modalAnotacion .modal-footer').innerHTML =
+      `<button class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>`;
+    new bootstrap.Modal(document.getElementById('modalAnotacion')).show();
+  } catch(e) { showToast('Error cargando historial: ' + e.message, 'danger'); }
+}
+
+// Restablecer modal de anotación al cerrarse
+document.getElementById('modalAnotacion').addEventListener('hidden.bs.modal', () => {
+  document.querySelector('#modalAnotacion .modal-title').textContent = 'Agregar Anotación';
+  document.querySelector('#modalAnotacion .modal-body').innerHTML = `
+    <div class="mb-3">
+      <label class="form-label">Tipo de Anotación</label>
+      <select class="form-select" id="anotacionTipo">
+        <option value="positiva">Positiva</option>
+        <option value="negativa">Negativa</option>
+        <option value="neutra" selected>Neutra</option>
+        <option value="incidencia">Incidencia</option>
+      </select>
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Descripción</label>
+      <textarea class="form-control" id="anotacionDescripcion" rows="3" placeholder="Detalles de la anotación..."></textarea>
+    </div>`;
+  document.querySelector('#modalAnotacion .modal-footer').innerHTML = `
+    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+    <button type="button" class="btn btn-gold" onclick="crearAnotacion()">Guardar Anotación</button>`;
+});
+
+// Funciones sin uso activo (compat. con HTML existente)
+function abrirModalNuevaTarea(pid) { showToast('Tareas del equipo: usa el módulo Tareas', 'info'); }
+function crearTarea()  { }
+function toggleTarea() { }
+function abrirAnotacionTarea() { abrirAnotacion(ANN_UID); }
+
+// ── Init ──────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => { cargarPersonal(); });
+</script>
+</body>
+</html>

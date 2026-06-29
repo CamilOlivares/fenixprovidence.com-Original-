@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — Fénix Coffee &amp; Lounge</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <link href="assets/css/fenix.css" rel="stylesheet">
+  <style>
+    /* ── Saludo superior ── */
+    .greeting-bar {
+      background: linear-gradient(120deg, var(--navy) 0%, #2E5D9E 100%);
+      border-radius: 14px; padding: 18px 24px;
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 24px; color: #fff; flex-wrap: wrap; gap: 12px;
+    }
+    .greeting-bar .g-name { font-size: 1.25rem; font-weight: 700; }
+    .greeting-bar .g-sub  { font-size: .82rem; opacity: .8; margin-top: 2px; }
+    .greeting-bar .g-time { font-size: .78rem; background: rgba(255,255,255,.12);
+                             padding: 4px 12px; border-radius: 20px; }
+
+    /* ── KPI cards ── */
+    .kpi-role { border-radius: 14px; padding: 18px 20px; background: #fff;
+                box-shadow: 0 2px 12px rgba(31,56,100,.08);
+                transition: transform .18s, box-shadow .18s; }
+    .kpi-role:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(31,56,100,.13); }
+    .kpi-role .kpi-icon-lg { width: 46px; height: 46px; border-radius: 12px;
+                              display: flex; align-items: center; justify-content: center;
+                              font-size: 1.2rem; flex-shrink: 0; }
+    .kpi-role .kpi-num   { font-size: 1.7rem; font-weight: 800; color: var(--navy); line-height: 1; }
+    .kpi-role .kpi-lbl   { font-size: .76rem; color: #6b7280; font-weight: 600;
+                            text-transform: uppercase; letter-spacing: .5px; margin-top: 4px; }
+    .kpi-role .kpi-delta { font-size: .78rem; margin-top: 6px; }
+
+    /* ── Colores ícono KPI ── */
+    .ki-navy   { background: rgba(31,56,100,.1);  color: #1F3864; }
+    .ki-gold   { background: rgba(201,168,76,.15); color: #9a7a2a; }
+    .ki-green  { background: rgba(34,197,94,.12);  color: #16a34a; }
+    .ki-red    { background: rgba(239,68,68,.12);  color: #dc2626; }
+    .ki-blue   { background: rgba(59,130,246,.12); color: #2563eb; }
+    .ki-purple { background: rgba(168,85,247,.12); color: #9333ea; }
+
+    /* ── Quick actions ── */
+    .quick-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+    .qa-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 10px 18px; border-radius: 10px; border: 1.5px solid var(--navy);
+      color: var(--navy); background: #fff; font-size: .82rem; font-weight: 600;
+      cursor: pointer; text-decoration: none; transition: .18s;
+    }
+    .qa-btn:hover { background: var(--navy); color: #fff; }
+    .qa-btn.qa-gold { border-color: var(--gold); color: #8a6818; }
+    .qa-btn.qa-gold:hover { background: var(--gold); color: #fff; }
+
+    /* ── Comanda card cocina ── */
+    .cmd-card {
+      border-radius: 12px; border: 1.5px solid #e2e8f0;
+      overflow: hidden; background: #fff;
+    }
+    .cmd-card-header {
+      padding: 10px 14px; display: flex; align-items: center; justify-content: space-between;
+      font-size: .8rem; font-weight: 700;
+    }
+    .cmd-header-cocina { background: rgba(31,56,100,.08); color: var(--navy); }
+    .cmd-header-bar    { background: rgba(201,168,76,.15); color: #7a5e1a; }
+    .cmd-item { padding: 8px 14px; border-bottom: 1px solid #f1f5f9;
+                font-size: .82rem; display: flex; align-items: center; gap-10: 8px; }
+    .cmd-item:last-child { border-bottom: none; }
+    .cmd-qty { width: 22px; height: 22px; border-radius: 6px; background: var(--navy);
+               color: #fff; font-size: .7rem; font-weight: 700;
+               display: inline-flex; align-items: center; justify-content: center;
+               margin-right: 8px; flex-shrink: 0; }
+    .cmd-badge-ok  { background: #dcfce7; color: #16a34a; }
+    .cmd-badge-esp { background: #fef9c3; color: #854d0e; }
+
+    /* ── Timer badge ── */
+    .timer-badge {
+      font-size: .72rem; padding: 2px 8px; border-radius: 10px;
+      background: rgba(239,68,68,.1); color: #dc2626; font-weight: 700;
+    }
+    .timer-badge.ok { background: rgba(34,197,94,.1); color: #16a34a; }
+
+    /* ── Mesa mini grid ── */
+    .mesa-mini-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .mesa-mini {
+      border-radius: 10px; padding: 10px 6px; text-align: center;
+      font-size: .72rem; font-weight: 700; cursor: pointer; transition: .15s;
+      border: 2px solid transparent;
+    }
+    .mesa-mini:hover { transform: scale(1.05); }
+    .mml { background: #dcfce7; color: #16a34a; border-color: #bbf7d0; }
+    .mmo { background: #fee2e2; color: #dc2626; border-color: #fecaca; }
+    .mmr { background: #fef9c3; color: #854d0e; border-color: #fde68a; }
+
+    /* ── Timeline mini ── */
+    .mini-timeline .tl-item {
+      display: flex; gap: 12px; align-items: flex-start; padding: 8px 0;
+      border-left: 2px solid #e2e8f0; margin-left: 8px; padding-left: 16px;
+      position: relative;
+    }
+    .mini-timeline .tl-item:last-child { border-left: 2px solid transparent; }
+    .mini-timeline .tl-dot {
+      position: absolute; left: -9px; top: 10px;
+      width: 16px; height: 16px; border-radius: 50%; border: 2px solid #e2e8f0; background: #fff;
+    }
+    .tl-dot.done   { background: #22c55e; border-color: #22c55e; }
+    .tl-dot.active { background: var(--gold); border-color: var(--gold); }
+
+    /* ── Reservation list ── */
+    .res-item {
+      display: flex; align-items: center; gap: 12px; padding: 10px 0;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .res-item:last-child { border-bottom: none; }
+    .res-time { width: 50px; text-align: center; font-weight: 700; font-size: .82rem;
+                color: var(--navy); flex-shrink: 0; }
+    .res-vip-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+    /* ── Checklist de turno ── */
+    .cl-list { display: flex; flex-direction: column; gap: 2px; }
+    .cl-item {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 8px 10px; border-radius: 8px; cursor: pointer; transition: background .15s;
+    }
+    .cl-item:hover { background: #f8fafc; }
+    .cl-item.cl-done .cl-text { text-decoration: line-through; color: #9ca3af; }
+    .cl-check {
+      width: 20px; height: 20px; border-radius: 5px; border: 2px solid #d1d5db;
+      flex-shrink: 0; margin-top: 1px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: .62rem; color: #fff; transition: background .15s, border-color .15s;
+    }
+    .cl-check.cl-checked { background: #22c55e; border-color: #22c55e; }
+    .cl-text { font-size: .82rem; line-height: 1.45; color: #374151; }
+    #checklistWidget .section-header { cursor: pointer; user-select: none; }
+    #checklistWidget .section-header:hover { background: rgba(0,0,0,.02); }
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-title">🦅 FÉNIX</div>
+    <div class="brand-sub">Coffee &amp; Lounge · Providence RI</div>
+  </div>
+  <div class="sidebar-user">
+    <div class="user-info d-flex flex-column">
+      <span id="sidebarNombre">René Toro</span>
+      <small id="sidebarRolLabel">Admin / Asesor Matriz</small>
+    </div>
+  </div>
+  <nav>
+    <div class="nav-section">📋 Proyecto Fénix</div>
+    <a href="dashboard.html"   class="nav-link active"><i class="fas fa-th-large"></i>Dashboard</a>
+    <a href="proyecto.html"    class="nav-link"><i class="fas fa-project-diagram"></i>Resumen Proyecto</a>
+    <a href="etapas.html"      class="nav-link"><i class="fas fa-layer-group"></i>Etapas</a>
+    <a href="tareas.html"      class="nav-link"><i class="fas fa-tasks"></i>Tareas</a>
+    <a href="capex.html"       class="nav-link"><i class="fas fa-file-invoice-dollar"></i>CAPEX</a>
+    <div class="nav-section">🍸 Administración</div>
+    <a href="mesas.html"       class="nav-link"><i class="fas fa-chair"></i>Mesas</a>
+    <a href="config-mesas.html" class="nav-link"><i class="fas fa-sliders-h"></i>Config. Mesas</a>
+    <a href="comandas.html"    class="nav-link"><i class="fas fa-receipt"></i>Comandas<span class="badge-pill">3</span></a>
+    <a href="menu.html"        class="nav-link"><i class="fas fa-utensils"></i>Menú</a>
+    <a href="inventario.html"  class="nav-link"><i class="fas fa-boxes"></i>Inventario</a>
+    <a href="proveedores.html"       class="nav-link"><i class="fas fa-truck"></i>Proveedores</a>
+    <a href="finanzas.html"    class="nav-link"><i class="fas fa-chart-line"></i>Finanzas</a>
+    <a href="gastos.html"      class="nav-link"><i class="fas fa-file-invoice"></i>Gastos</a>
+    <div class="nav-section">👥 Clientes</div>
+    <a href="clientes.html"    class="nav-link"><i class="fas fa-address-book"></i>Base de Clientes</a>
+    <a href="descuentos.html"  class="nav-link"><i class="fas fa-tags"></i>Descuentos &amp; Beneficios</a>
+    <div class="nav-section">👨‍💼 Equipo</div>
+    <a href="personal.html"    class="nav-link"><i class="fas fa-users"></i>Personal</a>
+    <a href="mensajeria.html"  class="nav-link"><i class="fas fa-comments"></i>Mensajería<span class="badge-pill">5</span></a>
+    <div class="nav-section">📣 Comercial</div>
+    <a href="marketing.html"   class="nav-link"><i class="fas fa-bullhorn"></i>Marketing</a>
+    <a href="reportes.html"    class="nav-link"><i class="fas fa-chart-bar"></i>Reportes</a>
+    <div class="nav-section">⚙️ Sistema</div>
+    <a href="configuracion.html" class="nav-link"><i class="fas fa-cog"></i>Configuración</a>
+    <a href="login.html"         class="nav-link"><i class="fas fa-sign-out-alt"></i>Cerrar sesión</a>
+  </nav>
+  <div class="sidebar-footer"><small class="text-white-50">v2.0 · Fénix App © 2026</small></div>
+</div>
+<div class="sidebar-overlay d-none" id="sidebarOverlay"></div>
+
+<div id="main-content">
+  <div id="topbar">
+    <div class="d-flex align-items-center gap-3">
+      <button class="topbar-icon-btn d-lg-none" id="sidebarToggler"><i class="fas fa-bars"></i></button>
+      <h5 class="page-title" id="dashTitle">Dashboard</h5>
+    </div>
+    <div class="topbar-actions">
+      <span class="text-muted small me-1" id="topbar-clock"></span>
+      <button class="topbar-icon-btn" onclick="showToast('Sin nuevas alertas','info')">
+        <i class="fas fa-bell"></i><span class="notif-dot"></span>
+      </button>
+      <a href="mensajeria.html" class="topbar-icon-btn">
+        <i class="fas fa-comments"></i><span class="notif-dot"></span>
+      </a>
+      <!-- avatar inyectado dinámicamente por fenix.js _buildTopbarUser() -->
+    </div>
+  </div>
+
+  <!-- CONTENIDO DINÁMICO SE INYECTA AQUÍ -->
+  <div class="content-area" id="dashContent">
+    <div class="text-center py-5 text-muted">
+      <div class="spinner-border text-navy" role="status"></div>
+      <div class="mt-2 small">Cargando dashboard...</div>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container" class="toast-container-custom"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="assets/js/fenix.js?v=2026061701"></script>
+<script>
+/* ═══════════════════════════════════════════════════════════
+   DASHBOARD DINÁMICO POR ROL
+═══════════════════════════════════════════════════════════ */
+
+/* ── helpers ── */
+function hora() {
+  const h = new Date().getHours();
+  return h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches';
+}
+function now12() {
+  return new Date().toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit'});
+}
+function kpiCard(icon, iconClass, value, label, delta, deltaClass) {
+  return `
+  <div class="col-6 col-lg-3">
+    <div class="kpi-role d-flex align-items-start gap-3">
+      <div class="kpi-icon-lg ${iconClass}"><i class="fas fa-${icon}"></i></div>
+      <div>
+        <div class="kpi-num">${value}</div>
+        <div class="kpi-lbl">${label}</div>
+        <div class="kpi-delta ${deltaClass||'text-muted'}">${delta}</div>
+      </div>
+    </div>
+  </div>`;
+}
+function sectionCard(title, icon, content, action, actionHref) {
+  return `
+  <div class="section-card h-100">
+    <div class="section-header">
+      <h6><i class="fas fa-${icon} text-navy me-2"></i>${title}</h6>
+      ${action ? `<a href="${actionHref}" class="btn btn-sm btn-outline-secondary">${action}</a>` : ''}
+    </div>
+    <div class="section-body">${content}</div>
+  </div>`;
+}
+function msgList(msgs) {
+  return msgs.map(m => `
+  <div class="d-flex align-items-start gap-3 py-2 border-bottom">
+    <div class="small flex-grow-1">
+      <strong>${m.name}</strong> <span class="text-muted">· ${m.time}</span><br>
+      <span class="text-muted">${m.msg}</span>
+    </div>
+    ${m.badge ? `<span class="badge bg-${m.badge} rounded-pill">${m.count||1}</span>` : ''}
+  </div>`).join('');
+}
+
+/* ═══════════════════════════════════════════════════════════
+   DASHBOARDS POR ROL
+═══════════════════════════════════════════════════════════ */
+
+const DASHBOARDS = {
+
+  /* ── ADMIN / MANAGER ──────────────────────────────────── */
+  admin: (s) => buildAdminDash(s),
+  manager: (s) => buildAdminDash(s),
+
+  /* ── BARTENDER ────────────────────────────────────────── */
+  bartender: (s) => `
+    <div class="greeting-bar">
+      <div>
+        <div class="g-name">${hora()}, ${s.nombre.split(' ')[0]} 🍸</div>
+        <div class="g-sub">Turno activo · Barra principal · ${now12()}</div>
+      </div>
+      <span class="g-time"><i class="fas fa-cocktail me-1"></i>Bartender</span>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="quick-actions">
+      <a href="comandas.html" class="qa-btn qa-gold"><i class="fas fa-plus"></i>Nueva Comanda</a>
+      <a href="mesas.html" class="qa-btn"><i class="fas fa-chair"></i>Ver Mesas</a>
+    <a href="config-mesas.html" class="nav-link"><i class="fas fa-sliders-h"></i>Config. Mesas</a>
+      <a href="menu.html" class="qa-btn"><i class="fas fa-utensils"></i>Carta</a>
+      <a href="inventario.html" class="qa-btn"><i class="fas fa-boxes"></i>Stock</a>
+      <a href="mensajeria.html" class="qa-btn"><i class="fas fa-comments"></i>Mensajes</a>
+    </div>
+
+    <!-- KPIs -->
+    <div class="row g-3 mb-4">
+      ${kpiCard('receipt','ki-navy','5','Comandas Bar Activas','<i class="fas fa-circle text-warning"></i> 2 esperando','text-warning')}
+      ${kpiCard('cocktail','ki-gold','38','Bebidas Servidas Hoy','<i class="fas fa-arrow-up text-success"></i> +12% vs ayer','text-success')}
+      ${kpiCard('dollar-sign','ki-green','$1,240','Ventas Turno Actual','<i class="fas fa-clock"></i> Turno noche','text-muted')}
+      ${kpiCard('exclamation-triangle','ki-red','3','Ítems Stock Crítico','Bacardi Blanco · Aperol · Mionetto','text-danger')}
+    </div>
+
+    <div class="row g-3">
+      <!-- Cola bar activa -->
+      <div class="col-lg-5">
+        <div class="section-card h-100">
+          <div class="section-header">
+            <h6><i class="fas fa-list-alt" style="color:var(--gold)"></i> Cola Bar — Activas</h6>
+            <span class="badge bg-warning text-dark">5 pendientes</span>
+          </div>
+          <div class="section-body p-0">
+            ${[
+              {mesa:'VIP-A', items:['Passion Mojito x2','Smoked Old Fashioned x1'], min:8,  ok:false},
+              {mesa:'Mesa 3', items:['Espresso Martini x1','Aperol Spritz x2'],      min:5,  ok:false},
+              {mesa:'Barra',  items:['Lavender Gin Tonic x2','Pistachio Latte x1'],  min:2,  ok:true},
+              {mesa:'VIP-C',  items:['Fénix Negroni x2','Don Julio Reposado x2'],    min:12, ok:false},
+              {mesa:'Mesa 6', items:['Fever Tree Tonic x2','Passion Mojito x1'],     min:3,  ok:true},
+            ].map(c=>`
+            <div class="cmd-card mb-2 mx-3 mt-2">
+              <div class="cmd-card-header cmd-header-bar">
+                <span><i class="fas fa-chair me-1"></i>${c.mesa}</span>
+                <span>
+                  <span class="timer-badge ${c.ok?'ok':''}">⏱ ${c.min}min</span>
+                  ${c.ok ? `<button class="btn btn-xs btn-success ms-1" style="font-size:.72rem;padding:2px 8px" onclick="showToast('${c.mesa} lista ✓','success')">✓ Lista</button>` : ''}
+                </span>
+              </div>
+              ${c.items.map(i=>`<div class="cmd-item"><span class="cmd-qty">${i.split('x')[1]?.trim()||1}</span>${i.split(' x')[0]}</div>`).join('')}
+            </div>`).join('')}
+          </div>
+        </div>
+      </div>
+
+      <!-- Top bebidas + Stock crítico -->
+      <div class="col-lg-7">
+        <div class="section-card mb-3">
+          <div class="section-header"><h6><i class="fas fa-chart-bar text-navy me-2"></i>Top 5 Bebidas del Turno</h6></div>
+          <div class="section-body"><canvas id="chartBar" height="110"></canvas></div>
+        </div>
+        <div class="section-card">
+          <div class="section-header">
+            <h6><i class="fas fa-exclamation-circle text-danger me-2"></i>Stock Crítico</h6>
+            <a href="inventario.html" class="btn btn-sm btn-outline-danger">Ver inventario</a>
+          </div>
+          <div class="section-body p-0">
+            ${[
+              {item:'Bacardi Blanco 1.75L',   stock:'0.5 L',  min:'1 L',    color:'danger'},
+              {item:'Aperol 750ml',           stock:'300 ml', min:'500 ml', color:'danger'},
+              {item:'Mionetto Prosecco 750ml',stock:'1 btl',  min:'3 btl',  color:'warning'},
+            ].map(r=>`
+            <div class="d-flex align-items-center gap-3 px-3 py-2 border-bottom">
+              <i class="fas fa-wine-bottle text-${r.color}"></i>
+              <div class="flex-grow-1 small"><strong>${r.item}</strong>
+                <div class="text-muted" style="font-size:.75rem">Stock: ${r.stock} · Mínimo: ${r.min}</div>
+              </div>
+              <span class="badge bg-${r.color}">${r.color==='danger'?'¡Crítico!':'Bajo'}</span>
+            </div>`).join('')}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mensajes recientes -->
+    <div class="row g-3 mt-1">
+      <div class="col-12">
+        <div class="section-card">
+          <div class="section-header">
+            <h6><i class="fas fa-comments text-navy me-2"></i>Mensajes del Equipo</h6>
+            <a href="mensajeria.html" class="btn btn-sm btn-outline-secondary">Ver todos</a>
+          </div>
+          <div class="section-body">
+            ${msgList([
+              {av:'RT',color:'#1F3864',name:'René Toro (Admin)',time:'hace 30min',msg:'Revisar stock de ron antes del servicio nocturno.',badge:'danger',count:1},
+              {av:'MG',color:'#dc2626',name:'María (Cocina)',time:'hace 1h',msg:'Mojitos con extra menta para la mesa VIP-A por favor.'},
+              {av:'AP',color:'#d97706',name:'Ana (Mesero)',time:'hace 2h',msg:'Mesa 3 pregunta por el precio del Old Fashioned Premium.'},
+            ])}
+          </div>
+        </div>
+      </div>
+    </div>`,
+
+  /* ── MESERO ───────────────────────────────────────────── */
+  mesero: (s) => `
+    <div class="greeting-bar">
+      <div>
+        <div class="g-name">${hora()}, ${s.nombre.split(' ')[0]} 🛎️</div>
+        <div class="g-sub">Turno activo · Sala principal · ${now12()}</div>
+      </div>
+      <span class="g-time"><i class="fas fa-concierge-bell me-1"></i>Mesero</span>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="quick-actions">
+      <a href="comandas.html" class="qa-btn qa-gold"><i class="fas fa-plus"></i>Tomar Comanda</a>
+      <a href="mesas.html" class="qa-btn"><i class="fas fa-chair"></i>Mapa de Mesas</a>
+    <a href="config-mesas.html" class="nav-link"><i class="fas fa-sliders-h"></i>Config. Mesas</a>
+      <a href="clientes.html" class="qa-btn"><i class="fas fa-user"></i>Clientes</a>
+      <a href="mensajeria.html" class="qa-btn"><i class="fas fa-comments"></i>Mensajes</a>
+    </div>
+
+    <!-- KPIs -->
+    <div class="row g-3 mb-4">
+      ${kpiCard('chair','ki-navy','4','Mis Mesas Activas','Mesa 2, 3, 5 y VIP-B','text-muted')}
+      ${kpiCard('hourglass-half','ki-gold','3','Pedidos Pendientes','<i class="fas fa-arrow-right"></i> 1 cocina · 2 bar','text-muted')}
+      ${kpiCard('users','ki-green','14','Clientes Atendidos Hoy','<i class="fas fa-arrow-up text-success"></i> +3 vs ayer','text-success')}
+      ${kpiCard('clock','ki-blue','12min','Tiempo Prom. Servicio','<i class="fas fa-check text-success"></i> Meta: 15min','text-success')}
+    </div>
+
+    <div class="row g-3">
+      <!-- Mis mesas -->
+      <div class="col-lg-5">
+        <div class="section-card h-100">
+          <div class="section-header">
+            <h6><i class="fas fa-chair text-navy me-2"></i>Mis Mesas Ahora</h6>
+            <a href="mesas.html" class="btn btn-sm btn-outline-secondary">Mapa completo</a>
+    <a href="config-mesas.html" class="nav-link"><i class="fas fa-sliders-h"></i>Config. Mesas</a>
+          </div>
+          <div class="section-body">
+            ${[
+              {id:'Mesa 2', estado:'Ocupada', personas:4, min:35, pedidos:1, color:'mmo'},
+              {id:'Mesa 3', estado:'Ocupada', personas:2, min:18, pedidos:2, color:'mmo'},
+              {id:'Mesa 5', estado:'Ocupada', personas:6, min:52, pedidos:0, color:'mmo'},
+              {id:'VIP-B',  estado:'Reservada', personas:8, min:0,  pedidos:0, color:'mmr'},
+              {id:'Mesa 8', estado:'Libre',    personas:0, min:0,  pedidos:0, color:'mml'},
+              {id:'Mesa 9', estado:'Libre',    personas:0, min:0,  pedidos:0, color:'mml'},
+            ].map(m=>`
+            <div class="d-flex align-items-center gap-3 py-2 border-bottom">
+              <div class="mesa-mini ${m.color}" style="width:60px;height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center">
+                <div>${m.id}</div>
+                <div style="font-size:.65rem;font-weight:400">${m.estado}</div>
+              </div>
+              <div class="flex-grow-1 small">
+                ${m.personas>0 ? `<div><i class="fas fa-user-friends me-1 text-muted"></i>${m.personas} personas</div>` : '<div class="text-muted">Sin ocupantes</div>'}
+                ${m.min>0 ? `<div class="text-muted" style="font-size:.73rem"><i class="fas fa-clock me-1"></i>${m.min} min en mesa</div>` : ''}
+              </div>
+              ${m.pedidos>0 ? `<span class="badge bg-warning text-dark">${m.pedidos} pedido${m.pedidos>1?'s':''}</span>` : ''}
+              ${m.estado==='Libre' ? `<button class="btn btn-sm btn-outline-navy" style="font-size:.72rem" onclick="showToast('Mesa ${m.id} asignada','success')">Asignar</button>` : ''}
+            </div>`).join('')}
+          </div>
+        </div>
+      </div>
+
+      <!-- Pedidos a entregar + notas -->
+      <div class="col-lg-7">
+        <div class="section-card mb-3">
+          <div class="section-header">
+            <h6><i class="fas fa-shopping-bag text-warning me-2"></i>Pedidos para Entregar</h6>
+            <span class="badge bg-danger">3 listos</span>
+          </div>
+          <div class="section-body p-0">
+            ${[
+              {mesa:'Mesa 2',  items:['Avocado Toast Lounge x1','Coca-Cola x2'],   origen:'Cocina', listo:true},
+              {mesa:'Mesa 3',  items:['Passion Mojito x1','Aperol Spritz x1'],     origen:'Bar',    listo:true},
+              {mesa:'Mesa 5',  items:['Nordic Salmon Bowl x1','Fever Tree Tonic x2'], origen:'Cocina', listo:true},
+              {mesa:'Mesa 3',  items:['Fénix Signature Board x1'],                 origen:'Cocina', listo:false},
+            ].map(p=>`
+            <div class="d-flex align-items-start gap-3 px-3 py-2 border-bottom ${p.listo?'':'opacity-50'}">
+              <div>
+                <span class="badge ${p.origen==='Bar'?'bg-warning text-dark':'bg-primary'}" style="font-size:.65rem">${p.origen}</span>
+                <div class="fw-bold small mt-1">${p.mesa}</div>
+              </div>
+              <div class="flex-grow-1 small text-muted">${p.items.join(' · ')}</div>
+              ${p.listo
+                ? `<button class="btn btn-sm btn-success" style="font-size:.72rem;white-space:nowrap" onclick="this.closest('div.d-flex').remove();showToast('Entregado a ${p.mesa}','success')"><i class="fas fa-check me-1"></i>Entregar</button>`
+                : `<span class="badge bg-secondary">Preparando</span>`}
+            </div>`).join('')}
+          </div>
+        </div>
+
+        <!-- Mensajes -->
+        <div class="section-card">
+          <div class="section-header">
+            <h6><i class="fas fa-comments text-navy me-2"></i>Mensajes</h6>
+            <a href="mensajeria.html" class="btn btn-sm btn-outline-secondary">Ver todos</a>
+          </div>
+          <div class="section-body">
+            ${msgList([
+              {av:'DM',color:'#0d9488',name:'Diego (Bar)',time:'hace 15min',msg:'Mojito de Mesa 3 listo, retira cuando puedas.',badge:'success'},
+              {av:'RT',color:'#1F3864',name:'René (Admin)',time:'hace 45min',msg:'Priorizar atención mesa VIP-B, llegan a las 9pm.'},
+            ])}
+          </div>
+        </div>
+      </div>
+    </div>`,
+
+  /* ── COCINERO ─────────────────────────────────────────── */
+  cocinero: (s) => `
+    <div class="greeting-bar" style="background:linear-gradient(120deg,#7f1d1d 0%,#dc2626 100%)">
+      <div>
+        <div class="g-name">${hora()}, ${s.nombre.split(' ')[0]} 🍳</div>
+        <div class="g-sub">Turno activo · Cocina tapas · ${now12()}</div>
+      </div>
+      <span class="g-time" style="background:rgba(255,255,255,.15)"><i class="fas fa-fire me-1"></i>Cocina</span>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="quick-actions">
+      <a href="comandas.html" class="qa-btn" style="border-color:#dc2626;color:#dc2626"><i class="fas fa-receipt"></i>Ver Comandas</a>
+      <a href="inventario.html" class="qa-btn"><i class="fas fa-boxes"></i>Inventario</a>
+      <a href="proveedores.html" class="qa-btn"><i class="fas fa-truck"></i>Proveedores</a>
+      <a href="menu.html" class="qa-btn"><i class="fas fa-book-open"></i>Recetas</a>
+      <a href="mensajeria.html" class="qa-btn"><i class="fas fa-comments"></i>Mensajes</a>
+    </div>
+
+    <!-- KPIs -->
+    <div class="row g-3 mb-4">
+      ${kpiCard('fire','ki-red','6','Comandas Cocina Activas','<i class="fas fa-circle text-danger"></i> 2 urgentes','text-danger')}
+      ${kpiCard('check-circle','ki-green','23','Platos Completados Hoy','<i class="fas fa-thumbs-up text-success"></i> Buen ritmo','text-success')}
+      ${kpiCard('stopwatch','ki-gold','9min','Tiempo Prom. Preparación','<i class="fas fa-arrow-down text-success"></i> Meta: 12min','text-success')}
+      ${kpiCard('exclamation-triangle','ki-red','2','Stock Crítico Cocina','Burrata · Atún fresco','text-danger')}
+    </div>
+
+    <div class="row g-3">
+      <!-- Cola cocina -->
+      <div class="col-lg-6">
+        <div class="section-card h-100">
+          <div class="section-header">
+            <h6><i class="fas fa-fire text-danger me-2"></i>Cola Cocina — En Preparación</h6>
+            <span class="badge bg-danger">6 activas</span>
+          </div>
+          <div class="section-body p-0">
+            ${[
+              {mesa:'VIP-A', items:['Fénix Signature Board x1','Nordic Smoked Board x1'], min:15, urgente:true},
+              {mesa:'Mesa 2', items:['Avocado Toast Lounge x2'],                           min:8,  urgente:false},
+              {mesa:'Mesa 5', items:['Midnight Tuna Cones x1','Serrano Toast x2'],         min:12, urgente:true},
+              {mesa:'Mesa 7', items:['Nordic Salmon Bowl x2'],                             min:5,  urgente:false},
+              {mesa:'Barra',  items:['Croissant Lounge x1'],                               min:3,  urgente:false},
+              {mesa:'VIP-D',  items:['Fénix Signature Board x2','Bowl Mediterráneo x2'],  min:18, urgente:true},
+            ].map(c=>`
+            <div class="cmd-card mx-2 mb-2 ${c.urgente?'border-danger':''}">
+              <div class="cmd-card-header ${c.urgente?'':'cmd-header-cocina'}" style="${c.urgente?'background:#fee2e2;color:#dc2626':''}">
+                <span>${c.urgente?'🔴':''} <strong>${c.mesa}</strong></span>
+                <div class="d-flex align-items-center gap-1">
+                  <span class="timer-badge ${c.min<8?'':'ok'}">⏱ ${c.min}min</span>
+                  <button class="btn btn-xs" style="font-size:.68rem;padding:2px 7px;background:#22c55e;color:#fff;border:none;border-radius:6px" onclick="this.closest('.cmd-card').remove();showToast('${c.mesa} → listo ✓','success')">✓ Listo</button>
+                </div>
+              </div>
+              ${c.items.map(i=>`<div class="cmd-item"><span class="cmd-qty">${i.split('x')[1]?.trim()||1}</span>${i.split(' x')[0]}</div>`).join('')}
+            </div>`).join('')}
+          </div>
+        </div>
+      </div>
+
+      <!-- Stock crítico + Recetas rápidas -->
+      <div class="col-lg-6">
+        <div class="section-card mb-3">
+          <div class="section-header">
+            <h6><i class="fas fa-exclamation-circle text-danger me-2"></i>Ingredientes Críticos</h6>
+            <a href="inventario.html" class="btn btn-sm btn-outline-danger">Inventario</a>
+          </div>
+          <div class="section-body p-0">
+            ${[
+              {item:'Salmón ahumado',  stock:'80g',   min:'400g', recetas:'Nordic Salmon Toast / Nordic Smoked Board'},
+              {item:'Palta / Avocado', stock:'2 un',  min:'8 un', recetas:'Avocado Toast Lounge / Green Avocado Bowl'},
+              {item:'Masa madre',      stock:'200g',  min:'600g', recetas:'Todos los Toasts'},
+              {item:'Queso crema',     stock:'150g',  min:'400g', recetas:'Croissant Lounge / Ole Croissant Lounge'},
+            ].map(r=>`
+            <div class="px-3 py-2 border-bottom">
+              <div class="d-flex align-items-center gap-2">
+                <i class="fas fa-circle-dot text-danger" style="font-size:.6rem"></i>
+                <strong class="small">${r.item}</strong>
+                <span class="badge bg-danger ms-auto">${r.stock}</span>
+              </div>
+              <div class="text-muted" style="font-size:.73rem;padding-left:14px">Mínimo: ${r.min} · Afecta: ${r.recetas}</div>
+            </div>`).join('')}
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="section-header">
+            <h6><i class="fas fa-book text-navy me-2"></i>Recetas en Orden Hoy</h6>
+            <a href="inventario.html" class="btn btn-sm btn-outline-secondary">Ver costeo</a>
+          </div>
+          <div class="section-body p-0">
+            ${[
+              {plato:'Avocado Toast Lounge',   cant:12, tiempo:'8min'},
+              {plato:'Fénix Signature Board',  cant:8,  tiempo:'10min'},
+              {plato:'Nordic Salmon Bowl',     cant:7,  tiempo:'12min'},
+              {plato:'Midnight Tuna Cones',    cant:5,  tiempo:'6min'},
+            ].map(r=>`
+            <div class="d-flex align-items-center gap-3 px-3 py-2 border-bottom">
+              <div class="small fw-semibold flex-grow-1">${r.plato}</div>
+              <span class="badge bg-navy" style="font-size:.68rem">${r.cant} pedidos</span>
+              <span class="text-muted" style="font-size:.72rem"><i class="fas fa-clock me-1"></i>${r.tiempo}</span>
+            </div>`).join('')}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mensajes -->
+    <div class="row g-3 mt-1">
+      <div class="col-12">
+        <div class="section-card">
+          <div class="section-header">
+            <h6><i class="fas fa-comments text-navy me-2"></i>Mensajes</h6>
+            <a href="mensajeria.html" class="btn btn-sm btn-outline-secondary">Ver todos</a>
+          </div>
+          <div class="section-body">
+            ${msgList([
+              {av:'AP',color:'#d97706',name:'Ana (Mesero)',time:'hace 5min',msg:'Mesa VIP-A pregunta si hay opción vegetariana en las tapas.',badge:'warning'},
+              {av:'RT',color:'#1F3864',name:'René (Admin)',time:'hace 1h',msg:'Pedir urgente: Burrata y atún al proveedor para mañana.'},
+            ])}
+          </div>
+        </div>
+      </div>
+    </div>`,
+
+  /* ── HOST ─────────────────────────────────────────────── */
+  host: (s) => `
+    <div class="greeting-bar" style="background:linear-gradient(120deg,#4c1d95 0%,#9333ea 100%)">
+      <div>
+        <div class="g-name">${hora()}, ${s.nombre.split(' ')[0]} 🎟️</div>
+        <div class="g-sub">Control de acceso y reservas · ${now12()}</div>
+      </div>
+      <span class="g-time" style="background:rgba(255,255,255,.15)"><i class="fas fa-door-open me-1"></i>Host</span>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="quick-actions">
+      <a href="mesas.html" class="qa-btn" style="border-color:#9333ea;color:#9333ea"><i class="fas fa-chair"></i>Mapa de Mesas</a>
+    <a href="config-mesas.html" class="nav-link"><i class="fas fa-sliders-h"></i>Config. Mesas</a>
+      <a href="clientes.html" class="qa-btn"><i class="fas fa-address-book"></i>Clientes</a>
+      <a href="descuentos.html" class="qa-btn"><i class="fas fa-tags"></i>Descuentos</a>
+      <a href="reportes.html" class="qa-btn"><i class="fas fa-chart-bar"></i>Reportes</a>
+      <a href="mensajeria.html" class="qa-btn"><i class="fas fa-comments"></i>Mensajes</a>
+    </div>
+
+    <!-- KPIs -->
+    <div class="row g-3 mb-4">
+      ${kpiCard('chair','ki-green','8','Mesas Disponibles','De 14 totales · 57% libre','text-muted')}
+      ${kpiCard('calendar-check','ki-purple','5','Reservas Esta Noche','<i class="fas fa-user-tie text-purple"></i> 2 VIP','text-muted')}
+      ${kpiCard('users','ki-gold','32','Clientes en Sala','Capacidad: 60 · 53%','text-muted')}
+      ${kpiCard('list-alt','ki-blue','3','Lista de Espera','Tiempo est. 20 min','text-muted')}
+    </div>
+
+    <div class="row g-3">
+      <!-- Mapa mesas resumido -->
+      <div class="col-lg-5">
+        <div class="section-card h-100">
+          <div class="section-header">
+            <h6><i class="fas fa-map text-navy me-2"></i>Estado del Salón</h6>
+            <a href="mesas.html" class="btn btn-sm btn-outline-secondary">Mapa completo</a>
+    <a href="config-mesas.html" class="nav-link"><i class="fas fa-sliders-h"></i>Config. Mesas</a>
+          </div>
+          <div class="section-body">
+            <div class="mesa-mini-grid mb-3">
+              ${[
+                {id:'VIP A',estado:'mmo'},{id:'VIP B',estado:'mmr'},
+                {id:'VIP C',estado:'mml'},{id:'VIP D',estado:'mmo'},
+                {id:'Mesa 1',estado:'mmo'},{id:'Mesa 2',estado:'mml'},
+                {id:'Mesa 3',estado:'mmo'},{id:'Mesa 4',estado:'mml'},
+                {id:'Mesa 5',estado:'mml'},{id:'Mesa 6',estado:'mmr'},
+                {id:'Mesa 7',estado:'mml'},{id:'Mesa 8',estado:'mmo'},
+                {id:'Mesa 9',estado:'mml'},{id:'Mesa 10',estado:'mml'},
+              ].map(m=>`<div class="mesa-mini ${m.estado}" onclick="showToast('${m.id} seleccionada','info')">${m.id}</div>`).join('')}
+            </div>
+            <div class="d-flex gap-3 justify-content-center" style="font-size:.75rem">
+              <span><span class="badge" style="background:#dcfce7;color:#16a34a">●</span> Libre (8)</span>
+              <span><span class="badge" style="background:#fee2e2;color:#dc2626">●</span> Ocupada (4)</span>
+              <span><span class="badge" style="background:#fef9c3;color:#854d0e">●</span> Reservada (2)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reservas + Lista espera -->
+      <div class="col-lg-7">
+        <div class="section-card mb-3">
+          <div class="section-header">
+            <h6><i class="fas fa-calendar-check" style="color:#9333ea"></i> Reservas Esta Noche</h6>
+          </div>
+          <div class="section-body p-0">
+            ${[
+              {hora:'20:00', nombre:'Smith, James',       pax:4, mesa:'VIP-A', tipo:'VIP',     estado:'Confirmada'},
+              {hora:'20:30', nombre:'Rodríguez, Carlos',  pax:2, mesa:'Mesa 4', tipo:'Regular', estado:'Confirmada'},
+              {hora:'21:00', nombre:'Chen, Li',           pax:6, mesa:'VIP-C', tipo:'VIP',     estado:'Pendiente'},
+              {hora:'21:30', nombre:'González, Marta',    pax:3, mesa:'Mesa 7', tipo:'Regular', estado:'Confirmada'},
+              {hora:'22:00', nombre:'Patel, Raj',         pax:8, mesa:'VIP-B', tipo:'VIP',     estado:'Confirmada'},
+            ].map(r=>`
+            <div class="res-item px-3">
+              <div class="res-time">${r.hora}</div>
+              <div class="res-vip-dot" style="background:${r.tipo==='VIP'?'#9333ea':'#9ca3af'}"></div>
+              <div class="flex-grow-1 small">
+                <strong>${r.nombre}</strong>
+                <div class="text-muted" style="font-size:.73rem">${r.pax} personas · ${r.mesa}</div>
+              </div>
+              <span class="badge ${r.estado==='Confirmada'?'bg-success':'bg-warning text-dark'}" style="font-size:.65rem">${r.estado}</span>
+              <button class="btn btn-sm btn-outline-navy ms-1" style="font-size:.68rem;padding:2px 8px" onclick="showToast('${r.nombre} recibido/a ✓','success')">Check-in</button>
+            </div>`).join('')}
+          </div>
+        </div>
+
+        <!-- Lista de espera + clientes VIP -->
+        <div class="row g-3">
+          <div class="col-6">
+            <div class="section-card">
+              <div class="section-header"><h6 style="font-size:.82rem"><i class="fas fa-hourglass-half text-warning me-2"></i>Lista de Espera</h6></div>
+              <div class="section-body p-0">
+                ${[
+                  {nombre:'Williams',pax:2,espera:'5 min'},
+                  {nombre:'Torres',  pax:4,espera:'15 min'},
+                  {nombre:'Kim',     pax:3,espera:'20 min'},
+                ].map((e,i)=>`
+                <div class="d-flex align-items-center gap-2 px-2 py-2 border-bottom">
+                  <span class="badge bg-secondary rounded-pill">${i+1}</span>
+                  <div class="flex-grow-1 small"><strong>${e.nombre}</strong> · ${e.pax} pers.</div>
+                  <span class="text-muted" style="font-size:.72rem">${e.espera}</span>
+                </div>`).join('')}
+              </div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="section-card">
+              <div class="section-header"><h6 style="font-size:.82rem"><i class="fas fa-star text-warning me-2"></i>VIP Esta Noche</h6></div>
+              <div class="section-body p-0">
+                ${[
+                  {nombre:'James Smith',    cat:'Platinum', nota:'Prefiere zona tranquila'},
+                  {nombre:'Li Chen',        cat:'Gold',     nota:'Alergia al gluten'},
+                  {nombre:'Raj Patel',      cat:'Gold',     nota:'Celebra cumpleaños'},
+                ].map(v=>`
+                <div class="px-2 py-2 border-bottom small">
+                  <div class="fw-semibold">${v.nombre} <span class="badge bg-warning text-dark" style="font-size:.6rem">${v.cat}</span></div>
+                  <div class="text-muted" style="font-size:.72rem"><i class="fas fa-info-circle me-1"></i>${v.nota}</div>
+                </div>`).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>`,
+};
+
+/* ═══════════════════════════════════════════════════════════
+   ADMIN / MANAGER DASHBOARD — CONECTADO A API REAL
+═══════════════════════════════════════════════════════════ */
+async function buildAdminDash(s) {
+  const isManager = s.rol === 'manager';
+
+  // ── 1. Fetch de todas las APIs en paralelo ────────────────
+  const [etapasRes, mesasRes, comandasRes, finHoyRes, tareasRes, invRes] =
+    await Promise.allSettled([
+      FenixAPI.get('etapas.php'),
+      FenixAPI.get('mesas.php?resumen=1'),
+      FenixAPI.get('comandas.php'),
+      FenixAPI.get('finanzas.php?tipo=resumen_hoy'),
+      FenixAPI.get('tareas.php?estado=pendiente'),
+      FenixAPI.get('inventario.php'),
+    ]);
+
+  // ── 2. Extracción segura con fallbacks ────────────────────
+  const etapas  = (etapasRes.value?.ok)   ? etapasRes.value.data   : [];
+  const mesas   = (mesasRes.value?.ok)    ? mesasRes.value.data    : {libres:0,ocupadas:0,reservadas:0,total:0};
+  const cmdList = (comandasRes.value?.ok) ? comandasRes.value.data : [];
+  const finHoy  = (finHoyRes.value?.ok)   ? finHoyRes.value.data   : {ingresos_hoy:0,egresos_hoy:0,comandas_cobradas:0};
+  const tareas  = (tareasRes.value?.ok)   ? tareasRes.value.data   : [];
+  const inv     = (invRes.value?.ok)      ? invRes.value.data      : [];
+
+  // ── 3. Procesamiento de datos ─────────────────────────────
+  const cmdActivas = cmdList.filter(c => ['abierta','enviada_cocina'].includes(c.estado));
+  const cmdListas  = cmdList.filter(c => c.estado === 'lista');
+  const stockBajo  = inv.filter(i => Number(i.stock_actual) <= Number(i.stock_minimo));
+  const priOrd     = {urgente:0, alta:1, media:2, baja:3};
+  const tareasAlerta = tareas
+    .filter(t => t.estado !== 'completada')
+    .sort((a,b) => (priOrd[a.prioridad]??2) - (priOrd[b.prioridad]??2))
+    .slice(0, 4);
+
+  // ── 4. HTML — Fases del proyecto desde API ────────────────
+  const etapasHTML = etapas.length
+    ? etapas.map((e, i) => {
+        const done   = e.estado === 'completada';
+        const active = ['en_curso','en_proceso','activa'].includes(e.estado);
+        const pct    = e.progreso_real ?? e.progreso ?? 0;
+        return `
+        <div class="tl-item">
+          <div class="tl-dot ${done?'done':active?'active':''}"></div>
+          <div class="flex-grow-1">
+            <div class="small fw-semibold">Fase ${i+1} — ${e.nombre}
+              ${active ? `<span class="badge bg-warning text-dark ms-1" style="font-size:.6rem">En curso</span>` : ''}
+              ${done   ? `<span class="badge bg-success ms-1" style="font-size:.6rem">✓</span>` : ''}
+            </div>
+            <div class="text-muted" style="font-size:.73rem">${e.responsable||'Sin asignar'}</div>
+            ${active && pct > 0 ? `<div class="progress mt-1" style="height:4px"><div class="progress-bar bg-warning" style="width:${pct}%"></div></div>` : ''}
+          </div>
+        </div>`;
+      }).join('')
+    : `<p class="text-muted small px-3 py-2 mt-2">Sin etapas registradas.</p>`;
+
+  // ── 5. HTML — Alertas desde tareas reales ─────────────────
+  const priConfig = {
+    urgente: {icon:'exclamation-circle',  color:'danger',    bc:'danger',    label:'Urgente'},
+    alta:    {icon:'exclamation-triangle',color:'warning',   bc:'warning',   label:'Alta'},
+    media:   {icon:'info-circle',         color:'primary',   bc:'primary',   label:'Media'},
+    baja:    {icon:'minus-circle',        color:'secondary', bc:'secondary', label:'Baja'},
+  };
+  const alertasHTML = tareasAlerta.length
+    ? tareasAlerta.map(t => {
+        const cfg = priConfig[t.prioridad] || priConfig.media;
+        const subtitulo = t.etapa_nombre ? `Etapa: ${t.etapa_nombre}` : (t.categoria||'Sin categoría');
+        return `
+        <div class="d-flex align-items-center gap-3 px-3 py-3 border-bottom">
+          <i class="fas fa-${cfg.icon} text-${cfg.color}"></i>
+          <div class="flex-grow-1 small">
+            <strong>${t.descripcion}</strong>
+            <br><span class="text-muted">${subtitulo}</span>
+          </div>
+          <span class="badge bg-${cfg.bc} ${cfg.bc==='warning'?'text-dark':''}">${cfg.label}</span>
+        </div>`;
+      }).join('')
+    : `<div class="d-flex align-items-center gap-2 px-3 py-4 text-success">
+         <i class="fas fa-check-circle fa-lg"></i>
+         <span class="small fw-semibold">Sin tareas urgentes pendientes</span>
+       </div>`;
+
+  // ── 6. HTML — Stock crítico (badge en KPI) ────────────────
+  const stockBadge = stockBajo.length > 0
+    ? `<i class="fas fa-exclamation-triangle text-warning me-1"></i> ${stockBajo.length} ítem${stockBajo.length>1?'s':''} bajo mínimo`
+    : `<i class="fas fa-check-circle text-success me-1"></i> Stock OK`;
+
+  // ── 7. Indicador de conexión API ──────────────────────────
+  const apiOk = etapasRes.value?.ok || mesasRes.value?.ok;
+  const apiIndicator = apiOk
+    ? `<span class="badge bg-success ms-2" style="font-size:.65rem"><i class="fas fa-wifi me-1"></i>En vivo</span>`
+    : `<span class="badge bg-warning text-dark ms-2" style="font-size:.65rem"><i class="fas fa-plug me-1"></i>Sin datos BD</span>`;
+
+  return `
+    <div class="greeting-bar">
+      <div>
+        <div class="g-name">${hora()}, ${s.nombre.split(' ')[0]} ${isManager?'💼':'👑'} ${apiIndicator}</div>
+        <div class="g-sub">${isManager?'Manager General':'Asesor Matriz'} · Fénix Coffee &amp; Lounge · ${now12()}</div>
+      </div>
+      <div class="d-flex gap-2 align-items-center">
+        <span class="g-time"><i class="fas fa-${isManager?'briefcase':'crown'} me-1"></i>${isManager?'Manager':'Admin'}</span>
+        <button class="btn btn-sm" style="background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3);font-size:.75rem"
+          onclick="location.reload()" title="Actualizar datos">
+          <i class="fas fa-sync-alt"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Alerta construcción (dinámica desde etapas) -->
+    ${etapas.some(e => ['en_curso','en_proceso','activa'].includes(e.estado)) ? `
+    <div class="alert alert-warning alert-dismissible d-flex align-items-center gap-2 mb-4" role="alert">
+      <i class="fas fa-hard-hat fa-lg"></i>
+      <div><strong>Proyecto en construcción</strong> · Etapa activa: <strong>${etapas.find(e=>['en_curso','en_proceso','activa'].includes(e.estado))?.nombre||'—'}</strong> · Apertura estimada: <strong>Jun–Jul 2026</strong></div>
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>` : ''}
+
+    <!-- KPIs operativos + proyecto -->
+    <div class="row g-3 mb-4">
+      ${kpiCard('cash-register','ki-navy',
+        finHoy.ingresos_hoy > 0 ? '$'+Number(finHoy.ingresos_hoy).toLocaleString('es-CL') : '$0',
+        'Ingresos Hoy',
+        finHoy.comandas_cobradas > 0
+          ? `<i class="fas fa-receipt text-navy me-1"></i>${finHoy.comandas_cobradas} comanda${finHoy.comandas_cobradas>1?'s':''} cobrada${finHoy.comandas_cobradas>1?'s':''}`
+          : 'Sin ventas registradas hoy',
+        'text-muted')}
+      ${kpiCard('receipt','ki-gold',
+        cmdActivas.length,
+        'Comandas Activas',
+        cmdListas.length > 0
+          ? `<i class="fas fa-bell text-warning me-1"></i>${cmdListas.length} lista${cmdListas.length>1?'s':''} para entregar`
+          : 'Sin comandas en espera',
+        'text-warning')}
+      ${kpiCard('chair','ki-green',
+        mesas.libres ?? 0,
+        'Mesas Libres',
+        `${mesas.ocupadas??0} ocupada${(mesas.ocupadas??0)!==1?'s':''} · ${mesas.reservadas??0} reservada${(mesas.reservadas??0)!==1?'s':''}`,
+        'text-muted')}
+      ${kpiCard('boxes','ki-red',
+        stockBajo.length,
+        'Ítems Stock Bajo',
+        stockBadge,
+        stockBajo.length > 0 ? 'text-danger' : 'text-success')}
+    </div>
+
+    <div class="row g-3 mb-4">
+      <!-- Fases del proyecto — desde API etapas -->
+      <div class="col-lg-5">
+        <div class="section-card h-100">
+          <div class="section-header">
+            <h6><i class="fas fa-tasks text-navy me-2"></i>Fases del Proyecto
+              <small class="text-muted fw-normal">(${etapas.length} etapas)</small>
+            </h6>
+            <a href="etapas.html" class="btn btn-sm btn-outline-secondary">Ver detalle</a>
+          </div>
+          <div class="section-body p-0">
+            <div class="mini-timeline px-3 py-2">${etapasHTML}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- P&L Proyectado + widgets mesas/comandas en vivo -->
+      <div class="col-lg-7">
+        <div class="section-card mb-3">
+          <div class="section-header">
+            <h6><i class="fas fa-chart-area text-navy me-2"></i>P&L Proyectado — Ramp-up Año 1</h6>
+            <span class="badge bg-light text-muted border" style="font-size:.65rem">Proyección</span>
+          </div>
+          <div class="section-body"><canvas id="chartPL" height="130"></canvas></div>
+        </div>
+        <div class="row g-3">
+          <!-- Mesas en tiempo real -->
+          <div class="col-6">
+            <div class="section-card">
+              <div class="section-body text-center py-3">
+                <div class="text-muted small mb-2 fw-semibold">Mesas ahora</div>
+                <div class="d-flex justify-content-center gap-3">
+                  <div>
+                    <span style="font-size:1.6rem;font-weight:800;color:#28a745">${mesas.libres??'—'}</span>
+                    <div class="small text-muted">Libres</div>
+                  </div>
+                  <div>
+                    <span style="font-size:1.6rem;font-weight:800;color:#dc3545">${mesas.ocupadas??'—'}</span>
+                    <div class="small text-muted">Ocupadas</div>
+                  </div>
+                  <div>
+                    <span style="font-size:1.6rem;font-weight:800;color:#ffc107">${mesas.reservadas??'—'}</span>
+                    <div class="small text-muted">Reservadas</div>
+                  </div>
+                </div>
+                <a href="mesas.html" class="btn btn-sm btn-navy mt-2 w-100">Ver mapa</a>
+    <a href="config-mesas.html" class="nav-link"><i class="fas fa-sliders-h"></i>Config. Mesas</a>
+              </div>
+            </div>
+          </div>
+          <!-- Comandas en tiempo real -->
+          <div class="col-6">
+            <div class="section-card">
+              <div class="section-body text-center py-3">
+                <div class="text-muted small mb-2 fw-semibold">Comandas activas</div>
+                <div class="d-flex justify-content-center gap-3">
+                  <div>
+                    <span style="font-size:1.6rem;font-weight:800;color:var(--navy)">${cmdActivas.length}</span>
+                    <div class="small text-muted">Activas</div>
+                  </div>
+                  <div>
+                    <span style="font-size:1.6rem;font-weight:800;color:var(--gold)">${cmdListas.length}</span>
+                    <div class="small text-muted">Listas</div>
+                  </div>
+                  <div>
+                    <span style="font-size:1.6rem;font-weight:800;color:#28a745">${finHoy.comandas_cobradas??0}</span>
+                    <div class="small text-muted">Cobradas</div>
+                  </div>
+                </div>
+                <a href="comandas.html" class="btn btn-sm btn-gold mt-2 w-100">Ver comandas</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Alertas (tareas reales) + Mensajes -->
+    <div class="row g-3">
+      <div class="col-lg-6">
+        <div class="section-card">
+          <div class="section-header">
+            <h6><i class="fas fa-exclamation-triangle text-warning me-2"></i>Alertas &amp; Pendientes
+              ${tareasAlerta.length > 0 ? `<span class="badge bg-danger rounded-pill ms-1">${tareasAlerta.length}</span>` : ''}
+            </h6>
+            <a href="tareas.html" class="btn btn-sm btn-outline-secondary">Ver tareas</a>
+          </div>
+          <div class="section-body p-0">${alertasHTML}</div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="section-card">
+          <div class="section-header">
+            <h6><i class="fas fa-comments text-navy me-2"></i>Mensajes Recientes</h6>
+            <a href="mensajeria.html" class="btn btn-sm btn-outline-secondary">Ver todos</a>
+          </div>
+          <div class="section-body">
+            ${msgList([
+              {av:'LN',color:'#2E5D9E',name:'Leonardo (Constructor)',time:'hace 1h',msg:'El piso del área VIP quedará listo el viernes.',badge:'success'},
+              {av:'DM',color:'#0d9488',name:'Diego (Bartender)',time:'hace 3h',msg:'¿Confirmamos el pedido de Aperol para la próxima semana?'},
+              {av:'MG',color:'#dc2626',name:'María (Chef)',time:'hace 5h',msg:'Falta reponer stock de burrata y atún fresco.',badge:'warning',count:2},
+            ])}
+            <div class="text-center mt-2">
+              <small class="text-muted"><i class="fas fa-info-circle me-1"></i>Mensajería en tiempo real próximamente</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   CHECKLIST DE TURNO — POR ROL
+═══════════════════════════════════════════════════════════ */
+
+const TURNO_CFG = {
+  am:         { label:'Turno AM',     icon:'sun',          color:'#f59e0b', horas:'6:00 — 14:00' },
+  transicion: { label:'Transición',   icon:'exchange-alt', color:'#6366f1', horas:'14:00 — 17:00' },
+  pm:         { label:'Turno PM',     icon:'moon',         color:'#1F3864', horas:'17:00 — 1:00' },
+  cierre:     { label:'Cierre',       icon:'door-closed',  color:'#dc2626', horas:'1:00 — 6:00' },
+};
+
+const CHECKLISTS = {
+  admin: {
+    am: [
+      'Revisar libro de novedades del turno anterior',
+      'Verificar apertura y saldo de caja chica',
+      'Confirmar asistencia completa del equipo',
+      'Revisar stock crítico de barra y cocina',
+      'Confirmar reservas y eventos del día',
+      'Briefing de apertura con todo el equipo',
+      'Verificar limpieza general del local',
+    ],
+    transicion: [
+      'Recibir reporte completo del turno AM',
+      'Confirmar llegada del equipo PM',
+      'Revisar niveles de stock para servicio nocturno',
+      'Verificar reservas VIP de la noche',
+      'Briefing PM con barra y cocina',
+    ],
+    pm: [
+      'Supervisar apertura del salón',
+      'Verificar mise en place de barra y cocina',
+      'Monitorear flujo de comandas activas',
+      'Revisar satisfacción de clientes en sala',
+      'Control de ventas en tiempo real',
+      'Coordinar equipo para eventos especiales',
+    ],
+    cierre: [
+      'Cuadrar caja y ventas totales del día',
+      'Revisar y cerrar todas las comandas activas',
+      'Verificar inventario de cierre con equipo',
+      'Completar libro de novedades del turno',
+      'Asegurar limpieza y orden del local',
+      'Asignar tareas pendientes para el próximo turno',
+    ],
+  },
+  bartender: {
+    am: [
+      'Revisar inventario de botellas y faltantes',
+      'Preparar mise en place: garnish, frutas, hierbas',
+      'Verificar limpieza de toda la cristalería',
+      'Preparar hielo y verificar máquina de hielo',
+      'Revisar carta de cócteles vigente',
+      'Limpiar y organizar barra completamente',
+    ],
+    transicion: [
+      'Traspaso de turno al bartender PM',
+      'Informar stock crítico al equipo de noche',
+      'Dejar mise en place completo para turno PM',
+    ],
+    pm: [
+      'Verificar stock completo para servicio nocturno',
+      'Pre-batching de cócteles de alta demanda',
+      'Reponer garnish e insumos faltantes',
+      'Revisar herramientas de coctelería',
+      'Confirmar cristalería limpia y disponible',
+      'Activar modo servicio — barra lista para abrir',
+    ],
+    cierre: [
+      'Inventario de licores (anotar consumo real)',
+      'Guardar botellas abiertas correctamente',
+      'Limpiar y sanitizar barra completa',
+      'Lavar y guardar toda la cristalería',
+      'Desechar hielo sobrante y limpiar máquina',
+      'Cuadrar y cerrar caja del bar',
+    ],
+  },
+  cocinero: {
+    am: [
+      'Verificar mise en place de todas las estaciones',
+      'Revisar ingredientes refrigerados (frescura)',
+      'Preparar bases, salsas y fondos del día',
+      'Verificar máquina de café y stock de leche',
+      'Revisar y reportar stock de insumos críticos',
+      'Limpiar y organizar área de trabajo',
+    ],
+    transicion: [
+      'Traspaso de producción al turno PM',
+      'Informar insumos faltantes a administración',
+      'Dejar pre-preparaciones listas para turno noche',
+    ],
+    pm: [
+      'Repasar demanda prevista de platos para la noche',
+      'Reponer insumos faltantes desde bodega',
+      'Confirmar mise en place completo para noche',
+      'Verificar temperatura de refrigeradores',
+      'Briefing con meseros sobre especialidades del día',
+    ],
+    cierre: [
+      'Guardar todos los insumos correctamente',
+      'Limpiar parrilla, planchas y superficies',
+      'Sanitizar todas las estaciones de trabajo',
+      'Revisar y asegurar refrigeradores bien cerrados',
+      'Completar hoja de producción del día',
+    ],
+  },
+  mesero: {
+    am: [
+      'Montar mesas (manteles, cubiertos, vasos)',
+      'Verificar menús actualizados y limpios',
+      'Verificar limpieza de baños',
+      'Asistir al briefing de cocina (especiales del día)',
+      'Activar sistema de comandas',
+    ],
+    transicion: [
+      'Repasar reservas VIP asignadas para la noche',
+      'Actualizar conocimiento de carta especial PM',
+      'Verificar estado y limpieza de mesas asignadas',
+    ],
+    pm: [
+      'Confirmar asignación de mesas del turno',
+      'Revisar reservas VIP asignadas',
+      'Verificar baños limpios antes de apertura',
+      'Coordinar con host la lista de espera',
+      'Revisar baños cada 30 min durante el servicio',
+    ],
+    cierre: [
+      'Desmontar y limpiar todas las mesas',
+      'Barrer y limpiar sala completa',
+      'Reportar novedades de clientes al administrador',
+      'Verificar cierre de todas las comandas',
+      'Guardar menús y materiales',
+    ],
+  },
+  host: {
+    am: [
+      'Revisar lista de reservas del día en el sistema',
+      'Activar sistema de lista de espera',
+      'Confirmar disposición de mesas con administración',
+      'Verificar presentación del área de entrada',
+      'Preparar materiales de bienvenida para el día',
+    ],
+    transicion: [
+      'Actualizar listado de reservas para turno PM',
+      'Preparar notas de clientes VIP especiales',
+      'Coordinar con admin disposición especial de mesas',
+    ],
+    pm: [
+      'Verificar reservas VIP confirmadas para la noche',
+      'Confirmar check-in de reservas a medida que llegan',
+      'Actualizar estado de mesas en tiempo real',
+      'Gestionar lista de espera activa',
+      'Coordinar bienvenida especial para clientes VIP',
+    ],
+    cierre: [
+      'Cerrar sistema de reservas del día',
+      'Reportar asistencia real vs. reservas comprometidas',
+      'Archivar notas especiales de clientes VIP',
+      'Preparar reporte de ocupación para administración',
+    ],
+  },
+};
+
+function getTurno() {
+  const h = new Date().getHours();
+  if (h >= 1 && h < 6) return 'cierre';
+  if (h >= 6 && h < 14) return 'am';
+  if (h >= 14 && h < 17) return 'transicion';
+  return 'pm';
+}
+
+function getChecklistKey(rol, turno) {
+  const d = new Date().toISOString().split('T')[0];
+  return `fenix_cl_${d}_${turno}_${rol}`;
+}
+
+function buildChecklistWidget(rol) {
+  const turno   = getTurno();
+  const cfg     = TURNO_CFG[turno];
+  const rolKey  = (rol === 'manager') ? 'admin' : (rol || 'admin');
+  const items   = (CHECKLISTS[rolKey] || CHECKLISTS.admin)[turno] || [];
+  const key     = getChecklistKey(rol, turno);
+  const saved   = JSON.parse(localStorage.getItem(key) || '{}');
+  const done    = items.filter((_, i) => saved[i]).length;
+  const pct     = items.length ? Math.round((done / items.length) * 100) : 0;
+  const allDone = done === items.length && items.length > 0;
+
+  const itemsHTML = items.map((task, i) => `
+    <div class="cl-item ${saved[i] ? 'cl-done' : ''}" data-cl-index="${i}" onclick="clToggle(${i})">
+      <div class="cl-check ${saved[i] ? 'cl-checked' : ''}">
+        ${saved[i] ? '<i class="fas fa-check"></i>' : ''}
+      </div>
+      <span class="cl-text">${task}</span>
+    </div>`).join('');
+
+  return `
+  <div class="section-card mb-4" id="checklistWidget" style="border-left:4px solid ${cfg.color}">
+    <div class="section-header" onclick="toggleChecklistBody()">
+      <h6 style="color:${cfg.color};margin:0">
+        <i class="fas fa-${cfg.icon} me-2"></i>
+        Checklist ${cfg.label}
+        <small class="fw-normal ms-1" style="font-size:.72rem;color:#9ca3af">${cfg.horas}</small>
+        ${allDone ? '<span class="badge bg-success ms-2" style="font-size:.63rem">✓ Completado</span>' : ''}
+      </h6>
+      <div class="d-flex align-items-center gap-2">
+        <span class="small fw-semibold" style="color:#9ca3af" id="clCounter">${done}/${items.length}</span>
+        <i class="fas fa-chevron-down text-muted" id="clChevron" style="transition:transform .2s"></i>
+      </div>
+    </div>
+    <div id="clBody">
+      <div class="px-3 pt-2 pb-1">
+        <div class="progress" style="height:6px;border-radius:3px">
+          <div class="progress-bar" id="clProgressBar"
+               style="width:${pct}%;background:${allDone ? '#22c55e' : cfg.color};transition:width .4s ease">
+          </div>
+        </div>
+        <div class="d-flex justify-content-between mt-1" style="font-size:.72rem;color:#9ca3af">
+          <span id="clPct">${pct}% completado</span>
+          <button class="btn btn-link p-0" style="font-size:.72rem;color:#9ca3af;text-decoration:none"
+                  onclick="event.stopPropagation();clReset()">
+            <i class="fas fa-undo me-1"></i>Reiniciar
+          </button>
+        </div>
+      </div>
+      <div class="cl-list px-2 pb-2">${itemsHTML}</div>
+    </div>
+  </div>`;
+}
+
+function initChecklistEvents() {
+  const session = FenixSession.get();
+  const rol     = session?.rol || 'admin';
+  const turno   = getTurno();
+  const cfg     = TURNO_CFG[turno];
+  const rolKey  = (rol === 'manager') ? 'admin' : rol;
+  const items   = (CHECKLISTS[rolKey] || CHECKLISTS.admin)[turno] || [];
+  const key     = getChecklistKey(rol, turno);
+
+  window.clToggle = function(idx) {
+    const saved = JSON.parse(localStorage.getItem(key) || '{}');
+    saved[idx]  = !saved[idx];
+    localStorage.setItem(key, JSON.stringify(saved));
+
+    // Actualizar ítem visual
+    const itemEl  = document.querySelector(`[data-cl-index="${idx}"]`);
+    const checkEl = itemEl?.querySelector('.cl-check');
+    if (itemEl)  itemEl.classList.toggle('cl-done', !!saved[idx]);
+    if (checkEl) {
+      checkEl.classList.toggle('cl-checked', !!saved[idx]);
+      checkEl.innerHTML = saved[idx] ? '<i class="fas fa-check"></i>' : '';
+    }
+
+    // Recalcular progreso
+    const done    = items.filter((_, i) => saved[i]).length;
+    const pct     = Math.round((done / items.length) * 100);
+    const allDone = done === items.length;
+    const bar     = document.getElementById('clProgressBar');
+    if (bar) { bar.style.width = pct + '%'; bar.style.background = allDone ? '#22c55e' : cfg.color; }
+    const counter = document.getElementById('clCounter');
+    if (counter) counter.textContent = `${done}/${items.length}`;
+    const pctEl = document.getElementById('clPct');
+    if (pctEl) pctEl.textContent = `${pct}% completado`;
+    if (allDone) showToast('¡Checklist de turno completado! 🎉', 'success');
+  };
+
+  window.clReset = function() {
+    localStorage.removeItem(key);
+    const widget = document.getElementById('checklistWidget');
+    if (widget) {
+      widget.outerHTML = buildChecklistWidget(rol);
+      initChecklistEvents();
+    }
+  };
+
+  window.toggleChecklistBody = function() {
+    const body    = document.getElementById('clBody');
+    const chevron = document.getElementById('clChevron');
+    if (!body) return;
+    const hidden = body.style.display === 'none';
+    body.style.display = hidden ? '' : 'none';
+    if (chevron) chevron.style.transform = hidden ? '' : 'rotate(-90deg)';
+  };
+}
+
+/* ═══════════════════════════════════════════════════════════
+   RENDER DASHBOARD — ASYNC
+═══════════════════════════════════════════════════════════ */
+document.addEventListener('DOMContentLoaded', async () => {
+  const session = FenixSession.get();
+  const rol     = session?.rol || 'admin';
+
+  // Actualizar título topbar
+  const titles = {
+    admin:     '👑 Dashboard Admin',
+    manager:   '💼 Dashboard Manager',
+    bartender: '🍸 Mi Turno — Bar',
+    mesero:    '🛎️ Mi Turno — Sala',
+    cocinero:  '🍳 Mi Turno — Cocina',
+    host:      '🎟️ Control de Acceso',
+  };
+  document.getElementById('dashTitle').textContent = titles[rol] || 'Dashboard';
+
+  const topbarAv = document.getElementById('topbarAvatar');
+  if (session && topbarAv) topbarAv.textContent = session.avatar;
+
+  const container = document.getElementById('dashContent');
+  const user = session || {nombre:'Usuario', rol, avatar:'?'};
+
+  try {
+    let html;
+    // Admin y manager usan la versión async con APIs reales
+    if (['admin','manager'].includes(rol)) {
+      html = await buildAdminDash(user);
+    } else {
+      // Otros roles usan sus renders sincrónicos
+      const render = DASHBOARDS[rol] || DASHBOARDS.admin;
+      html = render(user);
+    }
+    container.innerHTML = html;
+
+    // ── Inyectar checklist de turno después del greeting-bar ──
+    const greetingBar = container.querySelector('.greeting-bar');
+    if (greetingBar) {
+      greetingBar.insertAdjacentHTML('afterend', buildChecklistWidget(rol));
+    }
+    initChecklistEvents();
+  } catch (err) {
+    container.innerHTML = `
+      <div class="alert alert-danger d-flex align-items-center gap-3">
+        <i class="fas fa-exclamation-triangle fa-lg"></i>
+        <div>
+          <strong>Error al cargar el dashboard</strong><br>
+          <code style="font-size:.82rem">${err.message}</code>
+          <br><button class="btn btn-sm btn-outline-danger mt-2" onclick="location.reload()">
+            <i class="fas fa-sync-alt me-1"></i>Reintentar
+          </button>
+        </div>
+      </div>`;
+    console.error('Dashboard render error:', err);
+    return;
+  }
+
+  // ── Gráfico P&L proyectado (solo admin/manager) ───────────
+  if (['admin','manager'].includes(rol)) {
+    const chartEl = document.getElementById('chartPL');
+    if (chartEl) {
+      const months = ['M1','M2','M3','M4','M5','M6','M7','M8','M9','M10','M11','M12'];
+      const ramp   = [.30,.50,.70,.85,.90,.95,1,1,1,1,1,1];
+      const ing    = ramp.map(r => Math.round(51500 * r));
+      const cost   = months.map((_,i) => Math.round(18774 + 8000 + 6000 + (i<3?0:1700) + 520 + 1500 + 3000));
+      const util   = ing.map((v,i) => v - cost[i]);
+      new Chart(chartEl, {
+        type: 'bar',
+        data: {
+          labels: months,
+          datasets: [
+            { label:'Ingresos', data:ing,  backgroundColor:'rgba(46,93,158,.7)',  borderRadius:4 },
+            { label:'Costos',   data:cost, backgroundColor:'rgba(220,53,69,.5)',  borderRadius:4 },
+            { label:'Utilidad', data:util, type:'line', borderColor:'#C9A84C',
+              backgroundColor:'rgba(201,168,76,.1)', tension:.4, fill:true, pointRadius:4 },
+          ],
+        },
+        options: {
+          responsive:true, maintainAspectRatio:true,
+          plugins:{ legend:{ position:'top', labels:{ font:{ size:11 } } } },
+          scales:{
+            y:{ ticks:{ callback: v=>'$'+(v/1000).toFixed(0)+'K', font:{size:10} }, grid:{ color:'rgba(0,0,0,.05)' } },
+            x:{ ticks:{ font:{size:10} }, grid:{ display:false } },
+          },
+        },
+      });
+    }
+  }
+
+  // ── Gráfico top bebidas bartender ─────────────────────────
+  if (rol === 'bartender') {
+    const el = document.getElementById('chartBar');
+    if (el) {
+      new Chart(el, {
+        type: 'bar',
+        data: {
+          labels: ['Aperol Spritz','Passion Mojito','Espresso Martini','Lavender G&T','Smoked O.F.'],
+          datasets:[{ label:'Unidades', data:[14,11,9,7,5],
+            backgroundColor:['#C9A84C','#2E5D9E','#1F3864','#22c55e','#f59e0b'],
+            borderRadius:6 }],
+        },
+        options:{
+          indexAxis:'y', responsive:true, maintainAspectRatio:true,
+          plugins:{ legend:{ display:false } },
+          scales:{ x:{ ticks:{font:{size:10}}, grid:{color:'rgba(0,0,0,.05)'} },
+                   y:{ ticks:{font:{size:11}} } },
+        },
+      });
+    }
+  }
+
+  // ── Auto-refresh cada 60 segundos para admin/manager ──────
+  if (['admin','manager'].includes(rol)) {
+    setTimeout(() => {
+      showToast('Actualizando datos del dashboard...', 'info', 'Dashboard');
+      setTimeout(() => location.reload(), 1200);
+    }, 60_000);
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tareas del Proyecto — Fénix Coffee &amp; Lounge</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <link href="assets/css/fenix.css" rel="stylesheet">
+  <style>
+    .prio-alta   { color:#dc3545; font-weight:700; }
+    .prio-media  { color:#ffc107; font-weight:700; }
+    .prio-baja   { color:#6c757d; }
+    .filtros-bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+    .filtros-bar .form-select, .filtros-bar .form-control { font-size:.82rem; }
+    .badge-cat { background:#eef0f5; color:#495057; padding:3px 8px; border-radius:20px; font-size:.72rem; }
+  </style>
+</head>
+<body>
+
+<div id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-title">🦅 FÉNIX</div>
+    <div class="brand-sub">Coffee &amp; Lounge · Providence RI</div>
+  </div>
+  <div class="sidebar-user">
+    <div class="user-info d-flex flex-column">
+      <span id="sb-nombre">—</span>
+      <small id="sb-cargo">—</small>
+    </div>
+  </div>
+  <nav>
+    <div class="nav-section">📋 Proyecto Fénix</div>
+    <a href="dashboard.html"   class="nav-link"><i class="fas fa-th-large"></i>Dashboard</a>
+    <a href="etapas.html"      class="nav-link"><i class="fas fa-layer-group"></i>Etapas</a>
+    <a href="tareas.html"      class="nav-link active"><i class="fas fa-tasks"></i>Tareas</a>
+    <a href="capex.html"       class="nav-link"><i class="fas fa-file-invoice-dollar"></i>CAPEX</a>
+
+    <div class="nav-section">🍸 Administración</div>
+    <a href="mesas.html"       class="nav-link"><i class="fas fa-chair"></i>Mesas</a>
+    <a href="comandas.html"    class="nav-link"><i class="fas fa-receipt"></i>Comandas</a>
+    <a href="menu.html"        class="nav-link"><i class="fas fa-utensils"></i>Menú</a>
+    <a href="inventario.html"  class="nav-link"><i class="fas fa-boxes"></i>Inventario</a>
+    <a href="proveedores.html"       class="nav-link"><i class="fas fa-truck"></i>Proveedores</a>
+    <a href="finanzas.html"    class="nav-link"><i class="fas fa-chart-line"></i>Finanzas</a>
+    <a href="gastos.html"      class="nav-link"><i class="fas fa-file-invoice"></i>Gastos</a>
+
+    <div class="nav-section">👥 Clientes</div>
+    <a href="clientes.html"    class="nav-link"><i class="fas fa-address-book"></i>Base de Clientes</a>
+    <a href="descuentos.html"  class="nav-link"><i class="fas fa-tags"></i>Descuentos &amp; Beneficios</a>
+
+    <div class="nav-section">👨‍💼 Equipo</div>
+    <a href="personal.html"    class="nav-link"><i class="fas fa-users"></i>Personal</a>
+    <a href="mensajeria.html"  class="nav-link"><i class="fas fa-comments"></i>Mensajería</a>
+
+    <div class="nav-section">📣 Comercial</div>
+    <a href="marketing.html"   class="nav-link"><i class="fas fa-bullhorn"></i>Marketing</a>
+    <a href="reportes.html"    class="nav-link"><i class="fas fa-chart-bar"></i>Reportes</a>
+
+    <div class="nav-section">⚙️ Sistema</div>
+    <a href="configuracion.html" class="nav-link"><i class="fas fa-cog"></i>Configuración</a>
+    <a href="login.html"         class="nav-link"><i class="fas fa-sign-out-alt"></i>Cerrar sesión</a>
+  </nav>
+  <div class="sidebar-footer">
+    <small class="text-white-50">v1.0 · Fénix App © 2026</small>
+  </div>
+</div>
+<div class="sidebar-overlay d-none" id="sidebarOverlay"></div>
+
+<div id="main-content">
+  <div id="topbar">
+    <div class="d-flex align-items-center gap-3">
+      <button class="topbar-icon-btn d-lg-none" id="sidebarToggler"><i class="fas fa-bars"></i></button>
+      <h5 class="page-title"><i class="fas fa-tasks me-2 text-navy"></i>Tareas del Proyecto</h5>
+    </div>
+    <div class="topbar-actions">
+      <span class="text-muted small" id="topbar-clock"></span>
+      <a href="etapas.html" class="btn btn-sm btn-outline-secondary">
+        <i class="fas fa-layer-group me-1"></i>Ver Etapas
+      </a>
+      <button class="btn btn-sm btn-gold" onclick="abrirModalTarea()">
+        <i class="fas fa-plus me-1"></i>Nueva Tarea
+      </button>
+    </div>
+  </div>
+
+  <div class="content-area">
+
+    <!-- KPIs -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-lg-3">
+        <div class="kpi-card d-flex align-items-start gap-3">
+          <div class="kpi-icon kpi-navy"><i class="fas fa-clipboard-list"></i></div>
+          <div>
+            <div class="kpi-label">Total Tareas</div>
+            <div class="kpi-value" id="kpi-total">—</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="kpi-card d-flex align-items-start gap-3">
+          <div class="kpi-icon kpi-red"><i class="fas fa-exclamation-circle"></i></div>
+          <div>
+            <div class="kpi-label">Pendientes</div>
+            <div class="kpi-value" id="kpi-pend">—</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="kpi-card d-flex align-items-start gap-3">
+          <div class="kpi-icon kpi-gold"><i class="fas fa-spinner"></i></div>
+          <div>
+            <div class="kpi-label">En Progreso</div>
+            <div class="kpi-value" id="kpi-prog">—</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="kpi-card d-flex align-items-start gap-3">
+          <div class="kpi-icon kpi-green"><i class="fas fa-check-double"></i></div>
+          <div>
+            <div class="kpi-label">Completadas</div>
+            <div class="kpi-value" id="kpi-comp">—</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filtros + tabla -->
+    <div class="section-card">
+      <div class="section-header flex-column flex-sm-row gap-2">
+        <h6 class="mb-0"><i class="fas fa-filter text-navy me-2"></i>Filtrar Tareas</h6>
+        <div class="filtros-bar">
+          <select class="form-select form-select-sm" id="filtroEtapa" onchange="aplicarFiltros()" style="min-width:160px">
+            <option value="">Todas las etapas</option>
+          </select>
+          <select class="form-select form-select-sm" id="filtroCat" onchange="aplicarFiltros()" style="min-width:150px">
+            <option value="">Todas las áreas</option>
+            <option value="Local/Arriendo">Local/Arriendo</option>
+            <option value="Construcción">Construcción</option>
+            <option value="Cocina">Cocina</option>
+            <option value="Barra">Barra</option>
+            <option value="Inmobiliario">Inmobiliario</option>
+            <option value="Maquinaria">Maquinaria</option>
+            <option value="Tecnología">Tecnología</option>
+            <option value="Permisos/Legal">Permisos/Legal</option>
+            <option value="Finanzas">Finanzas</option>
+            <option value="Personal">Personal</option>
+            <option value="Marketing">Marketing</option>
+            <option value="Proveedores">Proveedores</option>
+            <option value="Otro">Otro</option>
+          </select>
+          <select class="form-select form-select-sm" id="filtroEstado" onchange="aplicarFiltros()" style="min-width:130px">
+            <option value="">Todos los estados</option>
+            <option value="pendiente">Pendiente</option>
+            <option value="en_proceso">En Proceso</option>
+            <option value="completada">Completada</option>
+            <option value="cancelada">Cancelada</option>
+          </select>
+          <button class="btn btn-sm btn-outline-secondary" onclick="limpiarFiltros()">
+            <i class="fas fa-times me-1"></i>Limpiar
+          </button>
+        </div>
+      </div>
+      <div class="section-body p-0">
+        <div class="table-responsive">
+          <table class="table table-fenix table-sm mb-0">
+            <thead>
+              <tr>
+                <th>Tarea</th>
+                <th>Etapa</th>
+                <th>Área</th>
+                <th class="text-center">Prioridad</th>
+                <th class="text-center">Estado</th>
+                <th>Responsable</th>
+                <th>Fecha límite</th>
+                <th class="text-center">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tablaTareas">
+              <tr><td colspan="8" class="text-center py-4 text-muted">
+                <i class="fas fa-spinner fa-spin text-gold me-2"></i>Cargando tareas...
+              </td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ─── Modal Nueva / Editar Tarea ──────────────────────────── -->
+<div class="modal fade" id="modalTarea" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <div class="modal-header bg-navy text-white">
+        <h6 class="modal-title" id="modalTareaTitle">
+          <i class="fas fa-tasks me-2"></i>Nueva Tarea
+        </h6>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="tareaId">
+        <div class="row g-3">
+          <div class="col-12">
+            <label class="form-label small fw-semibold">Título de la tarea *</label>
+            <input type="text" class="form-control" id="tareaTitulo"
+              placeholder="Ej: Gestionar permiso de alcoholes ante municipio">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Etapa vinculada</label>
+            <select class="form-select" id="tareaEtapa">
+              <option value="">— Sin etapa —</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Área / Categoría</label>
+            <select class="form-select" id="tareaCategoria">
+              <option value="">— Seleccionar —</option>
+              <option value="Local/Arriendo">🏢 Local/Arriendo</option>
+              <option value="Construcción">🔨 Construcción</option>
+              <option value="Cocina">🍳 Cocina</option>
+              <option value="Barra">🍸 Barra</option>
+              <option value="Inmobiliario">🛋 Inmobiliario</option>
+              <option value="Maquinaria">⚙️ Maquinaria</option>
+              <option value="Tecnología">💻 Tecnología</option>
+              <option value="Permisos/Legal">⚖️ Permisos/Legal</option>
+              <option value="Finanzas">💰 Finanzas</option>
+              <option value="Personal">👤 Personal</option>
+              <option value="Marketing">📣 Marketing</option>
+              <option value="Proveedores">📦 Proveedores</option>
+              <option value="Otro">📌 Otro</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Responsable</label>
+            <select class="form-select" id="tareaResponsable">
+              <option value="">— Sin asignar —</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Prioridad</label>
+            <select class="form-select" id="tareaPrioridad">
+              <option value="alta">🔴 Alta</option>
+              <option value="media" selected>🟡 Media</option>
+              <option value="baja">⚪ Baja</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Estado</label>
+            <select class="form-select" id="tareaEstado">
+              <option value="pendiente">⏳ Pendiente</option>
+              <option value="en_proceso">🔄 En Proceso</option>
+              <option value="completada">✅ Completada</option>
+              <option value="cancelada">❌ Cancelada</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Fecha límite</label>
+            <input type="date" class="form-control" id="tareaFecha">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Descripción</label>
+            <input type="text" class="form-control" id="tareaDesc" placeholder="Detalle breve (opcional)">
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-semibold">Observaciones</label>
+            <textarea class="form-control" id="tareaObs" rows="2"
+              placeholder="Notas adicionales, contactos, referencias..."></textarea>
+          </div>
+          <!-- ── Adjuntos ── -->
+          <div class="col-12" id="adjuntosSection" style="display:none">
+            <hr class="my-2">
+            <label class="form-label small fw-semibold"><i class="fas fa-paperclip me-1"></i>Archivos adjuntos</label>
+            <div id="adjuntosLista" class="mb-2"></div>
+            <div class="d-flex align-items-center gap-2">
+              <input type="file" id="adjuntoInput" class="form-control form-control-sm"
+                accept=".pdf,.jpg,.jpeg,.png,.gif,.doc,.docx,.xls,.xlsx"
+                style="max-width:280px">
+              <button class="btn btn-sm btn-outline-secondary" type="button" onclick="subirAdjunto()">
+                <i class="fas fa-upload me-1"></i>Subir
+              </button>
+            </div>
+            <small class="text-muted">PDF, imágenes, Word, Excel — máx. 10 MB</small>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+        <button class="btn btn-gold btn-sm fw-bold" onclick="guardarTarea()">
+          <i class="fas fa-save me-1"></i>Guardar Tarea
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container" class="toast-container-custom"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="assets/js/fenix.js?v=2026061701"></script>
+<script>
+// ── Auth Guard Fénix ───────────────────────────────────────
+(function(){
+  var s = FenixSession.get();
+  if (!s) { window.location.href = 'login.html'; return; }
+  document.addEventListener('DOMContentLoaded', function(){
+    var nombre = s.nombre || '';
+    var cargo  = s.cargo  || s.rol || '';
+    var avatar = s.avatar || '';
+    // Convención sb-* (etapas, menu, comandas, etc.)
+    var e; 
+    e = document.getElementById('sb-nombre');    if(e) e.textContent = nombre;
+    e = document.getElementById('sb-cargo');     if(e) e.textContent = cargo;
+    e = document.getElementById('sb-avatar');    if(e) e.textContent = avatar;
+    // Convención sidebar* (dashboard, reportes, etc.)
+    e = document.getElementById('sidebarNombre');    if(e) e.textContent = nombre;
+    e = document.getElementById('sidebarRolLabel');  if(e) e.textContent = cargo;
+    e = document.getElementById('sidebarAvatar');    if(e) e.textContent = avatar;
+    e = document.getElementById('topbarAvatar');     if(e) e.textContent = avatar;
+  });
+})();
+</script>
+<script>
+// ── Estado global ─────────────────────────────────────────────
+let tareas   = [];
+let etapas   = [];
+let usuarios = [];
+
+// ── Inicialización ─────────────────────────────────────────────
+async function init() {
+  try {
+    // Cargar etapas y usuarios en paralelo — usuarios falla en silencio si no hay permiso
+    const [resEt, resUs] = await Promise.allSettled([
+      FenixAPI.get('etapas.php'),
+      FenixAPI.get('usuarios.php'),
+    ]);
+    etapas   = resEt.status  === 'fulfilled' ? (resEt.value?.data  || []) : [];
+    usuarios = resUs.status  === 'fulfilled' ? (resUs.value?.data  || []) : [];
+    llenarFiltroEtapas();
+    await cargarTareas();
+
+    // Si vienen con ?etapa_id=X en la URL, pre-filtrar
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('etapa_id')) {
+      document.getElementById('filtroEtapa').value = params.get('etapa_id');
+      aplicarFiltros();
+    }
+  } catch(e) {
+    showToast('Error inicializando: ' + e.message, 'danger');
+  }
+}
+
+function llenarFiltroEtapas() {
+  const sel = document.getElementById('filtroEtapa');
+  etapas.forEach(et => {
+    const opt = document.createElement('option');
+    opt.value = et.id;
+    opt.textContent = `${et.orden ? et.orden + '. ' : ''}${et.nombre}`;
+    sel.appendChild(opt);
+  });
+}
+
+async function cargarTareas() {
+  try {
+    const res = await FenixAPI.get('tareas.php');
+    tareas = res.data || [];
+    actualizarKPIs();
+    renderTabla(tareas);
+  } catch(e) {
+    document.getElementById('tablaTareas').innerHTML =
+      `<tr><td colspan="8" class="text-center text-danger py-4">Error: ${e.message}</td></tr>`;
+  }
+}
+
+function actualizarKPIs() {
+  document.getElementById('kpi-total').textContent = tareas.length;
+  document.getElementById('kpi-pend').textContent  = tareas.filter(t => t.estado === 'pendiente').length;
+  document.getElementById('kpi-prog').textContent  = tareas.filter(t => t.estado === 'en_proceso').length;
+  document.getElementById('kpi-comp').textContent  = tareas.filter(t => t.estado === 'completada').length;
+}
+
+// ── Filtros ───────────────────────────────────────────────────
+function aplicarFiltros() {
+  const etapaId = document.getElementById('filtroEtapa').value;
+  const cat     = document.getElementById('filtroCat').value;
+  const estado  = document.getElementById('filtroEstado').value;
+  let lista = tareas;
+  if (etapaId) lista = lista.filter(t => t.etapa_id == etapaId);
+  if (cat)     lista = lista.filter(t => t.categoria === cat);
+  if (estado)  lista = lista.filter(t => t.estado === estado);
+  renderTabla(lista);
+}
+
+function limpiarFiltros() {
+  document.getElementById('filtroEtapa').value = '';
+  document.getElementById('filtroCat').value   = '';
+  document.getElementById('filtroEstado').value = '';
+  renderTabla(tareas);
+}
+
+// ── Render tabla ──────────────────────────────────────────────
+function renderTabla(lista) {
+  const tbody = document.getElementById('tablaTareas');
+  if (!lista.length) {
+    tbody.innerHTML = `<tr><td colspan="8" class="text-center text-muted py-5">
+      <i class="fas fa-clipboard fa-2x mb-2 d-block text-gold opacity-50"></i>
+      No hay tareas con los filtros seleccionados.
+      <br><button class="btn btn-sm btn-gold mt-2" onclick="abrirModalTarea()">
+        <i class="fas fa-plus me-1"></i>Crear tarea
+      </button>
+    </td></tr>`;
+    return;
+  }
+
+  const estadoBadge = {
+    pendiente:   '<span class="badge-status badge-pending">Pendiente</span>',
+    en_proceso:  '<span class="badge-status badge-active">En Proceso</span>',
+    completada:  '<span class="badge-status badge-done">Completada</span>',
+    cancelada:   '<span class="badge-status badge-blocked">Cancelada</span>',
+  };
+  const prioBadge = {
+    alta:  '<span class="prio-alta"><i class="fas fa-arrow-up me-1"></i>Alta</span>',
+    media: '<span class="prio-media"><i class="fas fa-minus me-1"></i>Media</span>',
+    baja:  '<span class="prio-baja"><i class="fas fa-arrow-down me-1"></i>Baja</span>',
+  };
+
+  tbody.innerHTML = lista.map(t => {
+    const fechaStr = t.fecha_limite
+      ? `<span class="${esFechaVencida(t.fecha_limite) && t.estado !== 'completada' ? 'text-danger fw-bold' : 'text-muted'}">${t.fecha_limite}</span>`
+      : '<span class="text-muted">—</span>';
+    const respStr = t.responsable_nombre || '<span class="text-muted">—</span>';
+    const etapaStr = t.etapa_nombre
+      ? `<a href="etapas.html" class="text-navy text-decoration-none small" onclick="event.stopPropagation()">${escHtml(t.etapa_nombre)}</a>`
+      : '<span class="text-muted small">—</span>';
+    const catStr = t.categoria
+      ? `<span class="badge-cat">${escHtml(t.categoria)}</span>`
+      : '<span class="text-muted small">—</span>';
+    return `
+      <tr onclick="abrirModalTarea(${t.id})" style="cursor:pointer">
+        <td>
+          <strong class="d-block">${escHtml(t.descripcion)}</strong>
+          ${t.observaciones ? `<small class="text-muted">${escHtml(t.observaciones)}</small>` : ''}
+        </td>
+        <td>${etapaStr}</td>
+        <td>${catStr}</td>
+        <td class="text-center">${prioBadge[t.prioridad] || '—'}</td>
+        <td class="text-center">${estadoBadge[t.estado] || t.estado}</td>
+        <td><small>${respStr}</small></td>
+        <td>${fechaStr}</td>
+        <td class="text-center">
+          <button class="btn btn-sm btn-outline-primary me-1" title="Editar"
+            onclick="event.stopPropagation(); abrirModalTarea(${t.id})">
+            <i class="fas fa-edit"></i>
+          </button>
+          <button class="btn btn-sm btn-outline-danger" title="Eliminar"
+            onclick="event.stopPropagation(); eliminarTarea(${t.id},'${escHtml(t.descripcion)}')">
+            <i class="fas fa-trash"></i>
+          </button>
+        </td>
+      </tr>`;
+  }).join('');
+}
+
+function esFechaVencida(fecha) {
+  return fecha && new Date(fecha) < new Date();
+}
+
+function escHtml(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── Modal ─────────────────────────────────────────────────────
+function llenarSelectsModal() {
+  // Etapas
+  const selEt = document.getElementById('tareaEtapa');
+  selEt.innerHTML = '<option value="">— Sin etapa —</option>';
+  etapas.forEach(et => {
+    const o = document.createElement('option');
+    o.value = et.id;
+    o.textContent = `${et.orden ? et.orden + '. ' : ''}${et.nombre}`;
+    selEt.appendChild(o);
+  });
+
+  // Responsables
+  const selUs = document.getElementById('tareaResponsable');
+  selUs.innerHTML = '<option value="">— Sin asignar —</option>';
+  usuarios.forEach(u => {
+    const o = document.createElement('option');
+    o.value = u.id;
+    o.textContent = u.nombre;
+    selUs.appendChild(o);
+  });
+}
+
+function abrirModalTarea(id) {
+  llenarSelectsModal();
+  if (id) {
+    const t = tareas.find(x => x.id == id);
+    if (!t) return;
+    document.getElementById('tareaId').value          = t.id;
+    document.getElementById('tareaTitulo').value      = t.descripcion || '';
+    document.getElementById('tareaEtapa').value       = t.etapa_id || '';
+    document.getElementById('tareaCategoria').value   = t.categoria || '';
+    document.getElementById('tareaResponsable').value = t.responsable_id || '';
+    document.getElementById('tareaPrioridad').value   = t.prioridad || 'media';
+    document.getElementById('tareaEstado').value      = t.estado || 'pendiente';
+    document.getElementById('tareaFecha').value       = t.fecha_limite || '';
+    document.getElementById('tareaDesc').value        = t.descripcion || '';
+    document.getElementById('tareaObs').value         = t.observaciones || '';
+    document.getElementById('modalTareaTitle').innerHTML =
+      '<i class="fas fa-edit me-2"></i>Editar Tarea';
+    // Cargar adjuntos de la tarea existente
+    cargarAdjuntos(t.id);
+  } else {
+    document.getElementById('tareaId').value          = '';
+    document.getElementById('tareaTitulo').value      = '';
+    document.getElementById('tareaEtapa').value       = '';
+    document.getElementById('tareaCategoria').value   = '';
+    document.getElementById('tareaResponsable').value = '';
+    document.getElementById('tareaPrioridad').value   = 'media';
+    document.getElementById('tareaEstado').value      = 'pendiente';
+    document.getElementById('tareaFecha').value       = '';
+    document.getElementById('tareaDesc').value        = '';
+    document.getElementById('tareaObs').value         = '';
+    document.getElementById('modalTareaTitle').innerHTML =
+      '<i class="fas fa-tasks me-2"></i>Nueva Tarea';
+    // Ocultar adjuntos en nueva tarea (no tiene ID aún)
+    cargarAdjuntos(null);
+    // Pre-seleccionar etapa si hay filtro activo
+    const etapaFiltro = document.getElementById('filtroEtapa').value;
+    if (etapaFiltro) document.getElementById('tareaEtapa').value = etapaFiltro;
+  }
+  new bootstrap.Modal(document.getElementById('modalTarea')).show();
+}
+
+async function guardarTarea() {
+  const id     = document.getElementById('tareaId').value;
+  const titulo = document.getElementById('tareaTitulo').value.trim();
+  if (!titulo) { showToast('El título es obligatorio', 'warning'); return; }
+
+  const payload = {
+    descripcion:    titulo,
+    etapa_id:       document.getElementById('tareaEtapa').value     || null,
+    categoria:      document.getElementById('tareaCategoria').value  || null,
+    responsable_id: document.getElementById('tareaResponsable').value || null,
+    prioridad:      document.getElementById('tareaPrioridad').value,
+    estado:         document.getElementById('tareaEstado').value,
+    fecha_limite:   document.getElementById('tareaFecha').value      || null,
+    observaciones:  document.getElementById('tareaObs').value.trim(),
+  };
+
+  try {
+    if (id) {
+      await FenixAPI.put(`tareas.php?id=${id}`, payload);
+      showToast('Tarea actualizada', 'success');
+    } else {
+      await FenixAPI.post('tareas.php', payload);
+      showToast('Tarea creada', 'success');
+    }
+    bootstrap.Modal.getInstance(document.getElementById('modalTarea')).hide();
+    await cargarTareas();
+    aplicarFiltros();
+  } catch(e) {
+    showToast('Error: ' + e.message, 'danger');
+  }
+}
+
+async function eliminarTarea(id, titulo) {
+  fenixConfirm(`¿Eliminar la tarea "${titulo}"?`, async () => {
+    try {
+      await FenixAPI.delete(`tareas.php?id=${id}`);
+      showToast('Tarea eliminada', 'success');
+      await cargarTareas();
+      aplicarFiltros();
+    } catch(e) {
+      showToast('Error: ' + e.message, 'danger');
+    }
+  });
+}
+
+// ── Adjuntos ─────────────────────────────────────────────────
+let tareaIdActiva = null;
+
+async function cargarAdjuntos(tareaId) {
+  tareaIdActiva = tareaId;
+  const sec = document.getElementById('adjuntosSection');
+  const lista = document.getElementById('adjuntosLista');
+  if (!sec || !lista) return;
+  sec.style.display = tareaId ? 'block' : 'none';
+  if (!tareaId) return;
+
+  lista.innerHTML = '<span class="text-muted small"><i class="fas fa-spinner fa-spin me-1"></i>Cargando…</span>';
+  const res = await FenixAPI.get(`adjuntos.php?tarea_id=${tareaId}`);
+  const items = res.data || [];
+  if (!items.length) {
+    lista.innerHTML = '<span class="text-muted small">Sin archivos adjuntos aún.</span>';
+    return;
+  }
+  const iconos = { 'application/pdf':'fa-file-pdf text-danger', 'image/':'fa-file-image text-primary' };
+  lista.innerHTML = items.map(a => {
+    const icon = Object.entries(iconos).find(([k]) => a.mime_type.startsWith(k))?.[1] || 'fa-file text-secondary';
+    const size = a.tamanio > 1024*1024 ? (a.tamanio/1024/1024).toFixed(1)+' MB' : Math.round(a.tamanio/1024)+' KB';
+    return `<div class="d-flex align-items-center gap-2 py-1 border-bottom">
+      <i class="fas ${icon}"></i>
+      <a href="uploads/tareas/${escHtml(a.filename)}" target="_blank" class="text-truncate flex-1 small text-navy"
+        style="max-width:240px">${escHtml(a.nombre_original)}</a>
+      <span class="text-muted" style="font-size:.72rem">${size}</span>
+      <button class="btn btn-xs btn-outline-danger" onclick="eliminarAdjunto(${a.id})">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>`;
+  }).join('');
+}
+
+async function subirAdjunto() {
+  const input = document.getElementById('adjuntoInput');
+  if (!input?.files?.length) { showToast('Selecciona un archivo primero', 'warning'); return; }
+  if (!tareaIdActiva) { showToast('Guarda la tarea primero para adjuntar archivos', 'warning'); return; }
+
+  const formData = new FormData();
+  formData.append('archivo', input.files[0]);
+  formData.append('tarea_id', tareaIdActiva);
+
+  try {
+    const res = await fetch(FenixAPI.base + 'adjuntos.php', {
+      method: 'POST',
+      credentials: 'include',
+      body: formData,
+    });
+    const data = await res.json();
+    if (data.ok) {
+      showToast('Archivo subido', 'success');
+      input.value = '';
+      await cargarAdjuntos(tareaIdActiva);
+    } else {
+      showToast('Error: ' + (data.error || 'desconocido'), 'danger');
+    }
+  } catch(e) {
+    showToast('Error de red: ' + e.message, 'danger');
+  }
+}
+
+async function eliminarAdjunto(id) {
+  fenixConfirm('¿Eliminar este archivo adjunto?', async () => {
+    const res = await FenixAPI.delete(`adjuntos.php?id=${id}`);
+    if (res.ok) {
+      showToast('Adjunto eliminado', 'success');
+      await cargarAdjuntos(tareaIdActiva);
+    } else {
+      showToast('Error: ' + (res.error || ''), 'danger');
+    }
+  });
+}
+
+// ── CSS extra para badges ────────────────────────────────────
+const styleExtra = document.createElement('style');
+styleExtra.textContent = `
+  .badge-status { display:inline-block; padding:2px 9px; border-radius:20px; font-size:.72rem; font-weight:600; }
+  .badge-pending  { background:#fff3cd; color:#856404; }
+  .badge-active   { background:#cce5ff; color:#004085; }
+  .badge-done     { background:#d4edda; color:#155724; }
+  .badge-blocked  { background:#f8d7da; color:#721c24; }
+  .badge-wait     { background:#e2e3e5; color:#383d41; }
+`;
+document.head.appendChild(styleExtra);
+
+// ── Arranque ──────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>

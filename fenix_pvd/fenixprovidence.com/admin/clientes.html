@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Base de Clientes · Fénix Coffee &amp; Lounge</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/fenix.css">
+</head>
+<body>
+<div id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-title">🦅 FÉNIX</div>
+      <div class="brand-sub">Coffee &amp; Lounge · Providence RI</div>
+    </div>
+    <div class="sidebar-user">
+      <div class="user-info d-flex flex-column">
+        <span>René Toro</span>
+        <small>Admin / Asesor Matriz</small>
+      </div>
+    </div>
+    <nav>
+      <div class="nav-section">📋 Proyecto Fénix</div>
+      <a href="dashboard.html"   class="nav-link"><i class="fas fa-th-large"></i>Dashboard</a>
+      <a href="proyecto.html"    class="nav-link"><i class="fas fa-project-diagram"></i>Resumen Proyecto</a>
+    <a href="etapas.html"      class="nav-link"><i class="fas fa-layer-group"></i>Etapas</a>
+    <a href="tareas.html"      class="nav-link"><i class="fas fa-tasks"></i>Tareas</a>
+      <a href="capex.html"       class="nav-link"><i class="fas fa-file-invoice-dollar"></i>CAPEX</a>
+      <div class="nav-section">🍸 Administración</div>
+      <a href="mesas.html"       class="nav-link"><i class="fas fa-chair"></i>Mesas</a>
+      <a href="comandas.html"    class="nav-link"><i class="fas fa-receipt"></i>Comandas</a>
+      <a href="menu.html"        class="nav-link"><i class="fas fa-utensils"></i>Menú</a>
+      <a href="inventario.html"  class="nav-link"><i class="fas fa-boxes"></i>Inventario</a>
+    <a href="proveedores.html"       class="nav-link"><i class="fas fa-truck"></i>Proveedores</a>
+      <a href="finanzas.html"    class="nav-link"><i class="fas fa-chart-line"></i>Finanzas</a>
+      <a href="gastos.html"      class="nav-link"><i class="fas fa-file-invoice"></i>Gastos</a>
+      <div class="nav-section">👥 Clientes</div>
+      <a href="clientes.html"    class="nav-link active"><i class="fas fa-address-book"></i>Base de Clientes</a>
+      <a href="descuentos.html"  class="nav-link"><i class="fas fa-tags"></i>Descuentos &amp; Beneficios</a>
+      <div class="nav-section">👨‍💼 Equipo</div>
+      <a href="personal.html"    class="nav-link"><i class="fas fa-users"></i>Personal</a>
+      <a href="mensajeria.html"  class="nav-link"><i class="fas fa-comments"></i>Mensajería</a>
+      <div class="nav-section">📣 Comercial</div>
+      <a href="marketing.html"   class="nav-link"><i class="fas fa-bullhorn"></i>Marketing</a>
+      <a href="reportes.html"    class="nav-link"><i class="fas fa-chart-bar"></i>Reportes</a>
+      <div class="nav-section">⚙️ Sistema</div>
+      <a href="configuracion.html" class="nav-link"><i class="fas fa-cog"></i>Configuración</a>
+      <a href="login.html"         class="nav-link"><i class="fas fa-sign-out-alt"></i>Cerrar sesión</a>
+    </nav>
+    <div class="sidebar-footer"><small class="text-white-50">v1.0 · Fénix App © 2026</small></div>
+  </div>
+  <div class="sidebar-overlay d-none" id="sidebarOverlay"></div>
+
+<div id="main-content">
+  <div id="topbar">
+    <button class="topbar-icon-btn d-lg-none" id="sidebarToggler"><i class="fas fa-bars"></i></button>
+    <h5 class="page-title"><i class="fas fa-address-book me-2 text-navy"></i>Base de Clientes</h5>
+    <div class="topbar-actions">
+      <button class="topbar-icon-btn"><i class="fas fa-bell"></i><span class="badge-pill">2</span></button>
+      </div>
+  </div>
+  <div class="content-area">
+      <h1 class="mb-4">👥 Base de Clientes</h1>
+
+      <!-- KPI Row -->
+      <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+          <div class="card kpi-card">
+            <div class="card-body">
+              <div class="text-muted small mb-2">Total Clientes Registrados</div>
+              <div class="display-6 fw-bold mb-2" id="kpi-total">12</div>
+              <small class="text-success"><i class="fas fa-arrow-up"></i> +3 este mes</small>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3 mb-3">
+          <div class="card kpi-card">
+            <div class="card-body">
+              <div class="text-muted small mb-2">Clientes VIP</div>
+              <div class="display-6 fw-bold mb-2" id="kpi-vip">3</div>
+              <small class="text-info">25% del total</small>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3 mb-3">
+          <div class="card kpi-card">
+            <div class="card-body">
+              <div class="text-muted small mb-2">Visitas Este Mes</div>
+              <div class="display-6 fw-bold mb-2" id="kpi-visitas">48</div>
+              <small class="text-success"><i class="fas fa-arrow-up"></i> +12 vs mes anterior</small>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3 mb-3">
+          <div class="card kpi-card">
+            <div class="card-body">
+              <div class="text-muted small mb-2">Gasto Promedio por Visita</div>
+              <div class="display-6 fw-bold mb-2" id="kpi-promedio">$45.50</div>
+              <small class="text-muted">Todas las categorías</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <ul class="nav nav-tabs mb-4" role="tablist">
+        <li class="nav-item">
+          <button class="nav-link active" id="tab-lista" data-bs-toggle="tab" data-bs-target="#lista" role="tab">📋 Lista de Clientes</button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-link" id="tab-perfil" data-bs-toggle="tab" data-bs-target="#perfil" role="tab">👤 Perfil Detallado</button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-link" id="tab-analisis" data-bs-toggle="tab" data-bs-target="#analisis" role="tab">📊 Análisis</button>
+        </li>
+      </ul>
+
+      <div class="tab-content">
+        <!-- Lista de Clientes Tab -->
+        <div class="tab-pane fade show active" id="lista" role="tabpanel">
+          <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+              <div class="d-flex gap-2">
+                <button class="btn btn-primary btn-sm" onclick="openCustomerModal()">
+                  <i class="fas fa-plus"></i> Nuevo Cliente
+                </button>
+              </div>
+              <div class="d-flex gap-2">
+                <select class="form-select form-select-sm" id="filterCategoria" style="width:150px" onchange="renderCustomerList()">
+                  <option value="">Todas las Categorías</option>
+                  <option value="VIP">VIP</option>
+                  <option value="Regular">Regular</option>
+                  <option value="Ocasional">Ocasional</option>
+                  <option value="Nuevo">Nuevo</option>
+                </select>
+                <input type="text" class="form-control form-control-sm" id="searchInput" placeholder="Buscar por nombre/teléfono" style="width:200px" onkeyup="renderCustomerList()">
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-hover mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>#</th>
+                    <th>Foto</th>
+                    <th>Nombre</th>
+                    <th>Teléfono</th>
+                    <th>Email</th>
+                    <th>Categoría</th>
+                    <th>Puntos</th>
+                    <th>Visitas</th>
+                    <th>Última Visita</th>
+                    <th>Total Gastado</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="customerTableBody">
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Perfil Detallado Tab -->
+        <div class="tab-pane fade" id="perfil" role="tabpanel">
+          <div id="perfilContent">
+            <p class="text-muted">Selecciona un cliente para ver su perfil detallado.</p>
+          </div>
+        </div>
+
+        <!-- Análisis Tab -->
+        <div class="tab-pane fade" id="analisis" role="tabpanel">
+          <div class="row mb-4">
+            <div class="col-md-4">
+              <div class="card">
+                <div class="card-header">Distribución por Categoría</div>
+                <div class="card-body">
+                  <canvas id="chartCategoria"></canvas>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-8">
+              <div class="card">
+                <div class="card-header">Top 5 Clientes por Gasto Total</div>
+                <div class="card-body">
+                  <canvas id="chartTopGasto"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-12">
+              <div class="card">
+                <div class="card-header">Nuevos Clientes por Mes (Últimos 6 Meses)</div>
+                <div class="card-body">
+                  <canvas id="chartNuevosClientes"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add/Edit Customer Modal -->
+<div class="modal fade" id="customerModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="modalTitle">Nuevo Cliente</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <form id="customerForm">
+          <input type="hidden" id="customerId">
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Nombre Completo *</label>
+              <input type="text" class="form-control" id="nombreInput" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Teléfono</label>
+              <input type="tel" class="form-control" id="telefonoInput">
+            </div>
+          </div>
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Email</label>
+              <input type="email" class="form-control" id="emailInput">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Fecha de Nacimiento</label>
+              <input type="date" class="form-control" id="nacimientoInput">
+            </div>
+          </div>
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Categoría</label>
+              <select class="form-select" id="categoriaInput">
+                <option value="Nuevo">Nuevo</option>
+                <option value="Ocasional">Ocasional</option>
+                <option value="Regular">Regular</option>
+                <option value="VIP">VIP</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Cómo nos conoció</label>
+              <select class="form-select" id="origenInput">
+                <option value="">Seleccionar</option>
+                <option value="Redes Sociales">Redes Sociales</option>
+                <option value="Referido">Referido</option>
+                <option value="Paso por aquí">Paso por aquí</option>
+                <option value="Evento">Evento</option>
+                <option value="Otro">Otro</option>
+              </select>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <div class="col-12">
+              <label class="form-label">Bebida/Plato Favorito</label>
+              <input type="text" class="form-control" id="favoritoInput">
+            </div>
+          </div>
+          <div class="row mb-3">
+            <div class="col-12">
+              <label class="form-label">Preferencias Especiales</label>
+              <textarea class="form-control" id="preferencesInput" rows="2"></textarea>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <div class="col-12">
+              <label class="form-label">Observaciones</label>
+              <textarea class="form-control" id="observacionesInput" rows="2"></textarea>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" class="btn btn-primary" onclick="saveCustomer()">Guardar Cliente</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Deactivate Customer Modal -->
+<div class="modal fade" id="deactivateModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Dar de Baja Cliente</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p>¿Está seguro de dar de baja a <strong id="deactivateName"></strong>?</p>
+        <label class="form-label">Motivo de baja</label>
+        <select class="form-select" id="razonBaja">
+          <option value="">Seleccionar motivo</option>
+          <option value="Cambio de ciudad">Cambio de ciudad</option>
+          <option value="Decisión personal">Decisión personal</option>
+          <option value="Experiencia negativa">Experiencia negativa</option>
+          <option value="Otro">Otro</option>
+        </select>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" class="btn btn-danger" onclick="confirmDeactivate()">Confirmar Baja</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="assets/js/fenix.js?v=2026061701"></script>
+<script>
+// ── Auth Guard Fénix ───────────────────────────────────────
+(function(){
+  var s = FenixSession.get();
+  if (!s) { window.location.href = 'login.html'; return; }
+  document.addEventListener('DOMContentLoaded', function(){
+    var nombre = s.nombre || '';
+    var cargo  = s.cargo  || s.rol || '';
+    var avatar = s.avatar || '';
+    // Convención sb-* (etapas, menu, comandas, etc.)
+    var e; 
+    e = document.getElementById('sb-nombre');    if(e) e.textContent = nombre;
+    e = document.getElementById('sb-cargo');     if(e) e.textContent = cargo;
+    e = document.getElementById('sb-avatar');    if(e) e.textContent = avatar;
+    // Convención sidebar* (dashboard, reportes, etc.)
+    e = document.getElementById('sidebarNombre');    if(e) e.textContent = nombre;
+    e = document.getElementById('sidebarRolLabel');  if(e) e.textContent = cargo;
+    e = document.getElementById('sidebarAvatar');    if(e) e.textContent = avatar;
+    e = document.getElementById('topbarAvatar');     if(e) e.textContent = avatar;
+  });
+})();
+</script>
+<script>
+let customers = [
+  { id: 1, nombre: 'Carlos Mendoza', telefono: '(401) 555-0101', email: 'carlos.m@email.com', nacimiento: '1985-03-15', categoria: 'VIP', origen: 'Referido', favorito: 'Mojito Premium', puntos: 2450, visitas: 24, ultimaVisita: '2026-03-10', totalGastado: 1248.50, desde: '2023-06-01', observaciones: '', estado: 'activo' },
+  { id: 2, nombre: 'María García', telefono: '(401) 555-0102', email: 'maria.g@email.com', nacimiento: '1990-07-22', categoria: 'Regular', origen: 'Redes Sociales', favorito: 'Cosmopolitan', puntos: 680, visitas: 12, ultimaVisita: '2026-03-08', totalGastado: 456.75, desde: '2024-11-15', observaciones: '', estado: 'activo' },
+  { id: 3, nombre: 'José Rodríguez', telefono: '(401) 555-0103', email: 'jose.r@email.com', nacimiento: '1978-11-08', categoria: 'VIP', origen: 'Evento', favorito: 'Whiskey Sour', puntos: 3100, visitas: 32, ultimaVisita: '2026-03-12', totalGastado: 1890.25, desde: '2022-02-10', observaciones: '', estado: 'activo' },
+  { id: 4, nombre: 'Sandra López', telefono: '(401) 555-0104', email: 'sandra.l@email.com', nacimiento: '1988-05-30', categoria: 'Ocasional', origen: 'Paso por aquí', favorito: 'Daiquiri', puntos: 245, visitas: 5, ultimaVisita: '2026-02-28', totalGastado: 198.50, desde: '2025-08-20', observaciones: '', estado: 'activo' },
+  { id: 5, nombre: 'Roberto Castillo', telefono: '(401) 555-0105', email: 'roberto.c@email.com', nacimiento: '1982-12-12', categoria: 'Regular', origen: 'Referido', favorito: 'Old Fashioned', puntos: 890, visitas: 15, ultimaVisita: '2026-03-09', totalGastado: 678.90, desde: '2024-05-03', observaciones: '', estado: 'activo' },
+  { id: 6, nombre: 'Catalina Flores', telefono: '(401) 555-0106', email: 'catalina.f@email.com', nacimiento: '1992-09-17', categoria: 'Nuevo', origen: 'Redes Sociales', favorito: 'Margarita', puntos: 125, visitas: 2, ultimaVisita: '2026-03-11', totalGastado: 89.75, desde: '2026-02-15', observaciones: '', estado: 'activo' },
+  { id: 7, nombre: 'Diego Moreno', telefono: '(401) 555-0107', email: 'diego.m@email.com', nacimiento: '1986-01-25', categoria: 'VIP', origen: 'Evento', favorito: 'Pisco Sour', puntos: 2850, visitas: 28, ultimaVisita: '2026-03-07', totalGastado: 1567.80, desde: '2023-03-20', observaciones: '', estado: 'activo' },
+  { id: 8, nombre: 'Lucía Ramírez', telefono: '(401) 555-0108', email: 'lucia.r@email.com', nacimiento: '1994-04-11', categoria: 'Regular', origen: 'Referido', favorito: 'Mojito', puntos: 765, visitas: 11, ultimaVisita: '2026-03-06', totalGastado: 534.20, desde: '2024-08-12', observaciones: '', estado: 'activo' },
+  { id: 9, nombre: 'Andrés Sánchez', telefono: '(401) 555-0109', email: 'andres.s@email.com', nacimiento: '1980-10-03', categoria: 'Ocasional', origen: 'Paso por aquí', favorito: 'Piña Colada', puntos: 320, visitas: 6, ultimaVisita: '2026-03-04', totalGastado: 267.45, desde: '2025-10-18', observaciones: '', estado: 'activo' },
+  { id: 10, nombre: 'Valentina Torres', telefono: '(401) 555-0110', email: 'valentina.t@email.com', nacimiento: '1996-06-29', categoria: 'Nuevo', origen: 'Redes Sociales', favorito: 'Aperol Spritz', puntos: 85, visitas: 1, ultimaVisita: '2026-03-01', totalGastado: 45.50, desde: '2026-01-20', observaciones: '', estado: 'activo' },
+  { id: 11, nombre: 'Marcelo Jiménez', telefono: '(401) 555-0111', email: 'marcelo.j@email.com', nacimiento: '1975-08-14', categoria: 'Regular', origen: 'Evento', favorito: 'Negroni', puntos: 645, visitas: 9, ultimaVisita: '2026-03-05', totalGastado: 412.60, desde: '2024-09-07', observaciones: '', estado: 'activo' },
+  { id: 12, nombre: 'Patricia Gómez', telefono: '(401) 555-0112', email: 'patricia.g@email.com', nacimiento: '1989-02-21', categoria: 'Ocasional', origen: 'Referido', favorito: 'Martini', puntos: 210, visitas: 4, ultimaVisita: '2026-02-20', totalGastado: 156.80, desde: '2025-11-30', observaciones: '', estado: 'activo' }
+];
+
+let currentProfile = null;
+let customerModalBS = null;
+let deactivateModalBS = null;
+let charts = {};
+
+document.addEventListener('DOMContentLoaded', function() {
+  customerModalBS = new bootstrap.Modal(document.getElementById('customerModal'));
+  deactivateModalBS = new bootstrap.Modal(document.getElementById('deactivateModal'));
+  renderCustomerList();
+  updateKPIs();
+});
+
+function updateKPIs() {
+  const activeCustomers = customers.filter(c => c.estado === 'activo');
+  const vipCount = activeCustomers.filter(c => c.categoria === 'VIP').length;
+  const totalVisitas = activeCustomers.reduce((sum, c) => sum + c.visitas, 0);
+  const totalGasto = activeCustomers.reduce((sum, c) => sum + c.totalGastado, 0);
+  const promedio = totalVisitas > 0 ? (totalGasto / totalVisitas).toFixed(2) : 0;
+
+  document.getElementById('kpi-total').textContent = activeCustomers.length;
+  document.getElementById('kpi-vip').textContent = vipCount;
+  document.getElementById('kpi-visitas').textContent = totalVisitas;
+  document.getElementById('kpi-promedio').textContent = '$' + promedio;
+}
+
+function getInitials(nombre) {
+  return nombre.split(' ').map(n => n[0]).join('').toUpperCase();
+}
+
+function getAvatarColor(categoria) {
+  const colors = { 'VIP': '#C9A84C', 'Regular': '#2E5D9E', 'Ocasional': '#888888', 'Nuevo': '#28a745' };
+  return colors[categoria] || '#666';
+}
+
+function getCategoryBadgeClass(categoria) {
+  const classes = { 'VIP': 'bg-warning', 'Regular': 'bg-info', 'Ocasional': 'bg-secondary', 'Nuevo': 'bg-success' };
+  return classes[categoria] || 'bg-secondary';
+}
+
+function renderCustomerList() {
+  const filterCat = document.getElementById('filterCategoria').value;
+  const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+
+  let filtered = customers.filter(c => c.estado === 'activo');
+  if (filterCat) filtered = filtered.filter(c => c.categoria === filterCat);
+  if (searchTerm) filtered = filtered.filter(c => c.nombre.toLowerCase().includes(searchTerm) || c.telefono.includes(searchTerm));
+
+  const tbody = document.getElementById('customerTableBody');
+  tbody.innerHTML = filtered.map((c, idx) => `
+    <tr>
+      <td>${idx + 1}</td>
+      <td></td>
+      <td><strong>${c.nombre}</strong></td>
+      <td>${c.telefono}</td>
+      <td>${c.email}</td>
+      <td><span class="badge ${getCategoryBadgeClass(c.categoria)}">${c.categoria}</span></td>
+      <td>${c.puntos}</td>
+      <td>${c.visitas}</td>
+      <td>${c.ultimaVisita}</td>
+      <td>${fmt.usd(c.totalGastado)}</td>
+      <td>
+        <button class="btn btn-sm btn-outline-primary" onclick="openProfile(${c.id})">Ver Perfil</button>
+        <button class="btn btn-sm btn-outline-secondary" onclick="openCustomerModal(${c.id})">Editar</button>
+        <button class="btn btn-sm btn-outline-danger" onclick="showDeactivateModal(${c.id})">Dar de baja</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function openCustomerModal(id = null) {
+  if (id) {
+    const c = customers.find(x => x.id === id);
+    document.getElementById('modalTitle').textContent = 'Editar Cliente';
+    document.getElementById('customerId').value = id;
+    document.getElementById('nombreInput').value = c.nombre;
+    document.getElementById('telefonoInput').value = c.telefono;
+    document.getElementById('emailInput').value = c.email;
+    document.getElementById('nacimientoInput').value = c.nacimiento;
+    document.getElementById('categoriaInput').value = c.categoria;
+    document.getElementById('origenInput').value = c.origen;
+    document.getElementById('favoritoInput').value = c.favorito;
+    document.getElementById('preferencesInput').value = c.observaciones;
+    document.getElementById('observacionesInput').value = c.observaciones;
+  } else {
+    document.getElementById('modalTitle').textContent = 'Nuevo Cliente';
+    document.getElementById('customerId').value = '';
+    document.getElementById('customerForm').reset();
+  }
+  customerModalBS.show();
+}
+
+function saveCustomer() {
+  const id = document.getElementById('customerId').value;
+  const data = {
+    nombre: document.getElementById('nombreInput').value,
+    telefono: document.getElementById('telefonoInput').value,
+    email: document.getElementById('emailInput').value,
+    nacimiento: document.getElementById('nacimientoInput').value,
+    categoria: document.getElementById('categoriaInput').value,
+    origen: document.getElementById('origenInput').value,
+    favorito: document.getElementById('favoritoInput').value,
+    observaciones: document.getElementById('observacionesInput').value
+  };
+
+  if (!data.nombre) {
+    showToast('El nombre es requerido', 'warning');
+    return;
+  }
+
+  if (id) {
+    const idx = customers.findIndex(c => c.id === parseInt(id));
+    customers[idx] = { ...customers[idx], ...data };
+    showToast('Cliente actualizado correctamente', 'success');
+  } else {
+    const newId = Math.max(...customers.map(c => c.id)) + 1;
+    customers.push({
+      id: newId,
+      ...data,
+      puntos: 0,
+      visitas: 0,
+      ultimaVisita: new Date().toISOString().split('T')[0],
+      totalGastado: 0,
+      desde: new Date().toISOString().split('T')[0],
+      estado: 'activo'
+    });
+    showToast('Cliente creado correctamente', 'success');
+  }
+
+  customerModalBS.hide();
+  renderCustomerList();
+  updateKPIs();
+}
+
+function showDeactivateModal(id) {
+  const c = customers.find(x => x.id === id);
+  document.getElementById('deactivateName').textContent = c.nombre;
+  document.getElementById('customerId').value = id;
+  deactivateModalBS.show();
+}
+
+function confirmDeactivate() {
+  const id = parseInt(document.getElementById('customerId').value);
+  const idx = customers.findIndex(c => c.id === id);
+  customers[idx].estado = 'inactivo';
+  showToast('Cliente dado de baja correctamente', 'success');
+  deactivateModalBS.hide();
+  renderCustomerList();
+  updateKPIs();
+}
+
+function openProfile(id) {
+  currentProfile = customers.find(c => c.id === id);
+  const c = currentProfile;
+  let historialHTML = '<table class="table table-sm"><thead><tr><th>Fecha</th><th>Servicio</th><th>Consumo</th><th>Puntos</th></tr></thead><tbody>';
+  historialHTML += `<tr><td>${c.ultimaVisita}</td><td>Coctelería</td><td>${fmt.usd(c.totalGastado / c.visitas)}</td><td>+50</td></tr>`;
+  historialHTML += '</tbody></table>';
+
+  const perfilHTML = `
+    <div class="card mb-4">
+      <div class="card-body text-center pb-4">
+        <h4 class="mt-3">${c.nombre}</h4>
+        <p class="mb-2"><span class="badge ${getCategoryBadgeClass(c.categoria)}">${c.categoria}</span></p>
+        <small class="text-muted">Miembro desde ${c.desde}</small>
+        <button class="btn btn-sm btn-outline-primary ms-3" onclick="openCustomerModal(${c.id})">Editar Cliente</button>
+      </div>
+    </div>
+    <div class="row mb-4">
+      <div class="col-md-3"><div class="card"><div class="card-body text-center"><div class="text-muted small">Total Visitas</div><div class="h4 fw-bold">${c.visitas}</div></div></div></div>
+      <div class="col-md-3"><div class="card"><div class="card-body text-center"><div class="text-muted small">Total Gastado</div><div class="h4 fw-bold">${fmt.usd(c.totalGastado)}</div></div></div></div>
+      <div class="col-md-3"><div class="card"><div class="card-body text-center"><div class="text-muted small">Puntos Acumulados</div><div class="h4 fw-bold">${c.puntos}</div></div></div></div>
+      <div class="col-md-3"><div class="card"><div class="card-body text-center"><div class="text-muted small">Descuento Actual</div><div class="h4 fw-bold">5%</div></div></div></div>
+    </div>
+    <div class="card mb-4">
+      <div class="card-header"><strong>Historial de Visitas</strong></div>
+      <div class="card-body">${historialHTML}</div>
+    </div>
+    <div class="card">
+      <div class="card-header"><strong>Observaciones</strong></div>
+      <div class="card-body">
+        <textarea class="form-control mb-2" rows="2" placeholder="Agregar nota..."></textarea>
+        <button class="btn btn-sm btn-primary" onclick="showToast('Nota agregada', 'success')">Guardar Nota</button>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('perfilContent').innerHTML = perfilHTML;
+  document.getElementById('tab-perfil').click();
+}
+
+document.getElementById('tab-analisis').addEventListener('click', function() {
+  setTimeout(() => {
+    if (!charts.categoria) renderCharts();
+  }, 100);
+});
+
+function renderCharts() {
+  const categories = ['VIP', 'Regular', 'Ocasional', 'Nuevo'];
+  const counts = categories.map(cat => customers.filter(c => c.estado === 'activo' && c.categoria === cat).length);
+
+  const ctx1 = document.getElementById('chartCategoria').getContext('2d');
+  charts.categoria = new Chart(ctx1, {
+    type: 'doughnut',
+    data: {
+      labels: categories,
+      datasets: [{
+        data: counts,
+        backgroundColor: ['#C9A84C', '#2E5D9E', '#888888', '#28a745']
+      }]
+    },
+    options: { responsive: true, maintainAspectRatio: true }
+  });
+
+  const topClientes = customers.filter(c => c.estado === 'activo').sort((a, b) => b.totalGastado - a.totalGastado).slice(0, 5);
+  const ctx2 = document.getElementById('chartTopGasto').getContext('2d');
+  charts.topGasto = new Chart(ctx2, {
+    type: 'bar',
+    data: {
+      labels: topClientes.map(c => c.nombre),
+      datasets: [{
+        label: 'Gasto Total ($)',
+        data: topClientes.map(c => c.totalGastado),
+        backgroundColor: '#2E5D9E'
+      }]
+    },
+    options: { responsive: true, maintainAspectRatio: true, indexAxis: 'y' }
+  });
+
+  const ctx3 = document.getElementById('chartNuevosClientes').getContext('2d');
+  charts.nuevos = new Chart(ctx3, {
+    type: 'line',
+    data: {
+      labels: ['Ago', 'Sep', 'Oct', 'Nov', 'Dic', 'Ene'],
+      datasets: [{
+        label: 'Nuevos Clientes',
+        data: [2, 3, 4, 2, 3, 2],
+        borderColor: '#C9A84C',
+        backgroundColor: 'rgba(201, 168, 76, 0.1)',
+        tension: 0.3
+      }]
+    },
+    options: { responsive: true, maintainAspectRatio: true }
+  });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const tog = document.getElementById('sidebarToggler');
+  const ov  = document.getElementById('sidebarOverlay');
+  if (tog) tog.addEventListener('click', () => {
+    document.getElementById('sidebar').classList.toggle('open');
+    if(ov) ov.classList.toggle('d-none');
+  });
+  if (ov) ov.addEventListener('click', () => {
+    document.getElementById('sidebar').classList.remove('open');
+    ov.classList.add('d-none');
+  });
+});
+</script>
+<div id="toast-container" class="toast-container-custom"></div>
+</body>
+</html>

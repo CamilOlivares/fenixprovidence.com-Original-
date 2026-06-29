@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Descuentos &amp; Beneficios · Fénix Coffee &amp; Lounge</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/fenix.css">
+</head>
+<body>
+<div id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-title">🦅 FÉNIX</div>
+      <div class="brand-sub">Coffee &amp; Lounge · Providence RI</div>
+    </div>
+    <div class="sidebar-user">
+      <div class="user-info d-flex flex-column">
+        <span>René Toro</span>
+        <small>Admin / Asesor Matriz</small>
+      </div>
+    </div>
+    <nav>
+      <div class="nav-section">📋 Proyecto Fénix</div>
+      <a href="dashboard.html"   class="nav-link"><i class="fas fa-th-large"></i>Dashboard</a>
+      <a href="proyecto.html"    class="nav-link"><i class="fas fa-project-diagram"></i>Resumen Proyecto</a>
+    <a href="etapas.html"      class="nav-link"><i class="fas fa-layer-group"></i>Etapas</a>
+    <a href="tareas.html"      class="nav-link"><i class="fas fa-tasks"></i>Tareas</a>
+      <a href="capex.html"       class="nav-link"><i class="fas fa-file-invoice-dollar"></i>CAPEX</a>
+      <div class="nav-section">🍸 Administración</div>
+      <a href="mesas.html"       class="nav-link"><i class="fas fa-chair"></i>Mesas</a>
+      <a href="comandas.html"    class="nav-link"><i class="fas fa-receipt"></i>Comandas</a>
+      <a href="menu.html"        class="nav-link"><i class="fas fa-utensils"></i>Menú</a>
+      <a href="inventario.html"  class="nav-link"><i class="fas fa-boxes"></i>Inventario</a>
+    <a href="proveedores.html"       class="nav-link"><i class="fas fa-truck"></i>Proveedores</a>
+      <a href="finanzas.html"    class="nav-link"><i class="fas fa-chart-line"></i>Finanzas</a>
+      <a href="gastos.html"      class="nav-link"><i class="fas fa-file-invoice"></i>Gastos</a>
+      <div class="nav-section">👥 Clientes</div>
+      <a href="clientes.html"    class="nav-link"><i class="fas fa-address-book"></i>Base de Clientes</a>
+      <a href="descuentos.html"  class="nav-link active"><i class="fas fa-tags"></i>Descuentos &amp; Beneficios</a>
+      <div class="nav-section">👨‍💼 Equipo</div>
+      <a href="personal.html"    class="nav-link"><i class="fas fa-users"></i>Personal</a>
+      <a href="mensajeria.html"  class="nav-link"><i class="fas fa-comments"></i>Mensajería</a>
+      <div class="nav-section">📣 Comercial</div>
+      <a href="marketing.html"   class="nav-link"><i class="fas fa-bullhorn"></i>Marketing</a>
+      <a href="reportes.html"    class="nav-link"><i class="fas fa-chart-bar"></i>Reportes</a>
+      <div class="nav-section">⚙️ Sistema</div>
+      <a href="configuracion.html" class="nav-link"><i class="fas fa-cog"></i>Configuración</a>
+      <a href="login.html"         class="nav-link"><i class="fas fa-sign-out-alt"></i>Cerrar sesión</a>
+    </nav>
+    <div class="sidebar-footer"><small class="text-white-50">v1.0 · Fénix App © 2026</small></div>
+  </div>
+  <div class="sidebar-overlay d-none" id="sidebarOverlay"></div>
+
+<div id="main-content">
+  <div id="topbar">
+    <button class="topbar-icon-btn d-lg-none" id="sidebarToggler"><i class="fas fa-bars"></i></button>
+    <h5 class="page-title"><i class="fas fa-tags me-2 text-navy"></i>Descuentos &amp; Beneficios</h5>
+    <div class="topbar-actions">
+      <button class="topbar-icon-btn"><i class="fas fa-bell"></i><span class="badge-pill">2</span></button>
+      </div>
+  </div>
+  <div class="content-area">
+      <h1 class="mb-4">🏷️ Descuentos &amp; Beneficios</h1>
+
+      <!-- KPI Row -->
+      <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+          <div class="card kpi-card">
+            <div class="card-body">
+              <div class="text-muted small mb-2">Promociones Activas</div>
+              <div class="display-6 fw-bold mb-2" id="kpi-promos">5</div>
+              <small class="text-success"><i class="fas fa-check-circle"></i> En vigencia</small>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3 mb-3">
+          <div class="card kpi-card">
+            <div class="card-body">
+              <div class="text-muted small mb-2">Clientes con Puntos Activos</div>
+              <div class="display-6 fw-bold mb-2" id="kpi-puntos">10</div>
+              <small class="text-info">Pueden canjear</small>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3 mb-3">
+          <div class="card kpi-card">
+            <div class="card-body">
+              <div class="text-muted small mb-2">Descuentos Aplicados Este Mes</div>
+              <div class="display-6 fw-bold mb-2" id="kpi-descuentos">34</div>
+              <small class="text-success"><i class="fas fa-arrow-up"></i> +8 vs mes anterior</small>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3 mb-3">
+          <div class="card kpi-card">
+            <div class="card-body">
+              <div class="text-muted small mb-2">Ahorro Total Otorgado Este Mes</div>
+              <div class="display-6 fw-bold mb-2" id="kpi-ahorro">$1,245</div>
+              <small class="text-muted">Inversión en lealtad</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <ul class="nav nav-tabs mb-4" role="tablist">
+        <li class="nav-item">
+          <button class="nav-link active" id="tab-promos" data-bs-toggle="tab" data-bs-target="#promos" role="tab">🎁 Promociones</button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-link" id="tab-puntos" data-bs-toggle="tab" data-bs-target="#puntos" role="tab">⭐ Programa de Puntos</button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-link" id="tab-historial" data-bs-toggle="tab" data-bs-target="#historial" role="tab">📜 Historial</button>
+        </li>
+      </ul>
+
+      <div class="tab-content">
+        <!-- Promociones Tab -->
+        <div class="tab-pane fade show active" id="promos" role="tabpanel">
+          <div class="mb-4 d-flex justify-content-between align-items-center">
+            <button class="btn btn-primary" onclick="openPromoModal()">
+              <i class="fas fa-plus"></i> Nueva Promoción
+            </button>
+            <div class="d-flex gap-2">
+              <select class="form-select form-select-sm" id="filterEstado" style="width:140px" onchange="renderPromociones()">
+                <option value="">Todos los Estados</option>
+                <option value="Activa">Activa</option>
+                <option value="Pausada">Pausada</option>
+                <option value="Vencida">Vencida</option>
+              </select>
+              <select class="form-select form-select-sm" id="filterTipo" style="width:140px" onchange="renderPromociones()">
+                <option value="">Todos los Tipos</option>
+                <option value="% Descuento">% Descuento</option>
+                <option value="Monto Fijo">Monto Fijo</option>
+                <option value="2x1">2x1</option>
+                <option value="Regalo">Regalo</option>
+                <option value="Happy Hour">Happy Hour</option>
+              </select>
+            </div>
+          </div>
+          <div class="row" id="promocionesContainer">
+          </div>
+        </div>
+
+        <!-- Programa de Puntos Tab -->
+        <div class="tab-pane fade" id="puntos" role="tabpanel">
+          <div class="row mb-4">
+            <div class="col-md-6">
+              <div class="card">
+                <div class="card-header"><strong>Configuración de Puntos</strong></div>
+                <div class="card-body">
+                  <div class="mb-3">
+                    <label class="form-label">Tasa de Puntos: $1 = <input type="number" class="form-control d-inline" style="width:60px" value="1"> puntos</label>
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label">Canje de Puntos: <input type="number" class="form-control d-inline" style="width:60px" value="100"> puntos = $1</label>
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label">Mínimo para Canjear: $<input type="number" class="form-control d-inline" style="width:80px" value="10"></label>
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label">Vigencia de Puntos: <input type="number" class="form-control d-inline" style="width:60px" value="12"> meses</label>
+                  </div>
+                  <button class="btn btn-sm btn-primary" onclick="showToast('Configuración guardada', 'success')">Guardar Configuración</button>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="card">
+                <div class="card-header"><strong>Niveles de Puntos</strong></div>
+                <div class="card-body">
+                  <table class="table table-sm">
+                    <thead>
+                      <tr>
+                        <th>Nivel</th>
+                        <th>Rango de Puntos</th>
+                        <th>Beneficios</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><span class="badge bg-secondary">Bronze</span></td>
+                        <td>0 - 500</td>
+                        <td>5% descuento</td>
+                      </tr>
+                      <tr>
+                        <td><span class="badge bg-info">Silver</span></td>
+                        <td>501 - 1000</td>
+                        <td>10% descuento</td>
+                      </tr>
+                      <tr>
+                        <td><span class="badge" style="background-color:#C9A84C;color:#000">Gold</span></td>
+                        <td>1001 - 2500</td>
+                        <td>15% descuento + bebida gratis</td>
+                      </tr>
+                      <tr>
+                        <td><span class="badge bg-danger">Platinum</span></td>
+                        <td>2500+</td>
+                        <td>20% descuento + regalo mensual</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+              <strong>Top 10 Clientes por Puntos</strong>
+              <button class="btn btn-sm btn-primary" onclick="openAjustarPuntosModal()">Ajustar Puntos</button>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-hover mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>#</th>
+                    <th>Cliente</th>
+                    <th>Puntos Acumulados</th>
+                    <th>Nivel</th>
+                    <th>Progreso</th>
+                  </tr>
+                </thead>
+                <tbody id="topPuntosBody">
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Historial Tab -->
+        <div class="tab-pane fade" id="historial" role="tabpanel">
+          <div class="mb-4 d-flex justify-content-between align-items-center">
+            <div class="d-flex gap-2">
+              <input type="date" class="form-control form-control-sm" id="filterFechaIni" style="width:140px" onchange="renderHistorial()">
+              <input type="date" class="form-control form-control-sm" id="filterFechaFin" style="width:140px" onchange="renderHistorial()">
+            </div>
+            <button class="btn btn-sm btn-outline-secondary" onclick="exportarHistorial()">
+              <i class="fas fa-download"></i> Exportar
+            </button>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover">
+              <thead class="table-light">
+                <tr>
+                  <th>Fecha</th>
+                  <th>Cliente</th>
+                  <th>Promoción Aplicada</th>
+                  <th>Categoría</th>
+                  <th>Descuento ($)</th>
+                  <th>Consumo Original</th>
+                  <th>Consumo Final</th>
+                  <th>Notas</th>
+                </tr>
+              </thead>
+              <tbody id="historialBody">
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Nueva Promoción Modal -->
+<div class="modal fade" id="promoModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="promoModalTitle">Nueva Promoción</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <form id="promoForm">
+          <input type="hidden" id="promoId">
+          <div class="row mb-3">
+            <div class="col-md-8">
+              <label class="form-label">Nombre de Promoción *</label>
+              <input type="text" class="form-control" id="promoNombre" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Tipo *</label>
+              <select class="form-select" id="promoTipo" required>
+                <option value="">Seleccionar</option>
+                <option value="% Descuento">% Descuento</option>
+                <option value="Monto Fijo">Monto Fijo</option>
+                <option value="2x1">2x1</option>
+                <option value="Regalo">Regalo</option>
+                <option value="Happy Hour">Happy Hour</option>
+              </select>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Valor</label>
+              <input type="number" class="form-control" id="promoValor" placeholder="20">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Descripción</label>
+              <input type="text" class="form-control" id="promoDesc">
+            </div>
+          </div>
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Fecha Inicio</label>
+              <input type="date" class="form-control" id="promoFechaIni">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Fecha Fin</label>
+              <input type="date" class="form-control" id="promoFechaFin">
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Días Aplicables</label>
+            <div class="row">
+              <div class="col">
+                <div class="form-check"><input class="form-check-input" type="checkbox" value="Lun" id="promoLun"><label class="form-check-label">Lunes</label></div>
+                <div class="form-check"><input class="form-check-input" type="checkbox" value="Mar" id="promoMar"><label class="form-check-label">Martes</label></div>
+                <div class="form-check"><input class="form-check-input" type="checkbox" value="Mié" id="promoMie"><label class="form-check-label">Miércoles</label></div>
+              </div>
+              <div class="col">
+                <div class="form-check"><input class="form-check-input" type="checkbox" value="Jue" id="promoJue"><label class="form-check-label">Jueves</label></div>
+                <div class="form-check"><input class="form-check-input" type="checkbox" value="Vie" id="promoVie"><label class="form-check-label">Viernes</label></div>
+                <div class="form-check"><input class="form-check-input" type="checkbox" value="Sáb" id="promoSab"><label class="form-check-label">Sábado</label></div>
+              </div>
+              <div class="col">
+                <div class="form-check"><input class="form-check-input" type="checkbox" value="Dom" id="promoDom"><label class="form-check-label">Domingo</label></div>
+              </div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Horario Inicio</label>
+              <input type="time" class="form-control" id="promoHoraIni">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Horario Fin</label>
+              <input type="time" class="form-control" id="promoHoraFin">
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Aplicable a Categorías</label>
+            <div class="form-check"><input class="form-check-input" type="checkbox" value="VIP" id="promoCatVIP"><label class="form-check-label">VIP</label></div>
+            <div class="form-check"><input class="form-check-input" type="checkbox" value="Regular" id="promoCatRegular"><label class="form-check-label">Regular</label></div>
+            <div class="form-check"><input class="form-check-input" type="checkbox" value="Ocasional" id="promoCatOcasional"><label class="form-check-label">Ocasional</label></div>
+            <div class="form-check"><input class="form-check-input" type="checkbox" value="Nuevo" id="promoCatNuevo"><label class="form-check-label">Nuevo</label></div>
+            <div class="form-check"><input class="form-check-input" type="checkbox" value="Todos" id="promoCatTodos"><label class="form-check-label">Todos</label></div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Aplicable a</label>
+            <div class="form-check"><input class="form-check-input" type="checkbox" value="Coctelería" id="promoAplicoCoctel"><label class="form-check-label">Coctelería</label></div>
+            <div class="form-check"><input class="form-check-input" type="checkbox" value="Comida" id="promoAplicoComida"><label class="form-check-label">Comida</label></div>
+            <div class="form-check"><input class="form-check-input" type="checkbox" value="Todo" id="promoAplicoTodo"><label class="form-check-label">Todo el menú</label></div>
+          </div>
+          <div class="mb-3">
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" id="promoCodigoReq" onchange="document.getElementById('promoCodigoInput').style.display = this.checked ? 'block' : 'none'">
+              <label class="form-check-label">Requiere código promocional</label>
+            </div>
+            <input type="text" class="form-control mt-2" id="promoCodigoInput" style="display:none" placeholder="Código">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Observaciones</label>
+            <textarea class="form-control" id="promoObs" rows="2"></textarea>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" class="btn btn-primary" onclick="savePromo()">Guardar Promoción</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Ajustar Puntos Modal -->
+<div class="modal fade" id="ajustarPuntosModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Ajustar Puntos</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <label class="form-label">Cliente</label>
+        <select class="form-select mb-3" id="ajustClienteSelect"></select>
+        <label class="form-label">Cantidad de Puntos</label>
+        <input type="number" class="form-control mb-3" id="ajustCantidad" placeholder="+/- puntos">
+        <label class="form-label">Motivo</label>
+        <input type="text" class="form-control" id="ajustMotivo" placeholder="Ej: Cumpleaños, Retención">
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" class="btn btn-primary" onclick="guardarAjustePuntos()">Guardar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="assets/js/fenix.js?v=2026061701"></script>
+<script>
+// ── Auth Guard Fénix ───────────────────────────────────────
+(function(){
+  var s = FenixSession.get();
+  if (!s) { window.location.href = 'login.html'; return; }
+  document.addEventListener('DOMContentLoaded', function(){
+    var nombre = s.nombre || '';
+    var cargo  = s.cargo  || s.rol || '';
+    var avatar = s.avatar || '';
+    // Convención sb-* (etapas, menu, comandas, etc.)
+    var e; 
+    e = document.getElementById('sb-nombre');    if(e) e.textContent = nombre;
+    e = document.getElementById('sb-cargo');     if(e) e.textContent = cargo;
+    e = document.getElementById('sb-avatar');    if(e) e.textContent = avatar;
+    // Convención sidebar* (dashboard, reportes, etc.)
+    e = document.getElementById('sidebarNombre');    if(e) e.textContent = nombre;
+    e = document.getElementById('sidebarRolLabel');  if(e) e.textContent = cargo;
+    e = document.getElementById('sidebarAvatar');    if(e) e.textContent = avatar;
+    e = document.getElementById('topbarAvatar');     if(e) e.textContent = avatar;
+  });
+})();
+</script>
+<script>
+let promotions = [
+  { id: 1, nombre: 'Happy Hour Lunes-Jueves', tipo: 'Happy Hour', valor: 20, descripcion: '20% descuento en coctelería', fechaIni: '2026-01-01', fechaFin: '2026-12-31', dias: ['Lun','Mar','Mié','Jue'], horaIni: '17:00', horaFin: '20:00', categorias: ['Todos'], aplicable: ['Coctelería'], codigo: null, obs: 'Promoción regular', estado: 'Activa' },
+  { id: 2, nombre: 'Cumpleaños VIP', tipo: '% Descuento', valor: 50, descripcion: '50% en el mes de cumpleaños', fechaIni: '2026-01-01', fechaFin: '2026-12-31', dias: [], horaIni: null, horaFin: null, categorias: ['VIP'], aplicable: ['Todo'], codigo: null, obs: 'Solo clientes VIP', estado: 'Activa' },
+  { id: 3, nombre: 'Ladies Night', tipo: '2x1', valor: 100, descripcion: 'Compre 1 cóctel, lleve 2 para mujeres', fechaIni: '2026-01-01', fechaFin: '2026-12-31', dias: ['Mié'], horaIni: '19:00', horaFin: '23:59', categorias: ['Todos'], aplicable: ['Coctelería'], codigo: null, obs: 'Solo miércoles para clientes femeninas', estado: 'Activa' },
+  { id: 4, nombre: 'Descuento Fidelidad 10%', tipo: '% Descuento', valor: 10, descripcion: 'Descuento permanente para clientes Regular+', fechaIni: '2026-01-01', fechaFin: '2026-12-31', dias: [], horaIni: null, horaFin: null, categorias: ['Regular','VIP'], aplicable: ['Todo'], codigo: null, obs: 'Automático para Regular y VIP', estado: 'Activa' },
+  { id: 5, nombre: 'Bienvenida Nuevos Clientes', tipo: 'Regalo', valor: 1, descripcion: 'Bebida cortesía para nuevo cliente', fechaIni: '2026-01-01', fechaFin: '2026-12-31', dias: [], horaIni: null, horaFin: null, categorias: ['Nuevo'], aplicable: ['Coctelería'], codigo: 'BIENVENIDA', obs: 'Primera visita solamente', estado: 'Activa' },
+  { id: 6, nombre: 'Fin de Semana Especial', tipo: 'Monto Fijo', valor: 5, descripcion: '$5 de descuento en cualquier consumo', fechaIni: '2026-01-01', fechaFin: '2026-12-31', dias: ['Sáb','Dom'], horaIni: '20:00', horaFin: '23:59', categorias: ['Todos'], aplicable: ['Todo'], codigo: null, obs: 'Fines de semana solamente', estado: 'Pausada' }
+];
+
+let historialDescuentos = [
+  { fecha: '2026-03-12', cliente: 'Carlos Mendoza', promo: 'Happy Hour', categoria: 'VIP', descuento: 12.50, consumoOrig: 62.50, consumoFinal: 50.00, notas: 'Martes 18:30' },
+  { fecha: '2026-03-12', cliente: 'María García', promo: 'Ladies Night', categoria: 'Regular', descuento: 25.00, consumoOrig: 50.00, consumoFinal: 25.00, notas: 'Miércoles' },
+  { fecha: '2026-03-11', cliente: 'José Rodríguez', promo: 'Descuento Fidelidad', categoria: 'VIP', descuento: 8.75, consumoOrig: 87.50, consumoFinal: 78.75, notas: 'Viernes' },
+  { fecha: '2026-03-10', cliente: 'Catalina Flores', promo: 'Bienvenida', categoria: 'Nuevo', descuento: 12.00, consumoOrig: 12.00, consumoFinal: 0.00, notas: 'Primera visita' },
+  { fecha: '2026-03-09', cliente: 'Roberto Castillo', promo: 'Happy Hour', categoria: 'Regular', descuento: 10.00, consumoOrig: 50.00, consumoFinal: 40.00, notas: 'Jueves 19:00' }
+];
+
+let promoModalBS = null;
+let ajustPuntosModalBS = null;
+
+document.addEventListener('DOMContentLoaded', function() {
+  promoModalBS = new bootstrap.Modal(document.getElementById('promoModal'));
+  ajustPuntosModalBS = new bootstrap.Modal(document.getElementById('ajustarPuntosModal'));
+  renderPromociones();
+  renderHistorial();
+  updateKPIs();
+  populateTopPuntos();
+});
+
+function updateKPIs() {
+  const promoActivas = promotions.filter(p => p.estado === 'Activa').length;
+  document.getElementById('kpi-promos').textContent = promoActivas;
+  document.getElementById('kpi-puntos').textContent = '10';
+  document.getElementById('kpi-descuentos').textContent = '34';
+  document.getElementById('kpi-ahorro').textContent = '$1,245';
+}
+
+function getPromoTypeColor(tipo) {
+  const colors = {
+    '% Descuento': '#2E5D9E',
+    'Monto Fijo': '#28a745',
+    '2x1': '#C9A84C',
+    'Regalo': '#dc3545',
+    'Happy Hour': '#6c757d'
+  };
+  return colors[tipo] || '#666';
+}
+
+function renderPromociones() {
+  const filterEstado = document.getElementById('filterEstado').value;
+  const filterTipo = document.getElementById('filterTipo').value;
+
+  let filtered = promotions;
+  if (filterEstado) filtered = filtered.filter(p => p.estado === filterEstado);
+  if (filterTipo) filtered = filtered.filter(p => p.tipo === filterTipo);
+
+  const container = document.getElementById('promocionesContainer');
+  container.innerHTML = filtered.map(p => `
+    <div class="col-md-4 mb-4">
+      <div class="card h-100">
+        <div class="card-header" style="background-color:${getPromoTypeColor(p.tipo)};color:white">
+          <strong>${p.nombre}</strong>
+        </div>
+        <div class="card-body">
+          <p class="small text-muted mb-2">${p.descripcion}</p>
+          <div class="mb-2">
+            <span class="badge bg-secondary">${p.tipo}</span>
+            <span class="badge ${p.estado === 'Activa' ? 'bg-success' : (p.estado === 'Pausada' ? 'bg-warning' : 'bg-danger')}">${p.estado}</span>
+          </div>
+          <small class="d-block mb-2"><strong>Valor:</strong> ${p.tipo === '% Descuento' ? p.valor + '%' : ('$' + p.valor)}</small>
+          <small class="d-block mb-2"><strong>Vigencia:</strong> ${p.fechaIni} al ${p.fechaFin}</small>
+          ${p.dias.length > 0 ? `<small class="d-block mb-2"><strong>Días:</strong> ${p.dias.join(', ')}</small>` : ''}
+          ${p.horaIni ? `<small class="d-block mb-2"><strong>Horario:</strong> ${p.horaIni} - ${p.horaFin}</small>` : ''}
+          <small class="d-block"><strong>Categorías:</strong> ${p.categorias.join(', ')}</small>
+        </div>
+        <div class="card-footer d-flex gap-2">
+          <button class="btn btn-sm btn-outline-primary flex-grow-1" onclick="openPromoModal(${p.id})">Editar</button>
+          <button class="btn btn-sm btn-outline-danger flex-grow-1" onclick="deletePromo(${p.id})">Eliminar</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function openPromoModal(id = null) {
+  if (id) {
+    const p = promotions.find(x => x.id === id);
+    document.getElementById('promoModalTitle').textContent = 'Editar Promoción';
+    document.getElementById('promoId').value = id;
+    document.getElementById('promoNombre').value = p.nombre;
+    document.getElementById('promoTipo').value = p.tipo;
+    document.getElementById('promoValor').value = p.valor;
+    document.getElementById('promoDesc').value = p.descripcion;
+    document.getElementById('promoFechaIni').value = p.fechaIni;
+    document.getElementById('promoFechaFin').value = p.fechaFin;
+    document.getElementById('promoObs').value = p.obs;
+  } else {
+    document.getElementById('promoModalTitle').textContent = 'Nueva Promoción';
+    document.getElementById('promoId').value = '';
+    document.getElementById('promoForm').reset();
+  }
+  promoModalBS.show();
+}
+
+function savePromo() {
+  const id = document.getElementById('promoId').value;
+  const data = {
+    nombre: document.getElementById('promoNombre').value,
+    tipo: document.getElementById('promoTipo').value,
+    valor: parseFloat(document.getElementById('promoValor').value),
+    descripcion: document.getElementById('promoDesc').value,
+    fechaIni: document.getElementById('promoFechaIni').value,
+    fechaFin: document.getElementById('promoFechaFin').value,
+    obs: document.getElementById('promoObs').value,
+    estado: 'Activa'
+  };
+
+  if (!data.nombre || !data.tipo) {
+    showToast('Nombre y tipo son requeridos', 'warning');
+    return;
+  }
+
+  if (id) {
+    const idx = promotions.findIndex(p => p.id === parseInt(id));
+    promotions[idx] = { ...promotions[idx], ...data };
+    showToast('Promoción actualizada correctamente', 'success');
+  } else {
+    const newId = Math.max(...promotions.map(p => p.id), 0) + 1;
+    promotions.push({ id: newId, ...data });
+    showToast('Promoción creada correctamente', 'success');
+  }
+
+  promoModalBS.hide();
+  renderPromociones();
+  updateKPIs();
+}
+
+function deletePromo(id) {
+  if (confirm('¿Está seguro de eliminar esta promoción?')) {
+    promotions = promotions.filter(p => p.id !== id);
+    showToast('Promoción eliminada', 'success');
+    renderPromociones();
+    updateKPIs();
+  }
+}
+
+function populateTopPuntos() {
+  const topClientes = [
+    { nombre: 'Carlos Mendoza', puntos: 2450 },
+    { nombre: 'José Rodríguez', puntos: 3100 },
+    { nombre: 'Diego Moreno', puntos: 2850 },
+    { nombre: 'Roberto Castillo', puntos: 890 },
+    { nombre: 'María García', puntos: 680 },
+    { nombre: 'Lucía Ramírez', puntos: 765 },
+    { nombre: 'Marcelo Jiménez', puntos: 645 },
+    { nombre: 'Sandra López', puntos: 245 },
+    { nombre: 'Andrés Sánchez', puntos: 320 },
+    { nombre: 'Patricia Gómez', puntos: 210 }
+  ];
+
+  const tbody = document.getElementById('topPuntosBody');
+  tbody.innerHTML = topClientes.map((c, idx) => {
+    const nivel = c.puntos >= 2500 ? 'Platinum' : (c.puntos >= 1001 ? 'Gold' : (c.puntos >= 501 ? 'Silver' : 'Bronze'));
+    const progress = Math.min(100, (c.puntos / 2500) * 100);
+    return `
+      <tr>
+        <td>${idx + 1}</td>
+        <td>${c.nombre}</td>
+        <td>${c.puntos}</td>
+        <td><span class="badge ${nivel === 'Platinum' ? 'bg-danger' : (nivel === 'Gold' ? '' : (nivel === 'Silver' ? 'bg-info' : 'bg-secondary'))}" style="${nivel === 'Gold' ? 'background-color:#C9A84C;color:#000' : ''}>${nivel}</span></td>
+        <td><div class="progress" style="height:20px"><div class="progress-bar" style="width:${progress}%"></div></div></td>
+      </tr>
+    `;
+  }).join('');
+
+  const select = document.getElementById('ajustClienteSelect');
+  select.innerHTML = topClientes.map(c => `<option value="${c.nombre}">${c.nombre}</option>`).join('');
+}
+
+function openAjustarPuntosModal() {
+  ajustPuntosModalBS.show();
+}
+
+function guardarAjustePuntos() {
+  const cliente = document.getElementById('ajustClienteSelect').value;
+  const cantidad = parseInt(document.getElementById('ajustCantidad').value);
+  const motivo = document.getElementById('ajustMotivo').value;
+
+  if (!cliente || !cantidad || !motivo) {
+    showToast('Todos los campos son requeridos', 'warning');
+    return;
+  }
+
+  showToast(`${cantidad > 0 ? '+' : ''}${cantidad} puntos agregados a ${cliente}: ${motivo}`, 'success');
+  ajustPuntosModalBS.hide();
+  document.getElementById('ajustClienteSelect').value = '';
+  document.getElementById('ajustCantidad').value = '';
+  document.getElementById('ajustMotivo').value = '';
+}
+
+function renderHistorial() {
+  const tbody = document.getElementById('historialBody');
+  tbody.innerHTML = historialDescuentos.map(h => `
+    <tr>
+      <td>${h.fecha}</td>
+      <td>${h.cliente}</td>
+      <td><span class="badge bg-info">${h.promo}</span></td>
+      <td>${h.categoria}</td>
+      <td>${fmt.usd(h.descuento)}</td>
+      <td>${fmt.usd(h.consumoOrig)}</td>
+      <td>${fmt.usd(h.consumoFinal)}</td>
+      <td><small>${h.notas}</small></td>
+    </tr>
+  `).join('');
+}
+
+function exportarHistorial() {
+  showToast('Exportando historial a CSV...', 'info');
+  setTimeout(() => {
+    showToast('Descarga completada: descuentos_historial.csv', 'success');
+  }, 1500);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const tog = document.getElementById('sidebarToggler');
+  const ov  = document.getElementById('sidebarOverlay');
+  if (tog) tog.addEventListener('click', () => {
+    document.getElementById('sidebar').classList.toggle('open');
+    if(ov) ov.classList.toggle('d-none');
+  });
+  if (ov) ov.addEventListener('click', () => {
+    document.getElementById('sidebar').classList.remove('open');
+    ov.classList.add('d-none');
+  });
+});
+</script>
+<div id="toast-container" class="toast-container-custom"></div>
+</body>
+</html>

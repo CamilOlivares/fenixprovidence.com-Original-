@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Administrar Mesas — Fénix Coffee &amp; Lounge</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <link href="assets/css/fenix.css" rel="stylesheet">
+  <!-- QR code library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    .zona-badge { display:inline-block; padding:2px 9px; border-radius:10px; font-size:.72rem; font-weight:600; }
+    .zona-vip     { background:rgba(201,168,76,.2); color:#856404; border:1px solid #C9A84C; }
+    .zona-regular { background:#e9ecef; color:#495057; border:1px solid #ced4da; }
+    .zona-barra   { background:rgba(31,56,100,.12); color:#1F3864; border:1px solid #1F3864; }
+    .zona-terraza { background:#d4edda; color:#155724; border:1px solid #28a745; }
+    .estado-libre     { color:#28a745; font-weight:600; }
+    .estado-ocupada   { color:#dc3545; font-weight:600; }
+    .estado-reservada { color:#ffc107; font-weight:600; }
+    .estado-bloqueada { color:#6c757d; font-weight:600; }
+    .table-mesas thead th { background:var(--navy); color:#fff; font-size:.78rem; white-space:nowrap; }
+    .table-mesas tbody td { vertical-align:middle; font-size:.83rem; }
+    .action-btns { display:flex; gap:4px; }
+  </style>
+</head>
+<body>
+<!-- SIDEBAR -->
+<div id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-title">🦅 FÉNIX</div>
+    <div class="brand-sub">Coffee &amp; Lounge · Providence RI</div>
+  </div>
+  <div class="sidebar-user">
+    <div class="user-info d-flex flex-column">
+      <span>René Toro</span>
+      <small>Admin / Asesor Matriz</small>
+    </div>
+  </div>
+  <nav>
+    <div class="nav-section">📋 Proyecto Fénix</div>
+    <a href="dashboard.html"   class="nav-link"><i class="fas fa-th-large"></i>Dashboard</a>
+    <a href="proyecto.html"    class="nav-link"><i class="fas fa-project-diagram"></i>Resumen Proyecto</a>
+    <a href="etapas.html"      class="nav-link"><i class="fas fa-layer-group"></i>Etapas</a>
+    <a href="tareas.html"      class="nav-link"><i class="fas fa-tasks"></i>Tareas</a>
+    <a href="capex.html"       class="nav-link"><i class="fas fa-file-invoice-dollar"></i>CAPEX</a>
+
+    <div class="nav-section">🍸 Administración</div>
+    <a href="mesas.html"         class="nav-link"><i class="fas fa-chair"></i>Mesas</a>
+    <a href="config-mesas.html"  class="nav-link active"><i class="fas fa-sliders-h"></i>Config. Mesas</a>
+    <a href="comandas.html"      class="nav-link"><i class="fas fa-receipt"></i>Comandas</a>
+    <a href="menu.html"          class="nav-link"><i class="fas fa-utensils"></i>Menú</a>
+    <a href="inventario.html"    class="nav-link"><i class="fas fa-boxes"></i>Inventario</a>
+    <a href="proveedores.html"       class="nav-link"><i class="fas fa-truck"></i>Proveedores</a>
+    <a href="finanzas.html"      class="nav-link"><i class="fas fa-chart-line"></i>Finanzas</a>
+    <a href="gastos.html"        class="nav-link"><i class="fas fa-file-invoice"></i>Gastos</a>
+
+    <div class="nav-section">👥 Clientes</div>
+    <a href="clientes.html"    class="nav-link"><i class="fas fa-address-book"></i>Base de Clientes</a>
+    <a href="descuentos.html"  class="nav-link"><i class="fas fa-tags"></i>Descuentos &amp; Beneficios</a>
+
+    <div class="nav-section">👨‍💼 Equipo</div>
+    <a href="personal.html"    class="nav-link"><i class="fas fa-users"></i>Personal</a>
+    <a href="mensajeria.html"  class="nav-link"><i class="fas fa-comments"></i>Mensajería</a>
+
+    <div class="nav-section">📣 Comercial</div>
+    <a href="marketing.html"   class="nav-link"><i class="fas fa-bullhorn"></i>Marketing</a>
+    <a href="reportes.html"    class="nav-link"><i class="fas fa-chart-bar"></i>Reportes</a>
+
+    <div class="nav-section">⚙️ Sistema</div>
+    <a href="configuracion.html" class="nav-link"><i class="fas fa-cog"></i>Configuración</a>
+    <a href="login.html"         class="nav-link"><i class="fas fa-sign-out-alt"></i>Cerrar sesión</a>
+  </nav>
+  <div class="sidebar-footer">
+    <small class="text-white-50">v1.0 · Fénix App © 2026</small>
+  </div>
+</div>
+<div class="sidebar-overlay d-none" id="sidebarOverlay"></div>
+
+<div id="main-content">
+  <div id="topbar">
+    <div class="d-flex align-items-center gap-3">
+      <button class="topbar-icon-btn d-lg-none" id="sidebarToggler"><i class="fas fa-bars"></i></button>
+      <h5 class="page-title"><i class="fas fa-sliders-h me-2 text-navy"></i>Configurar Mesas</h5>
+    </div>
+    <div class="topbar-actions">
+      <span class="text-muted small" id="topbar-clock"></span>
+      <a href="mesas.html" class="btn btn-sm btn-outline-navy"><i class="fas fa-map me-1"></i>Ver Mapa</a>
+      <button class="btn btn-sm btn-success" onclick="abrirModalNueva()"><i class="fas fa-plus me-1"></i>Nueva Mesa</button>
+    </div>
+  </div>
+
+  <div class="content-area">
+    <!-- KPIs rápidos -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-3">
+        <div class="kpi-card text-center">
+          <div class="kpi-value" id="kpi-total">—</div>
+          <div class="kpi-label">Total Mesas</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="kpi-card text-center">
+          <div class="kpi-value text-success" id="kpi-libre">—</div>
+          <div class="kpi-label">Libres</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="kpi-card text-center">
+          <div class="kpi-value text-danger" id="kpi-ocup">—</div>
+          <div class="kpi-label">Ocupadas</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="kpi-card text-center">
+          <div class="kpi-value" id="kpi-cap">—</div>
+          <div class="kpi-label">Cap. Total</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabla de mesas -->
+    <div class="section-card">
+      <div class="section-header">
+        <h6><i class="fas fa-chair text-navy me-2"></i>Listado de Mesas</h6>
+        <div class="d-flex gap-2">
+          <select class="form-select form-select-sm" id="filtroZona" onchange="renderTabla()" style="width:140px">
+            <option value="">Todas las zonas</option>
+            <option value="Salón">Salón</option>
+            <option value="VIP">VIP</option>
+            <option value="Barra">Barra</option>
+            <option value="Terraza">Terraza</option>
+          </select>
+          <select class="form-select form-select-sm" id="filtroEstado" onchange="renderTabla()" style="width:140px">
+            <option value="">Todos los estados</option>
+            <option value="libre">Libre</option>
+            <option value="ocupada">Ocupada</option>
+            <option value="reservada">Reservada</option>
+            <option value="bloqueada">Bloqueada</option>
+          </select>
+        </div>
+      </div>
+      <div class="section-body p-0">
+        <div id="loadingMesas" class="text-center py-5 text-muted">
+          <i class="fas fa-spinner fa-spin fa-2x mb-2"></i><br><small>Cargando mesas...</small>
+        </div>
+        <div class="table-responsive d-none" id="tablaMesasWrap">
+          <table class="table table-hover table-mesas mb-0">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Nombre</th>
+                <th>Zona</th>
+                <th>Capacidad</th>
+                <th>Estado</th>
+                <th>Comanda</th>
+                <th>QR</th>
+                <th class="text-end">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyMesas"></tbody>
+          </table>
+        </div>
+        <div id="emptyMesas" class="text-center text-muted py-5 d-none">
+          <i class="fas fa-chair fa-2x mb-2 opacity-50"></i><br>
+          <small>No hay mesas que coincidan con el filtro</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Nueva / Editar Mesa -->
+<div class="modal fade" id="modalMesaForm" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header bg-navy text-white">
+        <h6 class="modal-title" id="tituloModalMesa"><i class="fas fa-chair me-2"></i>Nueva Mesa</h6>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="formMesaId">
+        <div class="mb-3">
+          <label class="form-label fw-semibold small">Nombre <span class="text-danger">*</span></label>
+          <input type="text" class="form-control" id="formMesaNombre" placeholder="Ej: Mesa 7, VIP E, Terraza 1...">
+        </div>
+        <div class="row g-2">
+          <div class="col-6">
+            <label class="form-label fw-semibold small">Zona</label>
+            <select class="form-select" id="formMesaZona">
+              <option value="regular">Salón (Regular)</option>
+              <option value="vip">VIP</option>
+              <option value="barra">Barra</option>
+              <option value="terraza">Terraza</option>
+            </select>
+          </div>
+          <div class="col-6">
+            <label class="form-label fw-semibold small">Capacidad</label>
+            <input type="number" class="form-control" id="formMesaCapacidad" min="1" max="20" value="4">
+          </div>
+        </div>
+        <div class="mt-3" id="formEstadoWrap">
+          <label class="form-label fw-semibold small">Estado</label>
+          <select class="form-select" id="formMesaEstado">
+            <option value="libre">Libre</option>
+            <option value="ocupada">Ocupada</option>
+            <option value="reservada">Reservada</option>
+            <option value="bloqueada">Bloqueada</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+        <button class="btn btn-success btn-sm fw-bold" onclick="guardarMesa()"><i class="fas fa-save me-1"></i>Guardar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal QR de Mesa -->
+<div class="modal fade" id="modalQR" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered" style="max-width:360px">
+    <div class="modal-content">
+      <div class="modal-header" style="background:#0a0a0f;border-bottom:1px solid #2a2a3a">
+        <div>
+          <div style="font-size:10px;letter-spacing:3px;text-transform:uppercase;color:#c9a84c">✦ FÉNIX BAR LOUNGE ✦</div>
+          <h6 class="modal-title text-white mt-1" id="qrModalTitle">Mesa QR</h6>
+          <small class="text-secondary" id="qrModalSubtitle"></small>
+        </div>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body text-center" style="background:#13131a">
+        <div style="background:#fff;display:inline-block;padding:16px;border-radius:12px;margin-bottom:12px">
+          <div id="qrCanvas"></div>
+        </div>
+        <div class="text-secondary small mb-1" id="qrUrlText" style="word-break:break-all;font-size:.7rem;padding:0 8px"></div>
+      </div>
+      <div class="modal-footer" style="background:#13131a;border-top:1px solid #2a2a3a;gap:8px">
+        <button class="btn btn-sm btn-outline-light" onclick="imprimirQR()"><i class="fas fa-print me-1"></i>Imprimir</button>
+        <button class="btn btn-sm btn-outline-light" onclick="descargarQR()"><i class="fas fa-download me-1"></i>Descargar PNG</button>
+        <button class="btn btn-sm" style="background:#c9a84c;color:#0a0a0f;font-weight:700" onclick="abrirQREnNuevaPestana()"><i class="fas fa-external-link-alt me-1"></i>Abrir menú</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container" class="toast-container-custom"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="assets/js/fenix.js?v=2026061701"></script>
+<script>
+// ── Auth Guard Fénix ───────────────────────────────────────
+(function(){
+  var s = FenixSession.get();
+  if (!s) { window.location.href = 'login.html'; return; }
+  document.addEventListener('DOMContentLoaded', function(){
+    var nombre = s.nombre || '';
+    var cargo  = s.cargo  || s.rol || '';
+    var avatar = s.avatar || '';
+    // Convención sb-* (etapas, menu, comandas, etc.)
+    var e; 
+    e = document.getElementById('sb-nombre');    if(e) e.textContent = nombre;
+    e = document.getElementById('sb-cargo');     if(e) e.textContent = cargo;
+    e = document.getElementById('sb-avatar');    if(e) e.textContent = avatar;
+    // Convención sidebar* (dashboard, reportes, etc.)
+    e = document.getElementById('sidebarNombre');    if(e) e.textContent = nombre;
+    e = document.getElementById('sidebarRolLabel');  if(e) e.textContent = cargo;
+    e = document.getElementById('sidebarAvatar');    if(e) e.textContent = avatar;
+    e = document.getElementById('topbarAvatar');     if(e) e.textContent = avatar;
+  });
+})();
+</script>
+<script>
+let mesasData = [];
+
+// ─── Inicialización ─────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', async () => {
+  const el = document.getElementById('topbar-clock');
+  if (el) el.textContent = new Date().toLocaleTimeString('es-US',{hour:'2-digit',minute:'2-digit'});
+
+  // Ocultar controles destructivos para roles sin permisos — ANTES del await
+  if (!fenixCan('admin','manager')) {
+    document.querySelectorAll('#topbar .btn-success').forEach(b => b.classList.add('d-none'));
+  }
+
+  try { await cargarMesas(); } catch(e) { console.warn('cargarMesas error:', e); }
+});
+
+// ─── Carga desde API ────────────────────────────────────────
+async function cargarMesas() {
+  document.getElementById('loadingMesas').classList.remove('d-none');
+  document.getElementById('tablaMesasWrap').classList.add('d-none');
+
+  const res = await FenixAPI.get('mesas.php');
+  document.getElementById('loadingMesas').classList.add('d-none');
+
+  if (!res?.ok || !Array.isArray(res.data)) {
+    showToast('Error al cargar mesas', 'danger');
+    return;
+  }
+
+  mesasData = res.data;
+  actualizarKPIs();
+  renderTabla();
+}
+
+function actualizarKPIs() {
+  const total = mesasData.length;
+  const libre = mesasData.filter(m => m.estado === 'libre').length;
+  const ocup  = mesasData.filter(m => m.estado === 'ocupada').length;
+  const cap   = mesasData.reduce((s, m) => s + (parseInt(m.capacidad) || 0), 0);
+  document.getElementById('kpi-total').textContent = total;
+  document.getElementById('kpi-libre').textContent = libre;
+  document.getElementById('kpi-ocup').textContent  = ocup;
+  document.getElementById('kpi-cap').textContent   = cap;
+}
+
+function renderTabla() {
+  const zona   = document.getElementById('filtroZona').value;
+  const estado = document.getElementById('filtroEstado').value;
+
+  let mesas = mesasData;
+  if (zona)   mesas = mesas.filter(m => m.zona   === zona);
+  if (estado) mesas = mesas.filter(m => m.estado === estado);
+
+  const empty = document.getElementById('emptyMesas');
+  const wrap  = document.getElementById('tablaMesasWrap');
+  const tbody = document.getElementById('tbodyMesas');
+
+  if (!mesas.length) {
+    empty.classList.remove('d-none');
+    wrap.classList.add('d-none');
+    return;
+  }
+
+  empty.classList.add('d-none');
+  wrap.classList.remove('d-none');
+
+  const estadoIcons  = { libre:'✅', ocupada:'🔴', reservada:'🟡', bloqueada:'⛔' };
+
+  // Normaliza zona de BD ('Salón','VIP','Barra','Terraza') a clase CSS
+  function zonaCss(z) {
+    const zl = (z||'').toLowerCase();
+    if (zl === 'vip')     return 'vip';
+    if (zl === 'barra')   return 'barra';
+    if (zl === 'terraza') return 'terraza';
+    return 'regular';
+  }
+
+  tbody.innerHTML = mesas.map(m => `
+    <tr>
+      <td><span class="text-muted">${m.numero || ('#'+m.id)}</span></td>
+      <td><strong>${m.nombre || m.numero}</strong></td>
+      <td><span class="zona-badge zona-${zonaCss(m.zona)}">${m.zona || '—'}</span></td>
+      <td><span class="text-muted">${m.capacidad || '—'}</span> <small class="text-muted">pax</small></td>
+      <td><span class="estado-${m.estado || 'libre'}">${estadoIcons[m.estado] || ''} ${(m.estado||'libre').charAt(0).toUpperCase()+(m.estado||'libre').slice(1)}</span></td>
+      <td>${m.comanda_id ? `<span class="badge bg-danger">#${m.comanda_id}</span>` : '<span class="text-muted">—</span>'}</td>
+      <td>
+        <button class="btn btn-xs btn-outline-dark" onclick="mostrarQR('${(m.numero||m.nombre).replace(/'/g,"\\'")}','${(m.nombre||m.numero).replace(/'/g,"\\'")}','${(m.zona||'Salón').replace(/'/g,"\\'")}','${(m.capacidad||'—')}')" title="Ver código QR de la mesa">
+          <i class="fas fa-qrcode me-1"></i>QR
+        </button>
+      </td>
+      <td>
+        <div class="action-btns justify-content-end">
+          <button class="btn btn-xs btn-outline-primary" onclick="cambiarEstado(${m.id},'${m.estado||'libre'}')" title="Cambiar estado">
+            <i class="fas fa-exchange-alt"></i>
+          </button>
+          ${fenixCan('admin','manager') ? `
+          <button class="btn btn-xs btn-warning text-white" onclick="abrirModalEditar(${m.id})" title="Editar">
+            <i class="fas fa-edit"></i>
+          </button>
+          <button class="btn btn-xs btn-danger" onclick="eliminarMesa(${m.id},'${(m.nombre||m.numero).replace(/'/g,"\\'")}')" title="Eliminar">
+            <i class="fas fa-trash"></i>
+          </button>` : ''}
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+// ─── Cambio rápido de estado ────────────────────────────────
+async function cambiarEstado(id, estadoActual) {
+  const estados = ['libre','ocupada','reservada','bloqueada'];
+  const idx = estados.indexOf(estadoActual);
+  const nuevoEstado = estados[(idx + 1) % estados.length];
+  const res = await FenixAPI.put(`mesas.php?id=${id}`, { estado: nuevoEstado });
+  if (!res?.ok) { showToast(res?.msg || 'Error', 'danger'); return; }
+  const mesa = mesasData.find(m => m.id == id);
+  if (mesa) mesa.estado = nuevoEstado;
+  renderTabla();
+  showToast(`Mesa → ${nuevoEstado}`, 'success');
+}
+
+// ─── Modal Nueva Mesa ───────────────────────────────────────
+function abrirModalNueva() {
+  if (!fenixCan('admin','manager')) { showToast('Acceso restringido', 'warning'); return; }
+  document.getElementById('tituloModalMesa').innerHTML = '<i class="fas fa-plus me-2"></i>Nueva Mesa';
+  document.getElementById('formMesaId').value = '';
+  document.getElementById('formMesaNombre').value = '';
+  document.getElementById('formMesaZona').value = 'regular';
+  document.getElementById('formMesaCapacidad').value = '4';
+  document.getElementById('formEstadoWrap').style.display = 'none';
+  new bootstrap.Modal(document.getElementById('modalMesaForm')).show();
+}
+
+// Convierte zona de BD ('Salón','VIP','Barra','Terraza') al valor del <select> del form
+function zonaToSelect(zona) {
+  const z = (zona || '').toLowerCase();
+  if (z === 'vip')     return 'vip';
+  if (z === 'barra')   return 'barra';
+  if (z === 'terraza') return 'terraza';
+  return 'regular';
+}
+
+function abrirModalEditar(id) {
+  if (!fenixCan('admin','manager')) return;
+  const mesa = mesasData.find(m => m.id == id);
+  if (!mesa) return;
+  const displayName = mesa.nombre || mesa.numero;
+  document.getElementById('tituloModalMesa').innerHTML = `<i class="fas fa-edit me-2"></i>Editar: ${displayName}`;
+  document.getElementById('formMesaId').value = mesa.id;
+  document.getElementById('formMesaNombre').value = mesa.numero || mesa.nombre;
+  document.getElementById('formMesaZona').value = zonaToSelect(mesa.zona);
+  document.getElementById('formMesaCapacidad').value = mesa.capacidad || 4;
+  document.getElementById('formMesaEstado').value = mesa.estado || 'libre';
+  document.getElementById('formEstadoWrap').style.display = 'block';
+  new bootstrap.Modal(document.getElementById('modalMesaForm')).show();
+}
+
+async function guardarMesa() {
+  const id       = document.getElementById('formMesaId').value;
+  const nombre   = document.getElementById('formMesaNombre').value.trim();
+  const zona     = document.getElementById('formMesaZona').value;
+  const capacidad= parseInt(document.getElementById('formMesaCapacidad').value) || 4;
+  const estado   = document.getElementById('formMesaEstado').value;
+
+  if (!nombre) { showToast('El nombre es requerido', 'warning'); return; }
+
+  let res;
+  if (id) {
+    res = await FenixAPI.put(`mesas.php?id=${id}`, { nombre, zona, capacidad, estado });
+  } else {
+    res = await FenixAPI.post('mesas.php', { nombre, zona, capacidad });
+  }
+
+  bootstrap.Modal.getInstance(document.getElementById('modalMesaForm')).hide();
+
+  if (!res?.ok) { showToast(res?.msg || 'Error al guardar', 'danger'); return; }
+
+  showToast(res.msg || (id ? 'Mesa actualizada' : `Mesa "${nombre}" creada`), 'success');
+  await cargarMesas();
+}
+
+// ─── Eliminar Mesa ──────────────────────────────────────────
+function eliminarMesa(id, nombre) {
+  if (!fenixCan('admin','manager')) return;
+  fenixConfirm(`¿Eliminar permanentemente la mesa "${nombre}"?`, async () => {
+    const res = await FenixAPI.delete(`mesas.php?id=${id}`);
+    if (!res?.ok) { showToast(res?.msg || 'Error al eliminar', 'danger'); return; }
+    showToast(`Mesa "${nombre}" eliminada`, 'success');
+    await cargarMesas();
+  });
+}
+
+// ─── Sistema QR ─────────────────────────────────────────────
+let _qrInstance = null;
+let _qrUrl      = '';
+
+function getQRBaseUrl() {
+  // URL base donde está alojado el sistema Fénix
+  return window.location.origin + window.location.pathname.replace('config-mesas.html', '');
+}
+
+function mostrarQR(numero, nombre, zona, capacidad) {
+  // Limpiar QR anterior
+  const canvas = document.getElementById('qrCanvas');
+  canvas.innerHTML = '';
+  if (_qrInstance) { try { _qrInstance.clear(); } catch(e) {} }
+
+  _qrUrl = `${getQRBaseUrl()}qr-mesa.html?mesa=${encodeURIComponent(numero)}`;
+
+  // Actualizar cabecera del modal
+  document.getElementById('qrModalTitle').textContent = nombre || numero;
+  document.getElementById('qrModalSubtitle').textContent =
+    `${zona || 'Salón'} · Capacidad ${capacidad || '—'} pax`;
+  document.getElementById('qrUrlText').textContent = _qrUrl;
+
+  // Generar QR
+  _qrInstance = new QRCode(canvas, {
+    text:          _qrUrl,
+    width:         220,
+    height:        220,
+    colorDark:     '#0a0a0f',
+    colorLight:    '#ffffff',
+    correctLevel:  QRCode.CorrectLevel.M,
+  });
+
+  new bootstrap.Modal(document.getElementById('modalQR')).show();
+}
+
+function abrirQREnNuevaPestana() {
+  window.open(_qrUrl, '_blank');
+}
+
+function descargarQR() {
+  const canvas = document.querySelector('#qrCanvas canvas');
+  if (!canvas) {
+    // Si QRCode generó una imagen <img> en lugar de canvas
+    const img = document.querySelector('#qrCanvas img');
+    if (img) {
+      const a = document.createElement('a');
+      a.href = img.src;
+      a.download = `fenix-qr-mesa.png`;
+      a.click();
+    }
+    return;
+  }
+  const a = document.createElement('a');
+  a.href = canvas.toDataURL('image/png');
+  a.download = `fenix-qr-${document.getElementById('qrModalTitle').textContent.replace(/\s+/g,'-').toLowerCase()}.png`;
+  a.click();
+}
+
+function imprimirQR() {
+  const titulo   = document.getElementById('qrModalTitle').textContent;
+  const subtitulo= document.getElementById('qrModalSubtitle').textContent;
+
+  const canvas = document.querySelector('#qrCanvas canvas');
+  const img    = document.querySelector('#qrCanvas img');
+  const imgSrc = canvas ? canvas.toDataURL('image/png') : (img?.src || '');
+
+  const win = window.open('', '_blank');
+  win.document.write(`
+    <!DOCTYPE html><html><head>
+    <title>QR Mesa — ${titulo}</title>
+    <style>
+      body { font-family: sans-serif; text-align:center; padding:40px; background:#fff; }
+      .brand { font-size:11px; letter-spacing:4px; text-transform:uppercase; color:#c9a84c; margin-bottom:6px; }
+      h2 { font-size:28px; margin:0 0 4px; }
+      p  { color:#666; font-size:14px; margin:0 0 20px; }
+      img { width:200px; height:200px; }
+      .url { font-size:10px; color:#aaa; margin-top:16px; word-break:break-all; }
+      .footer { margin-top:30px; font-size:11px; color:#aaa; border-top:1px solid #eee; padding-top:12px; }
+    </style>
+    </head><body>
+    <div class="brand">✦ Fénix Coffee &amp; Lounge ✦</div>
+    <h2>${titulo}</h2>
+    <p>${subtitulo}</p>
+    <img src="${imgSrc}" alt="QR Code">
+    <div class="url">${_qrUrl}</div>
+    <div class="footer">Escanea para ver el menú, llamar al garzón y dejar tu opinión</div>
+    <script>window.onload=()=>{ window.print(); }<\/script>
+    </body></html>
+  `);
+  win.document.close();
+}
+</script>
+</body>
+</html>

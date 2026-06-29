@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CAPEX · Fénix Coffee &amp; Lounge</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <link href="assets/css/fenix.css" rel="stylesheet">
+  <style>
+    .table-hover tbody tr:hover { background-color: rgba(201, 168, 76, 0.08); }
+    .badge-pill { display: inline-block; padding: 2px 6px; font-size: 0.65rem; }
+    .modal-header { background-color: var(--navy); color: #fff; border: none; }
+    .btn-primary { background-color: var(--blue); border-color: var(--blue); }
+    .btn-primary:hover { background-color: var(--navy); border-color: var(--navy); }
+  </style>
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <div id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-title">🦅 FÉNIX</div>
+      <div class="brand-sub">Coffee &amp; Lounge · Providence RI</div>
+    </div>
+    <div class="sidebar-user">
+      <div class="user-info d-flex flex-column">
+        <span>René Toro</span>
+        <small>Admin / Asesor Matriz</small>
+      </div>
+    </div>
+    <nav>
+      <div class="nav-section">📋 Proyecto Fénix</div>
+      <a href="dashboard.html"   class="nav-link"><i class="fas fa-th-large"></i>Dashboard</a>
+      <a href="proyecto.html"    class="nav-link"><i class="fas fa-project-diagram"></i>Resumen Proyecto</a>
+    <a href="etapas.html"      class="nav-link"><i class="fas fa-layer-group"></i>Etapas</a>
+    <a href="tareas.html"      class="nav-link"><i class="fas fa-tasks"></i>Tareas</a>
+      <a href="capex.html"       class="nav-link active"><i class="fas fa-file-invoice-dollar"></i>CAPEX</a>
+      <div class="nav-section">🍸 Administración</div>
+      <a href="mesas.html"       class="nav-link"><i class="fas fa-chair"></i>Mesas</a>
+      <a href="comandas.html"    class="nav-link"><i class="fas fa-receipt"></i>Comandas<span class="badge-pill">3</span></a>
+      <a href="menu.html"        class="nav-link"><i class="fas fa-utensils"></i>Menú</a>
+      <a href="inventario.html"  class="nav-link"><i class="fas fa-boxes"></i>Inventario</a>
+    <a href="proveedores.html"       class="nav-link"><i class="fas fa-truck"></i>Proveedores</a>
+      <a href="finanzas.html"    class="nav-link"><i class="fas fa-chart-line"></i>Finanzas</a>
+      <a href="gastos.html"      class="nav-link"><i class="fas fa-file-invoice"></i>Gastos</a>
+      <div class="nav-section">👥 Clientes</div>
+      <a href="clientes.html"    class="nav-link"><i class="fas fa-address-book"></i>Base de Clientes</a>
+      <a href="descuentos.html"  class="nav-link"><i class="fas fa-tags"></i>Descuentos &amp; Beneficios</a>
+      <div class="nav-section">👨‍💼 Equipo</div>
+      <a href="personal.html"    class="nav-link"><i class="fas fa-users"></i>Personal</a>
+      <a href="mensajeria.html"  class="nav-link"><i class="fas fa-comments"></i>Mensajería<span class="badge-pill">5</span></a>
+      <div class="nav-section">📣 Comercial</div>
+      <a href="marketing.html"   class="nav-link"><i class="fas fa-bullhorn"></i>Marketing</a>
+      <a href="reportes.html"    class="nav-link"><i class="fas fa-chart-bar"></i>Reportes</a>
+      <div class="nav-section">⚙️ Sistema</div>
+      <a href="configuracion.html" class="nav-link"><i class="fas fa-cog"></i>Configuración</a>
+      <a href="login.html"         class="nav-link"><i class="fas fa-sign-out-alt"></i>Cerrar sesión</a>
+    </nav>
+    <div class="sidebar-footer">
+      <small class="text-white-50">v1.0 · Fénix App © 2026</small>
+    </div>
+  </div>
+  <div class="sidebar-overlay d-none" id="sidebarOverlay"></div>
+
+  <!-- MAIN CONTENT -->
+  <div id="main-content">
+
+    <!-- TOPBAR -->
+    <div id="topbar">
+      <div class="d-flex align-items-center gap-3">
+        <button class="topbar-icon-btn d-lg-none" id="sidebarToggler"><i class="fas fa-bars"></i></button>
+        <h5 class="page-title">CAPEX · Inversión Inicial</h5>
+      </div>
+      <div class="topbar-actions">
+        <span class="text-muted small me-2" id="topbar-clock"></span>
+        <button class="topbar-icon-btn" onclick="showToast('No hay alertas de CAPEX','info')">
+          <i class="fas fa-bell"></i><span class="notif-dot"></span>
+        </button>
+        <a href="mensajeria.html" class="topbar-icon-btn">
+          <i class="fas fa-comments"></i><span class="notif-dot"></span>
+        </a>
+        </div>
+    </div>
+
+    <div class="content-area">
+
+      <!-- KPI Cards -->
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+          <div class="kpi-card d-flex align-items-start gap-3">
+            <div class="kpi-icon kpi-navy"><i class="fas fa-file-invoice-dollar"></i></div>
+            <div>
+              <div class="kpi-label">Total Presupuestado</div>
+              <div class="kpi-value" id="kpi-presupuestado">$233,500</div>
+              <div class="kpi-change text-muted small">Base inicial</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="kpi-card d-flex align-items-start gap-3">
+            <div class="kpi-icon kpi-blue"><i class="fas fa-dolly"></i></div>
+            <div>
+              <div class="kpi-label">Total Ejecutado</div>
+              <div class="kpi-value" id="kpi-ejecutado">$0</div>
+              <div class="kpi-change text-muted small">Pagado</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="kpi-card d-flex align-items-start gap-3">
+            <div class="kpi-icon kpi-gold"><i class="fas fa-percent"></i></div>
+            <div>
+              <div class="kpi-label">% Ejecutado</div>
+              <div class="kpi-value" id="kpi-pct">0%</div>
+              <div class="kpi-change text-muted small">Del presupuesto</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="kpi-card d-flex align-items-start gap-3">
+            <div class="kpi-icon kpi-green"><i class="fas fa-exchange-alt"></i></div>
+            <div>
+              <div class="kpi-label">Varianza</div>
+              <div class="kpi-value" id="kpi-varianza">$0</div>
+              <div class="kpi-change text-muted small">Diferencia</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="card mb-4">
+        <div class="card-body d-flex flex-wrap gap-2 align-items-center">
+          <button class="btn btn-primary btn-sm" onclick="openCapexModal()">
+            <i class="fas fa-plus"></i> Agregar Ítem
+          </button>
+          <select class="form-select form-select-sm" id="filterCategoria" style="max-width:180px;" onchange="renderCapexTable()">
+            <option value="">Filtrar categoría...</option>
+            <option value="Obra Civil">Obra Civil &amp; Remodelación</option>
+            <option value="Equipamiento">Equipamiento Bar</option>
+            <option value="Mobiliario">Mobiliario</option>
+            <option value="Tecnología">Tecnología</option>
+            <option value="Licencias">Licencias &amp; Permisos</option>
+            <option value="Capital">Capital de Trabajo</option>
+          </select>
+          <input type="text" class="form-control form-control-sm" id="searchNombre" placeholder="Buscar ítem..." style="max-width:200px;" onkeyup="renderCapexTable()">
+        </div>
+      </div>
+
+      <!-- CAPEX Table -->
+      <div class="card mb-4">
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead>
+              <tr style="background-color: var(--gray-1); border-bottom: 2px solid var(--gray-2);">
+                <th style="width:4%">#</th>
+                <th style="width:11%">Categoría</th>
+                <th style="width:18%">Ítem / Proveedor</th>
+                <th style="width:13%">Presupuestado</th>
+                <th style="width:15%">Ejecutado</th>
+                <th style="width:10%">Varianza</th>
+                <th style="width:9%">Estado</th>
+                <th style="width:12%">Obs.</th>
+                <th style="width:8%">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="capexTableBody">
+              <!-- rendered by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Chart -->
+      <div class="card mb-4">
+        <div class="card-header bg-navy text-white">
+          <h6 class="mb-0"><i class="fas fa-chart-bar me-2"></i>Presupuestado vs Real por Categoría</h6>
+        </div>
+        <div class="card-body">
+          <canvas id="capexChart" height="80"></canvas>
+        </div>
+      </div>
+
+      <!-- Notes Panel -->
+      <div class="card">
+        <div class="card-header bg-light">
+          <h6 class="mb-0 cursor-pointer" data-bs-toggle="collapse" data-bs-target="#notesPanel">
+            <i class="fas fa-sticky-note me-2"></i>Notas Generales del CAPEX
+            <i class="fas fa-chevron-down float-end"></i>
+          </h6>
+        </div>
+        <div id="notesPanel" class="collapse show">
+          <div class="card-body">
+            <textarea class="form-control mb-3" id="notesText" rows="3" placeholder="Agregar nota..."></textarea>
+            <button class="btn btn-primary btn-sm" onclick="saveCapexNote()"><i class="fas fa-save me-1"></i>Guardar Nota</button>
+            <div id="notesList" class="mt-3"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+<!-- Add/Edit Modal -->
+<div class="modal fade" id="capexModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="capexModalTitle">Agregar Ítem CAPEX</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="capexId">
+        <div class="row mb-3">
+          <div class="col-md-6">
+            <label class="form-label">Categoría</label>
+            <select class="form-select" id="capexCategoria" required>
+              <option value="">Seleccionar...</option>
+              <option value="Obra Civil">Obra Civil &amp; Remodelación</option>
+              <option value="Equipamiento">Equipamiento Bar</option>
+              <option value="Mobiliario">Mobiliario</option>
+              <option value="Tecnología">Tecnología</option>
+              <option value="Licencias">Licencias &amp; Permisos</option>
+              <option value="Capital">Capital de Trabajo</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Ítem</label>
+            <input type="text" class="form-control" id="capexItem" placeholder="Ej: Máquina de hielo" required>
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Descripción</label>
+          <textarea class="form-control" id="capexDesc" rows="2" placeholder="Detalles del ítem..."></textarea>
+        </div>
+        <div class="row mb-3">
+          <div class="col-md-6">
+            <label class="form-label">Costo Estimado ($)</label>
+            <input type="number" class="form-control" id="capexEstimado" placeholder="0.00" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Costo Real ($)</label>
+            <input type="number" class="form-control" id="capexReal" placeholder="0.00">
+          </div>
+        </div>
+        <div class="row mb-3">
+          <div class="col-md-4">
+            <label class="form-label">Estado</label>
+            <select class="form-select" id="capexEstado" required>
+              <option value="pendiente">Pendiente</option>
+              <option value="en_proceso">En proceso</option>
+              <option value="completado">Pagado / Completado</option>
+              <option value="cancelado">Cancelado</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Fecha estimada de pago</label>
+            <input type="date" class="form-control" id="capexFecha">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Observaciones</label>
+            <input type="text" class="form-control" id="capexObs" placeholder="Notas...">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" class="btn btn-primary" onclick="saveCapexItem()">Guardar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="assets/js/fenix.js?v=2026061701"></script>
+
+<script>
+// ── Estado local (se llena desde la API) ─────────────────────
+let capexItems = [];
+let capexChart = null;
+
+// ── Mapeo estado DB → UI ──────────────────────────────────────
+const ESTADO_LABEL = { pendiente:'Pendiente', en_proceso:'En proceso', completado:'Pagado', cancelado:'Cancelado' };
+const ESTADO_BADGE = { pendiente:'bg-warning text-dark', en_proceso:'bg-info text-dark', completado:'bg-success', cancelado:'bg-secondary' };
+const ESTADO_VAL   = { 'Pendiente':'pendiente', 'En proceso':'en_proceso', 'Pagado':'completado', 'Cancelado':'cancelado' };
+// ── Cargar datos desde la API ─────────────────────────────────
+async function loadCapex() {
+  setTableLoading(true);
+  try {
+    const res = await FenixAPI.get('capex.php');
+    if (res && res.ok) {
+      capexItems = Array.isArray(res.data) ? res.data : [];
+      renderCapexTable();
+      updateCapexKPIs();
+      initCapexChart();
+    } else {
+      const msg = res?.error || 'Respuesta inesperada del servidor';
+      showToast('Error CAPEX: ' + msg, 'danger');
+      document.getElementById('capexTableBody').innerHTML =
+        `<tr><td colspan="9" class="text-center text-danger py-4"><i class="fas fa-exclamation-triangle me-2"></i>${msg}</td></tr>`;
+    }
+  } catch (e) {
+    showToast('Error de red al cargar CAPEX', 'danger');
+    document.getElementById('capexTableBody').innerHTML =
+      `<tr><td colspan="9" class="text-center text-danger py-4"><i class="fas fa-wifi me-2"></i>Sin conexión al servidor</td></tr>`;
+  } finally {
+    setTableLoading(false);
+  }
+}
+
+function setTableLoading(on) {
+  const tbody = document.getElementById('capexTableBody');
+  if (on) tbody.innerHTML = `<tr><td colspan="9" class="text-center py-4"><span class="spinner-border spinner-border-sm me-2"></span>Cargando...</td></tr>`;
+}
+
+// ── Render tabla ──────────────────────────────────────────────
+function renderCapexTable() {
+  const catFiltro  = document.getElementById('filterCategoria').value.toLowerCase();
+  const textFiltro = document.getElementById('searchNombre').value.toLowerCase();
+
+  const filtered = capexItems.filter(item => {
+    const cat  = (item.categoria || '').toLowerCase();
+    const nom  = (item.item || '').toLowerCase();
+    const desc = (item.observaciones || '').toLowerCase();
+    return (!catFiltro || cat.includes(catFiltro)) &&
+           (!textFiltro || nom.includes(textFiltro) || desc.includes(textFiltro));
+  });
+
+  const canDelete = fenixCan('admin');
+  const tbody = document.getElementById('capexTableBody');
+
+  if (!filtered.length) {
+    tbody.innerHTML = `<tr><td colspan="9" class="text-center text-muted py-4"><i class="fas fa-inbox me-2"></i>Sin ítems</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(item => {
+    const lbl  = ESTADO_LABEL[item.estado] || item.estado;
+    const bdg  = ESTADO_BADGE[item.estado] || 'bg-secondary';
+    const pct  = item.presupuesto > 0 ? Math.round((item.real / item.presupuesto) * 100) : 0;
+    const diff = (item.presupuesto || 0) - (item.real || 0);
+    const diffColor = diff >= 0 ? 'text-success' : 'text-danger';
+    return `
+    <tr>
+      <td><small class="text-muted">#${item.id}</small></td>
+      <td><span class="badge bg-light text-dark border">${item.categoria || '—'}</span></td>
+      <td><strong>${item.item}</strong>${item.proveedor ? `<br><small class="text-muted">${item.proveedor}</small>` : ''}</td>
+      <td>${fmt.usd(item.presupuesto)}</td>
+      <td>${fmt.usd(item.real)}
+        <div class="progress mt-1" style="height:4px;width:80px">
+          <div class="progress-bar ${pct > 100 ? 'bg-danger' : 'bg-success'}" style="width:${Math.min(pct,100)}%"></div>
+        </div>
+      </td>
+      <td class="${diffColor} fw-semibold">${diff >= 0 ? '+' : ''}${fmt.usd(diff)}</td>
+      <td><span class="badge ${bdg}">${lbl}</span></td>
+      <td><small class="text-muted">${item.observaciones || '—'}</small></td>
+      <td>
+        <button class="btn btn-sm btn-outline-primary me-1" onclick="openCapexModal(${item.id})">
+          <i class="fas fa-edit"></i>
+        </button>
+        ${canDelete ? `<button class="btn btn-sm btn-outline-danger" onclick="deleteCapexItem(${item.id})">
+          <i class="fas fa-trash"></i>
+        </button>` : ''}
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+// ── Modal agregar / editar ────────────────────────────────────
+function openCapexModal(id = null) {
+  document.getElementById('capexId').value    = id || '';
+  document.getElementById('capexModalTitle').textContent = id ? 'Editar Ítem CAPEX' : 'Agregar Ítem CAPEX';
+
+  const item = id ? capexItems.find(i => i.id === id) : null;
+  document.getElementById('capexCategoria').value = item?.categoria      || '';
+  document.getElementById('capexItem').value       = item?.item          || '';
+  document.getElementById('capexDesc').value       = item?.observaciones || '';
+  document.getElementById('capexEstimado').value   = item?.presupuesto   || '';
+  document.getElementById('capexReal').value       = item?.real          || '';
+  document.getElementById('capexObs').value        = item?.observaciones || '';
+  document.getElementById('capexFecha').value      = item?.fecha_estimada || '';
+
+  const estadoSelect = document.getElementById('capexEstado');
+  estadoSelect.value = item?.estado || 'pendiente';
+
+  new bootstrap.Modal(document.getElementById('capexModal')).show();
+}
+
+function editCapexItem(id) { openCapexModal(id); }
+
+// ── Guardar (create / update) ─────────────────────────────────
+async function saveCapexItem() {
+  const id  = parseInt(document.getElementById('capexId').value) || null;
+  const body = {
+    item:           document.getElementById('capexItem').value.trim(),
+    categoria:      document.getElementById('capexCategoria').value,
+    presupuesto:    parseFloat(document.getElementById('capexEstimado').value) || 0,
+    real:           parseFloat(document.getElementById('capexReal').value) || 0,
+    estado:          document.getElementById('capexEstado').value,
+    fecha_estimada:  document.getElementById('capexFecha').value || null,
+    observaciones:   document.getElementById('capexObs').value.trim() || document.getElementById('capexDesc').value.trim(),
+  };
+
+  if (!body.item || !body.categoria) { showToast('Categoría e ítem son obligatorios', 'warning'); return; }
+
+  const res = id
+    ? await FenixAPI.put(`capex.php?id=${id}`, body)
+    : await FenixAPI.post('capex.php', body);
+
+  if (res.ok) {
+    bootstrap.Modal.getInstance(document.getElementById('capexModal')).hide();
+    showToast(id ? 'Ítem actualizado' : 'Ítem creado', 'success');
+    await loadCapex();
+  } else {
+    showToast('Error: ' + (res.error || 'No se pudo guardar'), 'danger');
+  }
+}
+
+// ── Eliminar ──────────────────────────────────────────────────
+function deleteCapexItem(id) {
+  if (!fenixCan('admin')) { showToast('Solo el administrador puede eliminar ítems', 'warning'); return; }
+  fenixConfirm('¿Eliminar este ítem CAPEX? Esta acción no se puede deshacer.', async () => {
+    const res = await FenixAPI.delete(`capex.php?id=${id}`);
+    if (res.ok) {
+      showToast('Ítem eliminado', 'success');
+      await loadCapex();
+    } else {
+      showToast('Error al eliminar: ' + (res.error || ''), 'danger');
+    }
+  });
+}
+
+// ── KPIs ──────────────────────────────────────────────────────
+function updateCapexKPIs() {
+  const totalEst  = capexItems.reduce((s, i) => s + (parseFloat(i.presupuesto) || 0), 0);
+  const totalReal = capexItems.reduce((s, i) => s + (parseFloat(i.real) || 0), 0);
+  const pct       = totalEst > 0 ? (totalReal / totalEst) * 100 : 0;
+  const varianza  = totalEst - totalReal;
+
+  document.getElementById('kpi-presupuestado').textContent = fmt.usd(totalEst);
+  document.getElementById('kpi-ejecutado').textContent     = fmt.usd(totalReal);
+  document.getElementById('kpi-pct').textContent           = fmt.pct(pct);
+  document.getElementById('kpi-varianza').textContent      = fmt.usd(varianza);
+}
+
+// ── Chart ─────────────────────────────────────────────────────
+function initCapexChart() {
+  const categories = [...new Set(capexItems.map(i => i.categoria || 'Otro'))].sort();
+  const ctx = document.getElementById('capexChart').getContext('2d');
+  if (capexChart) capexChart.destroy();
+  capexChart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: categories,
+      datasets: [
+        {
+          label: 'Presupuestado',
+          data: categories.map(c => capexItems.filter(i => (i.categoria||'Otro') === c).reduce((s,i) => s+(parseFloat(i.presupuesto)||0), 0)),
+          backgroundColor: 'rgba(46,93,158,0.7)', borderColor: 'var(--blue)', borderWidth: 1,
+        },
+        {
+          label: 'Ejecutado',
+          data: categories.map(c => capexItems.filter(i => (i.categoria||'Otro') === c).reduce((s,i) => s+(parseFloat(i.real)||0), 0)),
+          backgroundColor: 'rgba(201,168,76,0.7)', borderColor: 'var(--gold)', borderWidth: 1,
+        },
+      ],
+    },
+    options: {
+      indexAxis: 'y', responsive: true, maintainAspectRatio: true,
+      plugins: { legend: { position: 'bottom' } },
+      scales: { x: { beginAtZero: true } },
+    },
+  });
+}
+
+// ── Nota (observación global del proyecto) ────────────────────
+function saveCapexNote() {
+  const text = document.getElementById('notesText').value.trim();
+  if (!text) { showToast('Escriba una observación', 'warning'); return; }
+  const session = FenixSession.get();
+  const notes   = JSON.parse(localStorage.getItem('fenix_capex_notes') || '[]');
+  notes.unshift({ id: Date.now(), text, autor: session?.nombre || 'Sistema', ts: new Date().toLocaleString('es-CL') });
+  localStorage.setItem('fenix_capex_notes', JSON.stringify(notes));
+  document.getElementById('notesText').value = '';
+  renderCapexNotes();
+  showToast('Observación guardada', 'success');
+}
+
+function renderCapexNotes() {
+  const notes = JSON.parse(localStorage.getItem('fenix_capex_notes') || '[]');
+  const list  = document.getElementById('notesList');
+  if (!notes.length) { list.innerHTML = '<p class="text-muted small text-center">Sin observaciones aún.</p>'; return; }
+  list.innerHTML = notes.map(n => `
+    <div class="border-bottom pb-2 mb-2">
+      <p class="mb-1 small">${n.text}</p>
+      <div class="d-flex justify-content-between align-items-center">
+        <small class="text-muted">${n.ts} · ${n.autor}</small>
+        <button class="btn btn-outline-danger btn-sm py-0 px-2" style="font-size:.7rem" onclick="deleteNote(${n.id})">
+          <i class="fas fa-times fa-xs"></i>
+        </button>
+      </div>
+    </div>`).join('');
+}
+
+function deleteNote(id) {
+  const notes = JSON.parse(localStorage.getItem('fenix_capex_notes') || '[]').filter(n => n.id !== id);
+  localStorage.setItem('fenix_capex_notes', JSON.stringify(notes));
+  renderCapexNotes();
+}
+
+// ── Init ──────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  loadCapex();
+  renderCapexNotes();
+});
+</script>
+
+<div id="toast-container" class="toast-container-custom"></div>
+</body>
+</html>

@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Biblioteca · Fénix Coffee &amp; Lounge</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <link href="assets/css/fenix.css" rel="stylesheet">
+  <style>
+    /* ── Categorías navegación ── */
+    .cat-nav { display: flex; flex-direction: column; gap: 4px; }
+    .cat-btn {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 14px; border-radius: 10px;
+      border: none; background: transparent;
+      color: var(--text); font-size: .84rem; font-weight: 500;
+      cursor: pointer; transition: all .2s; text-align: left;
+      width: 100%;
+    }
+    .cat-btn:hover  { background: var(--gray-1); color: var(--navy); }
+    .cat-btn.active { background: rgba(31,56,100,.1); color: var(--navy); font-weight: 700; }
+    .cat-btn .cat-icon {
+      width: 30px; height: 30px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: .9rem; flex-shrink: 0;
+    }
+    .cat-btn .cat-count {
+      margin-left: auto; font-size: .7rem;
+      background: var(--gray-2); color: var(--text);
+      padding: 1px 7px; border-radius: 12px;
+    }
+    .cat-btn.active .cat-count { background: var(--navy); color: #fff; }
+
+    /* ── Doc cards ── */
+    .doc-card {
+      border-radius: 12px; border: 1px solid var(--gray-2);
+      background: #fff; padding: 18px 20px;
+      transition: box-shadow .2s, transform .15s;
+      cursor: pointer; height: 100%;
+      display: flex; flex-direction: column;
+    }
+    .doc-card:hover { box-shadow: 0 4px 18px rgba(31,56,100,.1); transform: translateY(-2px); }
+    .doc-code {
+      font-size: .65rem; font-weight: 700; letter-spacing: 1.5px;
+      text-transform: uppercase; color: var(--gray-3); margin-bottom: 6px;
+    }
+    .doc-title {
+      font-size: .92rem; font-weight: 700; color: var(--navy);
+      margin-bottom: 6px; line-height: 1.3;
+    }
+    .doc-desc {
+      font-size: .78rem; color: #6b7280; line-height: 1.5;
+      flex-grow: 1; margin-bottom: 12px;
+    }
+    .doc-footer {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; margin-top: auto;
+    }
+    .doc-type-badge {
+      font-size: .62rem; font-weight: 700; padding: 2px 8px;
+      border-radius: 12px; white-space: nowrap;
+    }
+    .type-docx { background: #dbeafe; color: #1d4ed8; }
+    .type-xlsx { background: #dcfce7; color: #15803d; }
+    .type-pdf  { background: #fee2e2; color: #b91c1c; }
+    .type-img  { background: #fef3c7; color: #92400e; }
+
+    /* ── Search bar ── */
+    .bib-search { position: relative; }
+    .bib-search input {
+      padding-left: 2.4rem; border-radius: 10px;
+      border: 1.5px solid var(--gray-2); font-size: .88rem;
+      transition: border-color .2s;
+    }
+    .bib-search input:focus { border-color: var(--navy); box-shadow: none; outline: none; }
+    .bib-search .fa-search {
+      position: absolute; left: .85rem; top: 50%;
+      transform: translateY(-50%); color: var(--gray-3);
+      font-size: .8rem; pointer-events: none;
+    }
+
+    /* ── Stats ── */
+    .bib-stats {
+      display: flex; gap: 20px; align-items: center;
+      font-size: .78rem; color: var(--gray-3);
+    }
+    .bib-stats span strong { color: var(--navy); }
+
+    /* ── Category header ── */
+    .cat-header {
+      border-left: 4px solid var(--navy);
+      padding: 10px 16px; background: var(--gray-1);
+      border-radius: 0 10px 10px 0; margin-bottom: 20px;
+    }
+    .cat-header h5 { margin: 0; font-weight: 700; color: var(--navy); font-size: 1rem; }
+    .cat-header p  { margin: 0; font-size: .78rem; color: var(--gray-3); }
+
+    /* ── Empty state ── */
+    .bib-empty { text-align: center; padding: 60px 20px; color: var(--gray-3); }
+    .bib-empty i { font-size: 2.5rem; display: block; margin-bottom: 12px; opacity: .3; }
+
+    /* ── Mobile ── */
+    @media (max-width: 991px) {
+      .bib-sidebar { display: none; }
+      .bib-sidebar.open { display: block !important; }
+      .bib-filter-toggle { display: flex !important; }
+    }
+    .bib-filter-toggle { display: none; }
+
+    /* ── Link externo btn ── */
+    .btn-doc-link {
+      font-size: .75rem; padding: 5px 12px; border-radius: 8px;
+      border: 1.5px solid var(--gray-2); background: #fff;
+      color: var(--text); text-decoration: none;
+      display: inline-flex; align-items: center; gap: 5px;
+      transition: all .15s; white-space: nowrap;
+    }
+    .btn-doc-link:hover { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .btn-doc-link.has-link { border-color: var(--navy); color: var(--navy); }
+    .btn-doc-link.has-link:hover { background: var(--navy); color: #fff; }
+  </style>
+</head>
+<body>
+
+<div id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-title">🦅 FÉNIX</div>
+    <div class="brand-sub">Coffee &amp; Lounge · Providence RI</div>
+  </div>
+  <div class="sidebar-user">
+    <div class="user-info d-flex flex-column">
+      <span id="sb-nombre">—</span><small id="sb-cargo">—</small>
+    </div>
+  </div>
+  <nav>
+    <div class="nav-section">📋 Proyecto Fénix</div>
+    <a href="dashboard.html"    class="nav-link"><i class="fas fa-th-large"></i>Dashboard</a>
+    <a href="proyecto.html"     class="nav-link"><i class="fas fa-project-diagram"></i>Resumen Proyecto</a>
+    <a href="etapas.html"       class="nav-link"><i class="fas fa-layer-group"></i>Etapas</a>
+    <a href="tareas.html"       class="nav-link"><i class="fas fa-tasks"></i>Tareas</a>
+    <a href="capex.html"        class="nav-link"><i class="fas fa-file-invoice-dollar"></i>CAPEX</a>
+    <div class="nav-section">🍸 Administración</div>
+    <a href="mesas.html"        class="nav-link"><i class="fas fa-chair"></i>Mesas</a>
+    <a href="config-mesas.html" class="nav-link"><i class="fas fa-sliders-h"></i>Config. Mesas</a>
+    <a href="comandas.html"     class="nav-link"><i class="fas fa-receipt"></i>Comandas</a>
+    <a href="menu.html"         class="nav-link"><i class="fas fa-utensils"></i>Menú</a>
+    <a href="inventario.html"   class="nav-link"><i class="fas fa-boxes"></i>Inventario</a>
+    <a href="proveedores.html"       class="nav-link"><i class="fas fa-truck"></i>Proveedores</a>
+    <a href="finanzas.html"     class="nav-link"><i class="fas fa-chart-line"></i>Finanzas</a>
+    <a href="gastos.html"       class="nav-link"><i class="fas fa-file-invoice"></i>Gastos</a>
+    <div class="nav-section">👥 Clientes</div>
+    <a href="clientes.html"     class="nav-link"><i class="fas fa-address-book"></i>Base de Clientes</a>
+    <a href="descuentos.html"   class="nav-link"><i class="fas fa-tags"></i>Descuentos &amp; Beneficios</a>
+    <div class="nav-section">👨‍💼 Equipo</div>
+    <a href="personal.html"     class="nav-link"><i class="fas fa-users"></i>Personal</a>
+    <a href="mensajeria.html"   class="nav-link"><i class="fas fa-comments"></i>Mensajería</a>
+    <div class="nav-section">📣 Comercial</div>
+    <a href="marketing.html"    class="nav-link"><i class="fas fa-bullhorn"></i>Marketing</a>
+    <a href="reportes.html"     class="nav-link"><i class="fas fa-chart-bar"></i>Reportes</a>
+    <div class="nav-section">📚 Conocimiento</div>
+    <a href="biblioteca.html"   class="nav-link active"><i class="fas fa-book"></i>Biblioteca</a>
+    <div class="nav-section">⚙️ Sistema</div>
+    <a href="configuracion.html" class="nav-link"><i class="fas fa-cog"></i>Configuración</a>
+    <a href="login.html"         class="nav-link"><i class="fas fa-sign-out-alt"></i>Cerrar sesión</a>
+  </nav>
+  <div class="sidebar-footer"><small class="text-white-50">v1.0 · Fénix App © 2026</small></div>
+</div>
+<div class="sidebar-overlay d-none" id="sidebarOverlay"></div>
+
+<div id="main-content">
+  <div id="topbar">
+    <div class="d-flex align-items-center gap-3">
+      <button class="topbar-icon-btn d-lg-none" id="sidebarToggler"><i class="fas fa-bars"></i></button>
+      <h5 class="page-title"><i class="fas fa-book text-gold me-2"></i>Biblioteca FÉNIX</h5>
+    </div>
+    <div class="topbar-actions">
+      <span class="text-muted small me-2" id="topbar-clock"></span>
+    </div>
+  </div>
+
+  <div class="content-area">
+    <div class="row g-3">
+
+      <!-- Sidebar categorías -->
+      <div class="col-lg-3">
+        <div class="section-card" style="position:sticky;top:80px">
+          <div class="section-header">
+            <h6><i class="fas fa-layer-group text-navy me-2"></i>Categorías</h6>
+            <span class="bib-stats"><strong id="docCount">0</strong> docs</span>
+          </div>
+          <div class="section-body py-2 px-2">
+            <div class="cat-nav" id="catNav"><!-- JS --></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contenido principal -->
+      <div class="col-lg-9">
+
+        <!-- Search -->
+        <div class="d-flex gap-3 align-items-center mb-4">
+          <div class="bib-search flex-grow-1">
+            <i class="fas fa-search"></i>
+            <input type="text" class="form-control" id="searchInput"
+                   placeholder="Buscar documentos, procedimientos, manuales…"
+                   oninput="renderDocs()">
+          </div>
+          <div class="text-muted small text-nowrap" id="resultCount"></div>
+        </div>
+
+        <!-- Category header -->
+        <div class="cat-header" id="catHeaderEl">
+          <h5 id="catHeaderTitle">Todos los documentos</h5>
+          <p  id="catHeaderDesc">Biblioteca completa del Proyecto FÉNIX — 8 módulos · 70+ documentos</p>
+        </div>
+
+        <!-- Grid de documentos -->
+        <div class="row g-3" id="docsGrid">
+          <!-- Renderizado por JS -->
+        </div>
+
+        <!-- Empty state -->
+        <div class="bib-empty d-none" id="emptyState">
+          <i class="fas fa-search"></i>
+          <div class="fw-semibold">Sin resultados</div>
+          <small>Intenta con otro término de búsqueda</small>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="assets/js/fenix.js?v=2026061701"></script>
+<script>
+// ── Auth Guard Fénix ───────────────────────────────────────
+(function(){
+  var s = FenixSession.get();
+  if (!s) { window.location.href = 'login.html'; return; }
+  document.addEventListener('DOMContentLoaded', function(){
+    var nombre = s.nombre || '';
+    var cargo  = s.cargo  || s.rol || '';
+    var avatar = s.avatar || '';
+    // Convención sb-* (etapas, menu, comandas, etc.)
+    var e; 
+    e = document.getElementById('sb-nombre');    if(e) e.textContent = nombre;
+    e = document.getElementById('sb-cargo');     if(e) e.textContent = cargo;
+    e = document.getElementById('sb-avatar');    if(e) e.textContent = avatar;
+    // Convención sidebar* (dashboard, reportes, etc.)
+    e = document.getElementById('sidebarNombre');    if(e) e.textContent = nombre;
+    e = document.getElementById('sidebarRolLabel');  if(e) e.textContent = cargo;
+    e = document.getElementById('sidebarAvatar');    if(e) e.textContent = avatar;
+    e = document.getElementById('topbarAvatar');     if(e) e.textContent = avatar;
+  });
+})();
+</script>
+<script>
+/* ═══════════════════════════════════════════════════════
+   BIBLIOTECA FÉNIX — Datos completos del proyecto
+═══════════════════════════════════════════════════════ */
+
+const CATEGORIAS = [
+  {
+    id: 'all', label: 'Todos los documentos',
+    icon: '📚', color: '#1F3864', bg: 'rgba(31,56,100,.1)',
+    desc: 'Biblioteca completa del Proyecto FÉNIX — 8 módulos · 70+ documentos',
+    link: '#'
+  },
+  {
+    id: '01', label: 'Dirección General',
+    icon: '🎯', color: '#1F3864', bg: 'rgba(31,56,100,.1)',
+    desc: 'Business Plan, modelo operacional, roadmap estratégico y cronograma ejecutivo',
+    link: '#'
+  },
+  {
+    id: '02', label: 'Operación',
+    icon: '⚙️', color: '#0d6efd', bg: '#dbeafe',
+    desc: 'SOPs, checklists, flujos AM/PM, estándares de servicio y protocolos',
+    link: '#'
+  },
+  {
+    id: '03', label: 'Experiencia Cliente',
+    icon: '✨', color: '#7c3aed', bg: '#ede9fe',
+    desc: 'Customer journey, experiencia sensorial, sistema musical y nightlife',
+    link: '#'
+  },
+  {
+    id: '04', label: 'Gastronomía',
+    icon: '🍽️', color: '#b45309', bg: '#fef3c7',
+    desc: 'Concepto gastronómico, menú, recetas, mixología, mise en place y costeo',
+    link: '#'
+  },
+  {
+    id: '05', label: 'Finanzas',
+    icon: '💰', color: '#15803d', bg: '#dcfce7',
+    desc: 'Finanzas master, costeo, payroll, forecast y políticas financieras',
+    link: '#'
+  },
+  {
+    id: '06', label: 'RRHH',
+    icon: '👥', color: '#0891b2', bg: '#cffafe',
+    desc: 'Estructura de equipo, perfiles de cargos, onboarding, handbook y cultura',
+    link: '#'
+  },
+  {
+    id: '07', label: 'Sistemas',
+    icon: '💻', color: '#6366f1', bg: '#e0e7ff',
+    desc: 'Ecosistema tecnológico, POS Toast, redes, audio, CCTV y protocolos',
+    link: '#'
+  },
+  {
+    id: '08', label: 'Marketing',
+    icon: '📣', color: '#be185d', bg: '#fce7f3',
+    desc: 'Estrategia marca, identidad visual, redes, plan lanzamiento y branding',
+    link: '#'
+  },
+];
+
+const DOCS = [
+  /* ── 01 DIRECCIÓN GENERAL ─────────────────────────── */
+  { id:'F00', cat:'01', title:'Índice General', type:'docx',
+    desc:'Mapa maestro de toda la estructura documental del Proyecto FÉNIX. Punto de entrada a todos los módulos.',
+    tags:['índice','estructura','mapa'], link:'#' },
+  { id:'F01', cat:'01', title:'Business Plan', type:'docx',
+    desc:'Modelo de negocio completo. Concepto híbrido Coffee Lounge AM / Bar & Lounge PM. Propuesta de valor, modelo de transformación horaria y estrategia de posicionamiento.',
+    tags:['business plan','modelo negocio','estrategia','concepto'], link:'#' },
+  { id:'F02', cat:'01', title:'Modelo Operacional', type:'docx',
+    desc:'Arquitectura operacional del negocio. Define cómo FÉNIX opera en sus tres franjas: AM (coffee lounge), Transición y PM (bar & lounge).',
+    tags:['modelo','operación','am','pm'], link:'#' },
+  { id:'F03', cat:'01', title:'Estado General del Proyecto', type:'xlsx',
+    desc:'Spreadsheet con el estado actual de todas las áreas del proyecto. Indicadores de avance, pendientes y porcentaje de completitud.',
+    tags:['estado','avance','kpi','proyecto'], link:'#' },
+  { id:'F04', cat:'01', title:'Roadmap Estratégico', type:'docx',
+    desc:'Hoja de ruta del proyecto con hitos estratégicos, fases de apertura y objetivos de corto y mediano plazo.',
+    tags:['roadmap','hitos','fases','objetivos'], link:'#' },
+  { id:'F05', cat:'01', title:'Estructura del Proyecto', type:'docx',
+    desc:'Organigrama del proyecto, módulos de trabajo, responsabilidades por área y flujo de toma de decisiones.',
+    tags:['estructura','organigrama','proyecto'], link:'#' },
+  { id:'F06', cat:'01', title:'Master Deliverables', type:'docx',
+    desc:'Lista maestra de entregables por área. Define qué debe estar completado antes de la apertura oficial.',
+    tags:['entregables','apertura','checklist'], link:'#' },
+  { id:'F07', cat:'01', title:'Cronograma Ejecutivo', type:'docx',
+    desc:'Gantt ejecutivo con fechas clave: Pre-Apertura 1 (30-may), VIP Preview (6-jun) y Apertura Oficial (13-jun).',
+    tags:['cronograma','gantt','fechas','apertura'], link:'#' },
+
+  /* ── 02 OPERACIÓN ────────────────────────────────── */
+  { id:'OP01', cat:'02', title:'SOP General Operacional', type:'docx',
+    desc:'Estándar operativo maestro. Define visión, modelo híbrido AM/PM, estándares generales, continuidad, experiencia cliente y cultura operacional FÉNIX.',
+    tags:['sop','estándar','operación','cultura'], link:'#' },
+  { id:'OP02', cat:'02', title:'SOP Diario', type:'docx',
+    desc:'Procedimientos diarios para los tres turnos: AM (café/desayuno), Transición (limpieza/reorganización) y PM (bar & lounge). Incluye cierre operacional.',
+    tags:['sop','diario','turno','procedimiento'], link:'#' },
+  { id:'OP03', cat:'02', title:'Checklists Operacionales', type:'docx',
+    desc:'Checklists completos por turno: Apertura AM, Operación AM, Transición, Operación PM, Cierre PM, Limpieza, Baños, Barra, Salón e Inventario Operacional.',
+    tags:['checklist','apertura','cierre','control'], link:'#' },
+  { id:'OP04', cat:'02', title:'Mise en Place', type:'docx',
+    desc:'Procedimientos de preparación previa al servicio. Organización de estaciones, materiales, insumos y equipos para cada turno.',
+    tags:['mise en place','preparación','estaciones'], link:'#' },
+  { id:'OP05', cat:'02', title:'Manual de Limpieza', type:'docx',
+    desc:'Protocolos de limpieza y sanitización. Frecuencias, productos, responsables y estándares por área: barra, salón, baños y cocina.',
+    tags:['limpieza','sanitización','higiene','protocolos'], link:'#' },
+  { id:'OP06', cat:'02', title:'Continuidad Operacional', type:'docx',
+    desc:'Planes de contingencia y continuidad. Cómo operar ante fallas de equipos, personal reducido o situaciones imprevistas.',
+    tags:['continuidad','contingencia','plan b'], link:'#' },
+  { id:'OP07', cat:'02', title:'Flujos Operacionales AM/PM', type:'docx',
+    desc:'Mapas de flujo operativo para cada momento del día: AM, Breakfast & Coffee, Take Away, Transición, PM, Nightlife Lounge y Cierre.',
+    tags:['flujo','am','pm','mapa operacional'], link:'#' },
+  { id:'OP08', cat:'02', title:'Estándares de Servicio', type:'docx',
+    desc:'Estándares de hospitalidad FÉNIX. Tono, actitud, lenguaje, velocidad de servicio y atención premium al cliente.',
+    tags:['servicio','hospitalidad','estándar','atención'], link:'#' },
+  { id:'OP09', cat:'02', title:'Protocolos Especiales', type:'docx',
+    desc:'Protocolos para situaciones especiales: clientes VIP, grupos, eventos privados, reservas especiales y manejo de incidencias.',
+    tags:['vip','eventos','protocolo','especial'], link:'#' },
+  { id:'OP10', cat:'02', title:'Control Operacional y Supervisión', type:'docx',
+    desc:'Manual del supervisor de turno. Control de apertura, operación AM/PM, transición y cierre. Factores críticos de supervisión y liderazgo operacional.',
+    tags:['supervisión','control','encargado','turno'], link:'#' },
+  { id:'OP11', cat:'02', title:'Estructura de Turnos y Dotación', type:'docx',
+    desc:'Estructura de turnos AM/PM/Cierre y dotación mínima por turno. Roles: Barista, Bartender, Garzón, Runner, Host, Encargado PM.',
+    tags:['turnos','dotación','horarios','personal'], link:'#' },
+  { id:'OP12', cat:'02', title:'Control de Inventario Operacional', type:'docx',
+    desc:'Control diario de inventario operacional. Revisión de stock crítico, registros de consumo y alertas de reposición.',
+    tags:['inventario','stock','control','reposición'], link:'#' },
+  { id:'OP13', cat:'02', title:'Seguridad Operacional', type:'docx',
+    desc:'Protocolos de seguridad del local. Alarmas, accesos, cámaras CCTV, protocolo de incidentes y seguridad del personal.',
+    tags:['seguridad','alarmas','cctv','incidentes'], link:'#' },
+
+  /* ── 03 EXPERIENCIA CLIENTE ──────────────────────── */
+  { id:'XP01', cat:'03', title:'Experiencia Cliente FÉNIX', type:'docx',
+    desc:'Filosofía completa de experiencia cliente. Cómo FÉNIX genera conexión emocional, permanencia y hospitalidad premium en cada interacción.',
+    tags:['experiencia','cliente','hospitalidad','conexión'], link:'#' },
+  { id:'XP02', cat:'03', title:'Sistema Musical FÉNIX', type:'docx',
+    desc:'Arquitectura sonora del local. Playlists por franja horaria, transición AM/PM, volumen por zona y criterios de selección musical.',
+    tags:['música','playlist','sonido','ambient'], link:'#' },
+  { id:'XP03', cat:'03', title:'Ambientación y Mood Experience', type:'docx',
+    desc:'Sistema de ambientación sensorial. Iluminación por horario, aroma, temperatura y elementos visuales para cada momento del día.',
+    tags:['ambientación','mood','iluminación','sensorial'], link:'#' },
+  { id:'XP04', cat:'03', title:'Experiencia Sensorial', type:'docx',
+    desc:'Los cinco sentidos en FÉNIX. Vista, oído, olfato, tacto y gusto como herramientas de hospitalidad premium.',
+    tags:['sensorial','cinco sentidos','premium','diseño'], link:'#' },
+  { id:'XP05', cat:'03', title:'Customer Journey', type:'docx',
+    desc:'Mapa completo del recorrido del cliente. Desde la llegada hasta el cierre, con puntos de contacto, momentos clave y estándares en cada etapa.',
+    tags:['customer journey','recorrido','touchpoints'], link:'#' },
+  { id:'XP06', cat:'03', title:'Nightlife Experience', type:'docx',
+    desc:'Experiencia nocturna FÉNIX. Ambiente lounge PM, deep house, iluminación tenue, coctelería premium y socialización.',
+    tags:['nightlife','pm','lounge','noche'], link:'#' },
+  { id:'XP07', cat:'03', title:'Experiencia Visual y Branding Espacial', type:'docx',
+    desc:'Identidad visual del espacio físico. Elementos de branding, decoración, señalética y coherencia visual con la marca FÉNIX.',
+    tags:['visual','branding','espacio','diseño'], link:'#' },
+  { id:'XP08', cat:'03', title:'Protocolo Experiencia Premium', type:'docx',
+    desc:'Protocolos de servicio de alta hospitalidad. Cómo elevar la experiencia a nivel premium en cada interacción con el cliente.',
+    tags:['premium','protocolo','hospitalidad','servicio'], link:'#' },
+
+  /* ── 04 GASTRONOMÍA ──────────────────────────────── */
+  { id:'G01', cat:'04', title:'Concepto Gastronómico', type:'docx',
+    desc:'ADN gastronómico de FÉNIX: bakery europea premium, wine bar moderno, tapas elegantes y comfort food premium. Dos propuestas: AM (café/bakery) y PM (nightlife/sharing plates).',
+    tags:['concepto','gastronomía','menú','am','pm'], link:'#' },
+  { id:'G02', cat:'04', title:'Menú Master FÉNIX', type:'docx',
+    desc:'Menú completo oficial. AM: croissants, bowls, café specialty, matcha. PM: tablas premium, burrata, truffle bites, cocktails signature.',
+    tags:['menú','carta','productos','am','pm'], link:'#' },
+  { id:'G03', cat:'04', title:'Ingeniería de Menú', type:'docx',
+    desc:'Análisis de rentabilidad y popularidad de cada ítem. Estrellas, vacas, puzzles y perros. Estrategia de precios y posicionamiento de productos.',
+    tags:['ingeniería menú','rentabilidad','pricing','análisis'], link:'#' },
+  { id:'G04', cat:'04', title:'Recetas Estandarizadas', type:'docx',
+    desc:'Recetas oficiales con gramajes, procedimientos, presentación y fotos de referencia para cada ítem del menú.',
+    tags:['recetas','estandarización','gramaje','procedimiento'], link:'#' },
+  { id:'G05', cat:'04', title:'Costeo Completo FÉNIX', type:'xlsx',
+    desc:'Spreadsheet completo de costeo por ítem. Costo de materia prima, food cost, precio de venta y margen por producto.',
+    tags:['costeo','food cost','margen','precio'], link:'#' },
+  { id:'G06', cat:'04', title:'Mise en Place Gastronómico', type:'docx',
+    desc:'Preparación previa de cocina. Qué preparar, en qué cantidad y cuándo para cada turno. Organización de estaciones de cocina.',
+    tags:['mise en place','cocina','preparación','estaciones'], link:'#' },
+  { id:'G07', cat:'04', title:'Sistema de Barra y Mixología', type:'docx',
+    desc:'Manual de barra. Cocktails signature, procedimientos de preparación, presentación, maridajes y recomendaciones de venta.',
+    tags:['barra','mixología','cocktails','bebidas'], link:'#' },
+  { id:'G08', cat:'04', title:'Presentación y Emplatado', type:'docx',
+    desc:'Estándares visuales de presentación. Emplatado premium, garnish, vajilla y coherencia visual con el concepto FÉNIX.',
+    tags:['emplatado','presentación','visual','vajilla'], link:'#' },
+  { id:'G09', cat:'04', title:'Flujo Operacional Cocina', type:'docx',
+    desc:'Organización del flujo de trabajo en cocina. Estaciones, tiempos de preparación, coordinación con barra y salón.',
+    tags:['cocina','flujo','operación','tiempos'], link:'#' },
+  { id:'G10', cat:'04', title:'Control de Calidad Gastronómica', type:'docx',
+    desc:'Protocolos de control de calidad. Temperatura, frescura, presentación, consistencia y validación de estándares por ítem.',
+    tags:['calidad','control','temperatura','estándar'], link:'#' },
+  { id:'G11', cat:'04', title:'Carta de Vinos y Espumantes', type:'docx',
+    desc:'Selección oficial de vinos y espumantes. Variedades, orígenes, maridajes recomendados y estrategia de presentación.',
+    tags:['vinos','espumantes','carta','maridaje'], link:'#' },
+  { id:'G12', cat:'04', title:'Sistema Cafetería & Matcha', type:'docx',
+    desc:'Manual del sistema de café specialty y matcha. Preparaciones, gramajes, temperaturas, presentación y estándares barista.',
+    tags:['café','matcha','barista','specialty'], link:'#' },
+  { id:'G13', cat:'04', title:'Control Insumos y Mermas', type:'xlsx',
+    desc:'Control de insumos, mermas y desperdicios. Seguimiento de consumo real vs teórico por producto.',
+    tags:['mermas','insumos','desperdicios','control'], link:'#' },
+
+  /* ── 05 FINANZAS ────────────────────────────────── */
+  { id:'FN-CAJA', cat:'05', title:'Manual de Caja', type:'docx',
+    desc:'Procedimientos de manejo de caja. Apertura, cierre, cuadre, manejo de efectivo, tarjetas y registro de transacciones.',
+    tags:['caja','efectivo','cierre','apertura'], link:'#' },
+  { id:'FN-COMP', cat:'05', title:'Manual de Compras', type:'docx',
+    desc:'Política de compras y proveedores. Procesos de pedido, recepción, validación de facturas y control de inventario financiero.',
+    tags:['compras','proveedores','pedidos','inventario'], link:'#' },
+  { id:'FN-POL', cat:'05', title:'Políticas Financieras', type:'docx',
+    desc:'Políticas internas de manejo financiero. Autorizaciones, límites de gasto, reportes obligatorios y flujo de aprobaciones.',
+    tags:['políticas','financiero','aprobaciones','gastos'], link:'#' },
+  { id:'FN01', cat:'05', title:'Finanzas Master', type:'xlsx',
+    desc:'Dashboard financiero maestro. Estado de resultados proyectado, flujo de caja, inversión inicial y retorno estimado.',
+    tags:['finanzas','dashboard','flujo caja','estado resultados'], link:'#' },
+  { id:'FN02', cat:'05', title:'Costeo y Pricing', type:'xlsx',
+    desc:'Modelo de costeo completo y estrategia de pricing. Food cost, beverage cost, margen por categoría.',
+    tags:['costeo','pricing','margen','food cost'], link:'#' },
+  { id:'FN03', cat:'05', title:'Operación y Caja', type:'xlsx',
+    desc:'Control financiero de operación diaria. Ventas por turno, cierres de caja, control de propinas y cuadre diario.',
+    tags:['operación','caja','ventas','turno'], link:'#' },
+  { id:'FN04', cat:'05', title:'Payroll y RRHH', type:'xlsx',
+    desc:'Estructura de nómina. Sueldos base, propinas, horas extra, dotación por turno y costo total de personal.',
+    tags:['payroll','nómina','sueldos','personal'], link:'#' },
+  { id:'FN05', cat:'05', title:'Forecast y KPI', type:'xlsx',
+    desc:'Proyecciones financieras y KPIs operacionales. Ticket promedio, clientes/turno, ingresos proyectados y punto de equilibrio.',
+    tags:['forecast','kpi','proyección','ticket promedio'], link:'#' },
+  { id:'FN06', cat:'05', title:'Inventario Master', type:'xlsx',
+    desc:'Inventario valorizado de todos los activos e insumos. Control de stock mínimo, máximo y puntos de reposición.',
+    tags:['inventario','stock','activos','valorizado'], link:'#' },
+
+  /* ── 06 RRHH ────────────────────────────────────── */
+  { id:'RH01', cat:'06', title:'Estructura de Equipo', type:'docx',
+    desc:'Organigrama operacional. Etapa 1 (apertura mínima) y Etapa 2 (operación escalada). Dotación AM y PM con roles clave.',
+    tags:['equipo','organigrama','dotación','estructura'], link:'#' },
+  { id:'RH02', cat:'06', title:'Perfiles de Cargos', type:'docx',
+    desc:'Perfiles oficiales: Encargado PM, Bartender Híbrido, Barista AM, Garzón, Host. Responsabilidades, habilidades, indicadores y alertas de no contratar.',
+    tags:['perfiles','cargos','bartender','barista','encargado'], link:'#' },
+  { id:'RH03', cat:'06', title:'Reclutamiento y Selección', type:'docx',
+    desc:'Proceso oficial de reclutamiento. Perfil buscado, etapas de selección, preguntas clave y criterios de evaluación.',
+    tags:['reclutamiento','selección','entrevista','contratación'], link:'#' },
+  { id:'RH04', cat:'06', title:'Onboarding Staff', type:'docx',
+    desc:'Proceso de incorporación en 3 etapas: Día 1 (bienvenida/recorrido), Semana 1 (capacitación operacional) y Mes 1 (consolidación).',
+    tags:['onboarding','incorporación','capacitación','nuevo staff'], link:'#' },
+  { id:'RH05', cat:'06', title:'Handbook del Trabajador', type:'docx',
+    desc:'Manual del colaborador FÉNIX. Políticas internas, derechos, deberes, código de conducta y beneficios del equipo.',
+    tags:['handbook','manual','colaborador','políticas'], link:'#' },
+  { id:'RH06', cat:'06', title:'Capacitación Operacional', type:'docx',
+    desc:'Plan de capacitación por rol. Contenidos, tiempos, evaluaciones y certificación interna para cada cargo del equipo.',
+    tags:['capacitación','entrenamiento','evaluación','rol'], link:'#' },
+  { id:'RH07', cat:'06', title:'Políticas Internas', type:'docx',
+    desc:'Políticas internas del equipo. Puntualidad, presentación, uso de celular, relaciones internas y manejo de propinas.',
+    tags:['políticas','normas','conducta','disciplina'], link:'#' },
+  { id:'RH08', cat:'06', title:'Cultura FÉNIX', type:'docx',
+    desc:'Valores, principios y ADN del equipo FÉNIX. "Cada persona es parte de la experiencia." Hospitalidad como cultura.',
+    tags:['cultura','valores','hospitalidad','equipo'], link:'#' },
+  { id:'RH09', cat:'06', title:'Protocolo Disciplinario', type:'docx',
+    desc:'Proceso formal ante faltas. Niveles de amonestación, causales de desvinculación y manejo de conflictos internos.',
+    tags:['disciplina','protocolo','amonestación','desvinculación'], link:'#' },
+
+  /* ── 07 SISTEMAS ────────────────────────────────── */
+  { id:'SYS01', cat:'07', title:'Ecosistema Tecnológico', type:'docx',
+    desc:'Arquitectura tecnológica completa: Toast POS, Soundtrack (Spotify Business), CCTV Reolink, Starlink + Ubiquiti, OpenTable y administración digital.',
+    tags:['tecnología','sistemas','toast','starlink','pos'], link:'#' },
+  { id:'SYS02', cat:'07', title:'POS y Caja (Toast)', type:'docx',
+    desc:'Manual Toast POS. Terminal principal, handhelds, Kitchen Display System, impresoras, control de caja y reportes.',
+    tags:['pos','toast','caja','kds','impresora'], link:'#' },
+  { id:'SYS03', cat:'07', title:'WiFi y Red', type:'docx',
+    desc:'Configuración de redes. Red Operación (POS/cámaras) y Red Clientes separadas. Starlink como backbone + Ubiquiti UniFi.',
+    tags:['wifi','red','starlink','ubiquiti','internet'], link:'#' },
+  { id:'SYS04', cat:'07', title:'Audio y Ambiente', type:'docx',
+    desc:'Sistema de audio con Soundtrack Your Brand (Spotify Business). Playlists AM/PM, control por zonas, automatización horaria.',
+    tags:['audio','música','soundtrack','spotify','zonas'], link:'#' },
+  { id:'SYS05', cat:'07', title:'CCTV y Seguridad', type:'docx',
+    desc:'Sistema de cámaras Reolink. 7 cámaras: salón (×2), cocina (×1), basement (×3), exterior (×1). Grabación 24/7, acceso remoto.',
+    tags:['cctv','cámaras','seguridad','reolink','grabación'], link:'#' },
+  { id:'SYS06', cat:'07', title:'Pantallas y Visuales', type:'docx',
+    desc:'Sistema de pantallas internas. Contenido visual de marca, menú digital, ambiente y señalética controlada.',
+    tags:['pantallas','visual','menú digital','señalética'], link:'#' },
+  { id:'SYS07', cat:'07', title:'Marketing Digital', type:'docx',
+    desc:'Ecosistema digital del negocio. Redes sociales, Google Business, Meta Ads y presencia online de FÉNIX.',
+    tags:['digital','redes','google','meta','marketing'], link:'#' },
+  { id:'SYS08', cat:'07', title:'Google Workspace', type:'docx',
+    desc:'Configuración Google Workspace para el equipo. Gmail corporativo, Drive, Calendar y herramientas de colaboración.',
+    tags:['google','workspace','gmail','drive','colaboración'], link:'#' },
+  { id:'SYS09', cat:'07', title:'Respaldos y Seguridad Digital', type:'docx',
+    desc:'Plan de respaldos de información. Frecuencia, almacenamiento, acceso y recuperación ante pérdida de datos.',
+    tags:['respaldos','backup','seguridad','datos'], link:'#' },
+  { id:'SYS10', cat:'07', title:'Protocolos Operacionales Tecnológicos', type:'docx',
+    desc:'Checklist tecnológico de apertura. Verificación de POS, internet, audio, CCTV y pantallas antes de abrir. Manejo de fallas.',
+    tags:['protocolo','apertura','tecnología','fallas','checklist'], link:'#' },
+
+  /* ── 08 MARKETING ───────────────────────────────── */
+  { id:'MKT01', cat:'08', title:'Estrategia de Marca', type:'docx',
+    desc:'Posicionamiento de FÉNIX como marca lifestyle premium. Promesa de marca, personalidad, tono y diferenciadores.',
+    tags:['marca','branding','posicionamiento','estrategia'], link:'#' },
+  { id:'MKT02', cat:'08', title:'Identidad Visual', type:'docx',
+    desc:'Sistema de identidad visual. Logo, paleta de colores, tipografías, iconografía y aplicaciones de marca.',
+    tags:['identidad visual','logo','colores','tipografía'], link:'#' },
+  { id:'MKT03', cat:'08', title:'Redes Sociales', type:'docx',
+    desc:'Estrategia de redes sociales. Instagram, TikTok, Facebook. Pilares de contenido, frecuencia y tono de comunicación.',
+    tags:['redes','instagram','tiktok','contenido','social media'], link:'#' },
+  { id:'MKT04', cat:'08', title:'Estrategia de Contenido', type:'docx',
+    desc:'Plan editorial de contenido digital. Tipos de publicaciones, calendario, formatos (Reels, Stories, Posts) y hashtag strategy.',
+    tags:['contenido','editorial','reels','stories','calendario'], link:'#' },
+  { id:'MKT05', cat:'08', title:'Plan de Lanzamiento', type:'docx',
+    desc:'Estrategia de apertura. Pre-apertura 1 (30-may), VIP Preview (6-jun), Apertura oficial (13-jun). Campañas y activaciones.',
+    tags:['lanzamiento','apertura','campaña','vip preview'], link:'#' },
+  { id:'MKT06', cat:'08', title:'Campañas de Publicidad', type:'docx',
+    desc:'Meta Ads y Google Ads para FÉNIX. Audiencias objetivo, presupuesto, creatividades y estrategia de captación.',
+    tags:['publicidad','meta ads','google ads','campañas'], link:'#' },
+  { id:'MKT07', cat:'08', title:'Colaboraciones e Influencers', type:'docx',
+    desc:'Estrategia de influencer marketing y colaboraciones locales. Criterios de selección, canje y medición de resultados.',
+    tags:['influencers','colaboraciones','marketing','local'], link:'#' },
+  { id:'MKT08', cat:'08', title:'Google Business y Reputación', type:'docx',
+    desc:'Gestión de Google Business Profile. Reseñas, respuestas, fotos, actualizaciones y estrategia de reputación online.',
+    tags:['google business','reputación','reseñas','local seo'], link:'#' },
+  { id:'MKT09', cat:'08', title:'Eventos y Activaciones', type:'docx',
+    desc:'Estrategia de eventos y activaciones en el local. Noches temáticas, showcases, pop-ups y calendario de eventos.',
+    tags:['eventos','activaciones','noches','showcases'], link:'#' },
+  { id:'MKT10', cat:'08', title:'Branding Impreso y Packaging', type:'docx',
+    desc:'Sistema de piezas impresas. Menús, packaging take away, tarjetas, posavasos y merchandising de marca.',
+    tags:['impreso','packaging','menús','merchandising'], link:'#' },
+  { id:'MKT11', cat:'08', title:'Dirección Audiovisual', type:'docx',
+    desc:'Guías de producción audiovisual para FÉNIX. Estética de fotos y videos, moodboard, referencias y dirección de arte.',
+    tags:['audiovisual','fotografía','video','dirección arte'], link:'#' },
+  { id:'MKT12', cat:'08', title:'Manual Visual FÉNIX', type:'docx',
+    desc:'Brand book completo de FÉNIX. Todas las reglas de uso de la marca, aplicaciones permitidas y prohibidas.',
+    tags:['manual visual','brand book','marca','reglas'], link:'#' },
+  { id:'BRAND', cat:'08', title:'Brand Book FÉNIX (PDF)', type:'pdf',
+    desc:'Brand Book oficial en formato PDF. Documento de referencia visual completo para agencias, proveedores y equipo.',
+    tags:['brand book','pdf','identidad','referencia'], link:'#' },
+];
+
+/* ═══════════════════════════════════════════════════════
+   ESTADO DE LA APP
+═══════════════════════════════════════════════════════ */
+let activeCat = 'all';
+
+/* ═══════════════════════════════════════════════════════
+   RENDER
+═══════════════════════════════════════════════════════ */
+function renderCatNav() {
+  const nav = document.getElementById('catNav');
+  nav.innerHTML = CATEGORIAS.map(c => {
+    const count = c.id === 'all' ? DOCS.length : DOCS.filter(d => d.cat === c.id).length;
+    return `
+    <button class="cat-btn ${c.id === activeCat ? 'active' : ''}" onclick="setCategory('${c.id}')">
+      <span class="cat-icon" style="background:${c.bg};color:${c.color}">${c.icon}</span>
+      <span class="flex-grow-1 text-start">${c.label}</span>
+      <span class="cat-count">${count}</span>
+    </button>`;
+  }).join('');
+  document.getElementById('docCount').textContent = DOCS.length;
+}
+
+function setCategory(catId) {
+  activeCat = catId;
+  renderCatNav();
+  renderDocs();
+  // Scroll suave al contenido
+  document.getElementById('searchInput').value = '';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderDocs() {
+  const q    = document.getElementById('searchInput').value.toLowerCase().trim();
+  const grid = document.getElementById('docsGrid');
+  const empty = document.getElementById('emptyState');
+  const resCnt = document.getElementById('resultCount');
+  const catHeaderTitle = document.getElementById('catHeaderTitle');
+  const catHeaderDesc  = document.getElementById('catHeaderDesc');
+
+  // Filtrar
+  let filtered = DOCS;
+  if (activeCat !== 'all') filtered = filtered.filter(d => d.cat === activeCat);
+  if (q) filtered = filtered.filter(d =>
+    d.title.toLowerCase().includes(q) ||
+    d.desc.toLowerCase().includes(q) ||
+    d.tags.some(t => t.includes(q)) ||
+    d.id.toLowerCase().includes(q)
+  );
+
+  // Header categoría
+  const cat = CATEGORIAS.find(c => c.id === activeCat);
+  catHeaderTitle.textContent = q ? `Resultados para "${q}"` : cat.label;
+  catHeaderDesc.textContent  = q
+    ? `${filtered.length} documento${filtered.length !== 1 ? 's' : ''} encontrado${filtered.length !== 1 ? 's' : ''}`
+    : cat.desc;
+
+  resCnt.textContent = q ? `${filtered.length} resultado${filtered.length !== 1 ? 's' : ''}` : '';
+
+  if (!filtered.length) {
+    grid.innerHTML = '';
+    empty.classList.remove('d-none');
+    return;
+  }
+  empty.classList.add('d-none');
+
+  // Agrupar por categoría si es "Todos"
+  if (activeCat === 'all' && !q) {
+    let html = '';
+    CATEGORIAS.filter(c => c.id !== 'all').forEach(cat => {
+      const catDocs = filtered.filter(d => d.cat === cat.id);
+      if (!catDocs.length) return;
+      html += `
+      <div class="col-12 mt-3 mb-1">
+        <div class="d-flex align-items-center gap-2">
+          <span style="font-size:1.1rem">${cat.icon}</span>
+          <h6 class="mb-0 text-navy fw-bold">${cat.label}</h6>
+          <span class="text-muted small">(${catDocs.length})</span>
+          <button class="btn btn-sm btn-link py-0 ms-auto text-navy" onclick="setCategory('${cat.id}')">Ver todos →</button>
+        </div>
+        <hr class="my-1">
+      </div>
+      ${catDocs.slice(0, 3).map(d => docCard(d)).join('')}`;
+    });
+    grid.innerHTML = html;
+  } else {
+    grid.innerHTML = filtered.map(d => docCard(d)).join('');
+  }
+}
+
+function docCard(doc) {
+  const cat = CATEGORIAS.find(c => c.id === doc.cat);
+  const typeLabel = { docx:'Word', xlsx:'Excel', pdf:'PDF', img:'Imagen' }[doc.type] || doc.type;
+  const typeClass = `type-${doc.type}`;
+  const hasLink   = doc.link && doc.link !== '#';
+  return `
+  <div class="col-md-6 col-xl-4">
+    <div class="doc-card">
+      <div class="doc-code">${doc.id} · ${cat?.icon || ''} ${cat?.label || ''}</div>
+      <div class="doc-title">${doc.title}</div>
+      <div class="doc-desc">${doc.desc}</div>
+      <div class="doc-footer">
+        <span class="doc-type-badge ${typeClass}"><i class="fas fa-file me-1"></i>${typeLabel}</span>
+        <a href="${doc.link}" target="_blank"
+           class="btn-doc-link ${hasLink ? 'has-link' : ''}"
+           ${!hasLink ? 'onclick="return bibLinkClick(event)"' : ''}>
+          <i class="fas fa-${hasLink ? 'external-link-alt' : 'link'} me-1"></i>
+          ${hasLink ? 'Ver documento' : 'Agregar link'}
+        </a>
+      </div>
+    </div>
+  </div>`;
+}
+
+function bibLinkClick(e) {
+  e.preventDefault();
+  showToast('Agrega el link de Drive/Dropbox editando la entrada en la biblioteca', 'info');
+  return false;
+}
+
+/* ═══════════════════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════════════════ */
+document.addEventListener('DOMContentLoaded', () => {
+  renderCatNav();
+  renderDocs();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Menú — Fénix Coffee &amp; Lounge</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <link href="assets/css/fenix.css" rel="stylesheet">
+  <style>
+    /* ── Búsqueda ── */
+    .search-bar { position:relative; }
+    .search-bar input { padding-left:2.2rem; border-radius:8px; font-size:.85rem; }
+    .search-bar .fa-search { position:absolute; left:.75rem; top:50%; transform:translateY(-50%);
+      color:#9ca3af; font-size:.8rem; pointer-events:none; }
+
+    /* ── Tabs ── */
+    .nav-tabs .nav-link { font-size:.82rem; padding:6px 14px; }
+    .nav-tabs .nav-link.active { font-weight:600; color:var(--navy); border-bottom:2px solid var(--gold); }
+
+    /* ── Tabla ── */
+    .table-menu tbody tr { cursor:pointer; transition:background .15s; }
+    .table-menu tbody tr:hover { background:#f8f9fb; }
+
+    /* ── Badge margen ── */
+    .margen-alto   { background:#d1fae5; color:#065f46; }
+    .margen-medio  { background:#fef9c3; color:#854d0e; }
+    .margen-bajo   { background:#fee2e2; color:#991b1b; }
+    .margen-badge  { display:inline-block; padding:2px 8px; border-radius:20px;
+                     font-size:.72rem; font-weight:600; }
+
+    /* ── Toggle disponible ── */
+    .toggle-disp { cursor:pointer; user-select:none; }
+
+    /* ── Botón agregar en header ── */
+    .cat-header-actions { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+
+    /* ── Estado vacío ── */
+    .empty-cat { padding:32px; text-align:center; color:#9ca3af; }
+    .empty-cat .fa-utensils { font-size:2rem; color:#C9A84C; opacity:.5; display:block; margin-bottom:8px; }
+
+    /* ── Modal margen preview ── */
+    #margenPreview { border-radius:8px; padding:10px 14px; font-size:.9rem; transition:background .2s; }
+    /* ── Upload zone ── */
+    #uploadZone:hover { border-color: var(--gold); background:#fffdf5; }
+    .dz-over { border-color: var(--gold) !important; background: rgba(201,168,76,.06) !important; }
+  </style>
+</head>
+<body>
+
+<div id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-title">🦅 FÉNIX</div>
+    <div class="brand-sub">Coffee &amp; Lounge · Providence RI</div>
+  </div>
+  <div class="sidebar-user">
+    <div class="user-info d-flex flex-column">
+      <span id="sb-nombre">—</span>
+      <small id="sb-cargo">—</small>
+    </div>
+  </div>
+  <nav>
+    <div class="nav-section">📋 Proyecto Fénix</div>
+    <a href="dashboard.html"   class="nav-link"><i class="fas fa-th-large"></i>Dashboard</a>
+    <a href="proyecto.html"    class="nav-link"><i class="fas fa-project-diagram"></i>Resumen Proyecto</a>
+    <a href="etapas.html"      class="nav-link"><i class="fas fa-layer-group"></i>Etapas</a>
+    <a href="tareas.html"      class="nav-link"><i class="fas fa-tasks"></i>Tareas</a>
+    <a href="capex.html"       class="nav-link"><i class="fas fa-file-invoice-dollar"></i>CAPEX</a>
+
+    <div class="nav-section">🍸 Administración</div>
+    <a href="mesas.html"       class="nav-link"><i class="fas fa-chair"></i>Mesas</a>
+    <a href="config-mesas.html" class="nav-link"><i class="fas fa-sliders-h"></i>Config. Mesas</a>
+    <a href="comandas.html"    class="nav-link"><i class="fas fa-receipt"></i>Comandas</a>
+    <a href="menu.html"        class="nav-link active"><i class="fas fa-utensils"></i>Menú</a>
+    <a href="inventario.html"  class="nav-link"><i class="fas fa-boxes"></i>Inventario</a>
+    <a href="proveedores.html"       class="nav-link"><i class="fas fa-truck"></i>Proveedores</a>
+    <a href="finanzas.html"    class="nav-link"><i class="fas fa-chart-line"></i>Finanzas</a>
+    <a href="gastos.html"      class="nav-link"><i class="fas fa-file-invoice"></i>Gastos</a>
+
+    <div class="nav-section">👥 Clientes</div>
+    <a href="clientes.html"    class="nav-link"><i class="fas fa-address-book"></i>Base de Clientes</a>
+    <a href="descuentos.html"  class="nav-link"><i class="fas fa-tags"></i>Descuentos &amp; Beneficios</a>
+
+    <div class="nav-section">👨‍💼 Equipo</div>
+    <a href="personal.html"    class="nav-link"><i class="fas fa-users"></i>Personal</a>
+    <a href="mensajeria.html"  class="nav-link"><i class="fas fa-comments"></i>Mensajería</a>
+
+    <div class="nav-section">📣 Comercial</div>
+    <a href="marketing.html"   class="nav-link"><i class="fas fa-bullhorn"></i>Marketing</a>
+    <a href="reportes.html"    class="nav-link"><i class="fas fa-chart-bar"></i>Reportes</a>
+
+    <div class="nav-section">⚙️ Sistema</div>
+    <a href="configuracion.html" class="nav-link"><i class="fas fa-cog"></i>Configuración</a>
+    <a href="login.html"         class="nav-link"><i class="fas fa-sign-out-alt"></i>Cerrar sesión</a>
+  </nav>
+  <div class="sidebar-footer">
+    <small class="text-white-50">v1.0 · Fénix App © 2026</small>
+  </div>
+</div>
+<div class="sidebar-overlay d-none" id="sidebarOverlay"></div>
+
+<div id="main-content">
+  <div id="topbar">
+    <div class="d-flex align-items-center gap-3">
+      <button class="topbar-icon-btn d-lg-none" id="sidebarToggler"><i class="fas fa-bars"></i></button>
+      <h5 class="page-title"><i class="fas fa-utensils me-2 text-navy"></i>Menú &amp; Márgenes</h5>
+    </div>
+    <div class="topbar-actions">
+      <span class="text-muted small" id="topbar-clock"></span>
+      <button class="btn btn-sm btn-outline-secondary" onclick="abrirModalCategoria()">
+        <i class="fas fa-folder-plus me-1"></i>Nueva Categoría
+      </button>
+      <button class="btn btn-sm btn-gold" onclick="abrirModalItem()">
+        <i class="fas fa-plus me-1"></i>Nuevo Ítem
+      </button>
+    </div>
+  </div>
+
+  <div class="content-area">
+
+    <!-- KPIs -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-lg-3">
+        <div class="kpi-card d-flex align-items-start gap-3">
+          <div class="kpi-icon kpi-navy"><i class="fas fa-list"></i></div>
+          <div>
+            <div class="kpi-label">Total Productos</div>
+            <div class="kpi-value" id="kpi-total">—</div>
+            <div class="kpi-change text-muted small">Activos</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="kpi-card d-flex align-items-start gap-3">
+          <div class="kpi-icon kpi-green"><i class="fas fa-percentage"></i></div>
+          <div>
+            <div class="kpi-label">Margen Promedio</div>
+            <div class="kpi-value" id="kpi-margen">—</div>
+            <div class="kpi-change text-success small">General</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="kpi-card d-flex align-items-start gap-3">
+          <div class="kpi-icon kpi-gold"><i class="fas fa-trophy"></i></div>
+          <div>
+            <div class="kpi-label">Mejor Categoría</div>
+            <div class="kpi-value" id="kpi-mejor">—</div>
+            <div class="kpi-change text-muted small" id="kpi-mejor-sub">—</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="kpi-card d-flex align-items-start gap-3">
+          <div class="kpi-icon kpi-blue"><i class="fas fa-tags"></i></div>
+          <div>
+            <div class="kpi-label">Categorías</div>
+            <div class="kpi-value" id="kpi-cats">—</div>
+            <div class="kpi-change text-muted small">Activas</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Buscador global -->
+    <div class="section-card mb-3 py-2 px-3">
+      <div class="search-bar" style="max-width:320px">
+        <i class="fas fa-search"></i>
+        <input type="text" class="form-control form-control-sm" id="buscarInput"
+          placeholder="Buscar producto..." oninput="filtrarBusqueda(this.value)">
+      </div>
+    </div>
+
+    <!-- Vista de búsqueda (oculta por defecto) -->
+    <div id="vistaSearch" style="display:none">
+      <div class="section-card">
+        <div class="section-header">
+          <h6 class="mb-0"><i class="fas fa-search text-navy me-2"></i>Resultados de búsqueda</h6>
+        </div>
+        <div class="section-body p-0">
+          <div class="table-responsive">
+            <table class="table table-fenix table-menu table-sm mb-0">
+              <thead>
+                <tr>
+                  <th>Producto</th><th>Categoría</th><th>Destino</th>
+                  <th class="text-end">Costo</th><th class="text-end">Precio</th>
+                  <th class="text-center">Margen %</th><th class="text-center">Disponible</th>
+                  <th class="text-center">Acción</th>
+                </tr>
+              </thead>
+              <tbody id="tbodySearch"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabs dinámicos por categoría -->
+    <div id="vistaTabs">
+      <ul class="nav nav-tabs mb-0" id="menuTabs" role="tablist"></ul>
+      <div class="tab-content" id="menuTabContent"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ─── Modal Nuevo / Editar Ítem ───────────────────────────── -->
+<div class="modal fade" id="modalItem" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header bg-navy text-white">
+        <h6 class="modal-title" id="modalItemTitle">
+          <i class="fas fa-utensils me-2"></i>Nuevo Ítem
+        </h6>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="itemId">
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Nombre del producto *</label>
+          <input type="text" class="form-control" id="itemNombre"
+            placeholder="Ej: Mojito, Truffle Fries...">
+        </div>
+        <div class="row g-2 mb-3">
+          <div class="col-7">
+            <label class="form-label small fw-semibold">Categoría *</label>
+            <select class="form-select" id="itemCategoria" onchange="autoDetectarDestino()"></select>
+          </div>
+          <div class="col-5">
+            <label class="form-label small fw-semibold">Destino</label>
+            <select class="form-select" id="itemDestino">
+              <option value="cocina">🍳 Cocina</option>
+              <option value="barra">🍸 Barra</option>
+            </select>
+          </div>
+        </div>
+        <div class="row g-2 mb-2">
+          <div class="col-6">
+            <label class="form-label small fw-semibold">Costo USD</label>
+            <div class="input-group input-group-sm">
+              <span class="input-group-text">$</span>
+              <input type="number" class="form-control" id="itemCosto"
+                step="0.10" min="0" placeholder="0.00">
+            </div>
+          </div>
+          <div class="col-6">
+            <label class="form-label small fw-semibold">Precio Venta USD *</label>
+            <div class="input-group input-group-sm">
+              <span class="input-group-text">$</span>
+              <input type="number" class="form-control" id="itemPrecio"
+                step="0.50" min="0" placeholder="0.00">
+            </div>
+          </div>
+        </div>
+        <!-- Preview margen en tiempo real -->
+        <div class="mb-3">
+          <div class="p-2 bg-light rounded text-center" id="margenPreview">
+            <span class="text-muted small"><i class="fas fa-calculator me-1"></i>Ingresa costo y precio para ver el margen</span>
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Descripción <span class="text-muted fw-normal">(opcional)</span></label>
+          <input type="text" class="form-control" id="itemDescripcion"
+            placeholder="Ingredientes principales, alérgenos...">
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold"><i class="fas fa-image me-1 text-navy"></i>Foto del producto <span class="text-muted fw-normal">(opcional)</span></label>
+          <!-- Campo oculto que almacena la URL final -->
+          <input type="hidden" id="itemImagenUrl">
+          <!-- Zona de drag-drop / click -->
+          <div id="uploadZone"
+               onclick="document.getElementById('fileInput').click()"
+               ondragover="event.preventDefault();this.classList.add('dz-over')"
+               ondragleave="this.classList.remove('dz-over')"
+               ondrop="handleImgDrop(event)"
+               style="border:2px dashed #dee2e6;border-radius:10px;padding:14px;text-align:center;cursor:pointer;transition:all .2s;background:#fafafa;position:relative;min-height:80px;display:flex;align-items:center;justify-content:center">
+            <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp,image/gif"
+                   style="display:none" onchange="procesarArchivoImg(this.files[0])">
+            <!-- Placeholder (cuando no hay imagen) -->
+            <div id="uploadPlaceholder">
+              <i class="fas fa-cloud-upload-alt" style="font-size:1.6rem;color:#9ca3af;display:block;margin-bottom:5px"></i>
+              <div style="font-size:.8rem;color:#6b7280;font-weight:600">Arrastra o haz clic para subir</div>
+              <div style="font-size:.68rem;color:#9ca3af;margin-top:2px">JPG · PNG · WebP · GIF &nbsp;·&nbsp; Máx. 5 MB</div>
+            </div>
+            <!-- Preview imagen cargada -->
+            <img id="imagenPreview" src="" alt="" style="display:none;max-height:90px;max-width:100%;border-radius:8px;object-fit:contain">
+            <!-- Spinner de subida -->
+            <div id="uploadSpinner" style="display:none;font-size:.82rem;color:#6b7280">
+              <i class="fas fa-spinner fa-spin me-1"></i>Subiendo imagen…
+            </div>
+            <!-- Botón quitar -->
+            <button id="btnQuitarImg" type="button" onclick="quitarImagenItem(event)" title="Quitar imagen"
+              style="display:none;position:absolute;top:5px;right:7px;border:none;background:rgba(220,53,69,.12);color:#dc3545;border-radius:50%;width:22px;height:22px;font-size:.6rem;cursor:pointer;line-height:1">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+          <!-- URL externa (alternativa) -->
+          <div class="d-flex align-items-center gap-2 mt-1">
+            <span style="font-size:.68rem;color:#9ca3af;white-space:nowrap">o pega URL:</span>
+            <input type="url" id="itemImagenUrlExt" class="form-control form-control-sm"
+                   style="font-size:.72rem" placeholder="https://ejemplo.com/foto.jpg"
+                   oninput="usarUrlExternaImg(this.value)">
+          </div>
+        </div>
+        <div class="form-check form-switch">
+          <input class="form-check-input" type="checkbox" id="itemDisponible" checked>
+          <label class="form-check-label small" for="itemDisponible">Disponible en carta</label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+        <button class="btn btn-gold btn-sm fw-bold" onclick="guardarItem()">
+          <i class="fas fa-save me-1"></i>Guardar
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── Modal Nueva / Editar Categoría ──────────────────────── -->
+<div class="modal fade" id="modalCat" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content">
+      <div class="modal-header bg-navy text-white">
+        <h6 class="modal-title" id="modalCatTitle">
+          <i class="fas fa-folder me-2"></i>Nueva Categoría
+        </h6>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="catId">
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Nombre *</label>
+          <input type="text" class="form-control" id="catNombre"
+            placeholder="Ej: Vinos, Shots, Sin alcohol...">
+        </div>
+        <div>
+          <label class="form-label small fw-semibold">Orden en menú</label>
+          <input type="number" class="form-control" id="catOrden" min="0" value="0">
+          <small class="text-muted">Número menor aparece primero</small>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+        <button class="btn btn-gold btn-sm fw-bold" onclick="guardarCategoria()">
+          <i class="fas fa-save me-1"></i>Guardar
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container" class="toast-container-custom"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="assets/js/fenix.js?v=2026061701"></script>
+<script>
+// ── Auth Guard Fénix ───────────────────────────────────────
+(function(){
+  var s = FenixSession.get();
+  if (!s) { window.location.href = 'login.html'; return; }
+  document.addEventListener('DOMContentLoaded', function(){
+    var nombre = s.nombre || '';
+    var cargo  = s.cargo  || s.rol || '';
+    var avatar = s.avatar || '';
+    // Convención sb-* (etapas, menu, comandas, etc.)
+    var e; 
+    e = document.getElementById('sb-nombre');    if(e) e.textContent = nombre;
+    e = document.getElementById('sb-cargo');     if(e) e.textContent = cargo;
+    e = document.getElementById('sb-avatar');    if(e) e.textContent = avatar;
+    // Convención sidebar* (dashboard, reportes, etc.)
+    e = document.getElementById('sidebarNombre');    if(e) e.textContent = nombre;
+    e = document.getElementById('sidebarRolLabel');  if(e) e.textContent = cargo;
+    e = document.getElementById('sidebarAvatar');    if(e) e.textContent = avatar;
+    e = document.getElementById('topbarAvatar');     if(e) e.textContent = avatar;
+  });
+})();
+</script>
+<script>
+// ── Estado global ──────────────────────────────────────────────
+let categorias = [];
+let todosItems = [];
+
+// ── Utilidades ─────────────────────────────────────────────────
+// ── Imagen upload (drag-drop / click / URL externa) ────────────
+function handleImgDrop(e) {
+  e.preventDefault();
+  document.getElementById('uploadZone').classList.remove('dz-over');
+  const file = e.dataTransfer.files[0];
+  if (file) procesarArchivoImg(file);
+}
+
+async function procesarArchivoImg(file) {
+  if (!file) return;
+  const placeholder = document.getElementById('uploadPlaceholder');
+  const spinner     = document.getElementById('uploadSpinner');
+  const preview     = document.getElementById('imagenPreview');
+
+  placeholder.style.display = 'none';
+  spinner.style.display     = 'block';
+  preview.style.display     = 'none';
+
+  const form = new FormData();
+  form.append('imagen', file);
+
+  try {
+    const r = await fetch(FenixAPI.base + 'upload.php', {
+      method: 'POST', credentials: 'include', body: form
+    });
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error || 'Error al subir');
+
+    document.getElementById('itemImagenUrl').value     = j.data.url;
+    document.getElementById('itemImagenUrlExt').value  = '';
+    mostrarPreviewImg(j.data.url);
+    showToast('Imagen subida ✓', 'success');
+  } catch (e) {
+    spinner.style.display     = 'none';
+    placeholder.style.display = 'block';
+    showToast('Error: ' + e.message, 'danger');
+  } finally {
+    spinner.style.display = 'none';
+    document.getElementById('fileInput').value = '';
+  }
+}
+
+function usarUrlExternaImg(url) {
+  document.getElementById('itemImagenUrl').value = url.trim();
+  if (url.trim()) mostrarPreviewImg(url.trim());
+  else quitarImagenItem();
+}
+
+function mostrarPreviewImg(url) {
+  const preview     = document.getElementById('imagenPreview');
+  const placeholder = document.getElementById('uploadPlaceholder');
+  const btnQ        = document.getElementById('btnQuitarImg');
+  preview.src = url;
+  preview.style.display     = 'block';
+  placeholder.style.display = 'none';
+  btnQ.style.display        = 'block';
+  preview.onerror = () => {
+    quitarImagenItem();
+    showToast('No se pudo cargar la imagen desde esa URL', 'warning');
+  };
+}
+
+function quitarImagenItem(e) {
+  if (e) e.stopPropagation();
+  document.getElementById('itemImagenUrl').value    = '';
+  document.getElementById('itemImagenUrlExt').value = '';
+  const preview     = document.getElementById('imagenPreview');
+  const placeholder = document.getElementById('uploadPlaceholder');
+  const btnQ        = document.getElementById('btnQuitarImg');
+  preview.src = ''; preview.style.display = 'none';
+  placeholder.style.display = 'block';
+  btnQ.style.display        = 'none';
+}
+
+function margenPct(precio, costo) {
+  if (!precio) return 0;
+  return (precio - costo) / precio * 100;
+}
+function margenBadgeHtml(pct) {
+  const cls = pct >= 70 ? 'margen-alto' : pct >= 55 ? 'margen-medio' : 'margen-bajo';
+  return `<span class="margen-badge ${cls}">${pct.toFixed(1)}%</span>`;
+}
+function fmtUSD(v) {
+  return '$' + parseFloat(v || 0).toFixed(2);
+}
+function escHtml(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── Cargar datos ───────────────────────────────────────────────
+async function cargarMenu() {
+  try {
+    const [cats, items] = await Promise.all([
+      FenixAPI.get('menu.php?scope=categorias'),   // ← corregido (sin /api/)
+      FenixAPI.get('menu.php'),
+    ]);
+    categorias = cats.data  || [];
+    todosItems = items.data || [];
+    renderTodo();
+    calcularKPIs();
+  } catch (e) {
+    showToast('Error al cargar menú: ' + e.message, 'danger');
+  }
+}
+
+// ── Render tabs por categoría ──────────────────────────────────
+function renderTodo() {
+  const tabsEl    = document.getElementById('menuTabs');
+  const contentEl = document.getElementById('menuTabContent');
+  tabsEl.innerHTML    = '';
+  contentEl.innerHTML = '';
+
+  if (!categorias.length) {
+    contentEl.innerHTML = `<div class="section-card mt-2">
+      <div class="empty-cat">
+        <i class="fas fa-utensils"></i>
+        <p class="mb-2">No hay categorías creadas aún.</p>
+        <button class="btn btn-gold btn-sm" onclick="abrirModalCategoria()">
+          <i class="fas fa-folder-plus me-1"></i>Crear primera categoría
+        </button>
+      </div></div>`;
+    return;
+  }
+
+  categorias.forEach((cat, idx) => {
+    const isFirst  = idx === 0;
+    const itemsCat = todosItems.filter(i => i.categoria_id == cat.id);
+    const tabId    = `tab-cat-${cat.id}`;
+    const paneId   = `pane-cat-${cat.id}`;
+
+    tabsEl.insertAdjacentHTML('beforeend', `
+      <li class="nav-item" role="presentation">
+        <button class="nav-link${isFirst ? ' active' : ''}"
+          id="${tabId}" data-bs-toggle="tab" data-bs-target="#${paneId}"
+          type="button" role="tab">
+          ${escHtml(cat.nombre)}
+          <span class="badge bg-secondary ms-1">${itemsCat.length}</span>
+        </button>
+      </li>
+    `);
+
+    const filasHtml = renderFilas(itemsCat, cat.id);
+
+    contentEl.insertAdjacentHTML('beforeend', `
+      <div class="tab-pane fade${isFirst ? ' show active' : ''}" id="${paneId}" role="tabpanel">
+        <div class="section-card mt-2">
+          <div class="section-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <h6 class="mb-0">
+              <i class="fas fa-layer-group text-navy me-2"></i>${escHtml(cat.nombre)}
+              <span class="text-muted fw-normal small ms-1">${itemsCat.length} productos</span>
+            </h6>
+            <div class="cat-header-actions">
+              <button class="btn btn-sm btn-gold"
+                onclick="abrirModalItem(null, ${cat.id})">
+                <i class="fas fa-plus me-1"></i>Agregar producto
+              </button>
+              <button class="btn btn-sm btn-outline-secondary"
+                onclick="abrirModalCategoria(${cat.id},'${escHtml(cat.nombre)}',${cat.orden})">
+                <i class="fas fa-edit me-1"></i>Editar categoría
+              </button>
+            </div>
+          </div>
+          <div class="section-body p-0">
+            <div class="table-responsive">
+              <table class="table table-fenix table-menu table-sm mb-0">
+                <thead>
+                  <tr>
+                    <th>Producto</th>
+                    <th>Destino</th>
+                    <th class="text-end">Costo</th>
+                    <th class="text-end">Precio</th>
+                    <th class="text-end">Margen $</th>
+                    <th class="text-center">Margen %</th>
+                    <th class="text-center">Disponible</th>
+                    <th class="text-center">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-cat-${cat.id}">${filasHtml}</tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    `);
+  });
+}
+
+function renderFilas(items, catId) {
+  if (!items.length) return `
+    <tr><td colspan="8">
+      <div class="empty-cat">
+        <i class="fas fa-utensils"></i>
+        <p class="mb-2 small">Sin productos en esta categoría.</p>
+        <button class="btn btn-sm btn-outline-gold btn-gold"
+          onclick="abrirModalItem(null, ${catId})">
+          <i class="fas fa-plus me-1"></i>Agregar primer producto
+        </button>
+      </div>
+    </td></tr>`;
+
+  return items.map(it => {
+    const costo  = parseFloat(it.costo  || 0);
+    const precio = parseFloat(it.precio || 0);
+    const mrgn   = precio - costo;
+    const pct    = margenPct(precio, costo);
+    const desBadge = it.destino === 'barra'
+      ? '<span class="badge bg-info text-dark">🍸 Barra</span>'
+      : '<span class="badge bg-secondary">🍳 Cocina</span>';
+    const dispIcon = it.disponible == 1
+      ? `<span class="toggle-disp text-success" title="Clic para desactivar"
+           onclick="event.stopPropagation(); toggleDisponible(${it.id}, 0)">
+           <i class="fas fa-toggle-on fa-lg"></i></span>`
+      : `<span class="toggle-disp text-danger" title="Clic para activar"
+           onclick="event.stopPropagation(); toggleDisponible(${it.id}, 1)">
+           <i class="fas fa-toggle-off fa-lg"></i></span>`;
+    const thumbHtml = it.imagen
+      ? `<img src="${escHtml(it.imagen)}" alt="" style="width:36px;height:36px;object-fit:cover;border-radius:6px;margin-right:8px;flex-shrink:0;vertical-align:middle" onerror="this.style.display='none'">`
+      : `<span style="display:inline-block;width:36px;height:36px;border-radius:6px;background:#f1f3f5;margin-right:8px;vertical-align:middle;text-align:center;line-height:36px;font-size:16px;flex-shrink:0">🍽</span>`;
+    return `
+      <tr onclick="abrirModalItem(${it.id})">
+        <td>
+          <div class="d-flex align-items-center">
+            ${thumbHtml}
+            <div>
+              <strong>${escHtml(it.nombre)}</strong>
+              ${it.descripcion ? `<br><small class="text-muted">${escHtml(it.descripcion)}</small>` : ''}
+            </div>
+          </div>
+        </td>
+        <td>${desBadge}</td>
+        <td class="text-end text-muted">${costo ? fmtUSD(costo) : '<span class="text-muted">—</span>'}</td>
+        <td class="text-end fw-bold">${fmtUSD(precio)}</td>
+        <td class="text-end">${mrgn > 0 ? fmtUSD(mrgn) : '<span class="text-muted">—</span>'}</td>
+        <td class="text-center">${precio > 0 ? margenBadgeHtml(pct) : '—'}</td>
+        <td class="text-center">${dispIcon}</td>
+        <td class="text-center" onclick="event.stopPropagation()">
+          <button class="btn btn-sm btn-outline-primary me-1" title="Editar"
+            onclick="abrirModalItem(${it.id})">
+            <i class="fas fa-edit"></i>
+          </button>
+          <button class="btn btn-sm btn-outline-danger" title="Eliminar"
+            onclick="eliminarItem(${it.id},'${escHtml(it.nombre)}')">
+            <i class="fas fa-trash"></i>
+          </button>
+        </td>
+      </tr>`;
+  }).join('');
+}
+
+// ── Búsqueda global ────────────────────────────────────────────
+function filtrarBusqueda(q) {
+  const vistaSearch = document.getElementById('vistaSearch');
+  const vistaTabs   = document.getElementById('vistaTabs');
+  const buscarInput = document.getElementById('buscarInput');
+
+  q = q.trim().toLowerCase();
+  if (!q) {
+    vistaSearch.style.display = 'none';
+    vistaTabs.style.display   = 'block';
+    return;
+  }
+
+  vistaSearch.style.display = 'block';
+  vistaTabs.style.display   = 'none';
+
+  const filtrados = todosItems.filter(it =>
+    it.nombre.toLowerCase().includes(q) ||
+    (it.descripcion || '').toLowerCase().includes(q) ||
+    (it.categoria_nombre || '').toLowerCase().includes(q)
+  );
+
+  const tbody = document.getElementById('tbodySearch');
+  if (!filtrados.length) {
+    tbody.innerHTML = `<tr><td colspan="8" class="text-center text-muted py-4">
+      <i class="fas fa-search fa-2x mb-2 d-block opacity-25"></i>
+      Sin resultados para "<strong>${escHtml(q)}</strong>"</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtrados.map(it => {
+    const costo  = parseFloat(it.costo  || 0);
+    const precio = parseFloat(it.precio || 0);
+    const pct    = margenPct(precio, costo);
+    const desBadge = it.destino === 'barra'
+      ? '<span class="badge bg-info text-dark">🍸 Barra</span>'
+      : '<span class="badge bg-secondary">🍳 Cocina</span>';
+    const dispIcon = it.disponible == 1
+      ? `<span class="toggle-disp text-success" onclick="event.stopPropagation(); toggleDisponible(${it.id}, 0)"><i class="fas fa-toggle-on fa-lg"></i></span>`
+      : `<span class="toggle-disp text-danger"  onclick="event.stopPropagation(); toggleDisponible(${it.id}, 1)"><i class="fas fa-toggle-off fa-lg"></i></span>`;
+    return `
+      <tr onclick="abrirModalItem(${it.id})">
+        <td><strong>${escHtml(it.nombre)}</strong>
+          ${it.descripcion ? `<br><small class="text-muted">${escHtml(it.descripcion)}</small>` : ''}
+        </td>
+        <td><span class="badge-cat">${escHtml(it.categoria_nombre || '—')}</span></td>
+        <td>${desBadge}</td>
+        <td class="text-end text-muted">${costo ? fmtUSD(costo) : '—'}</td>
+        <td class="text-end fw-bold">${fmtUSD(precio)}</td>
+        <td class="text-center">${precio > 0 ? margenBadgeHtml(pct) : '—'}</td>
+        <td class="text-center">${dispIcon}</td>
+        <td class="text-center" onclick="event.stopPropagation()">
+          <button class="btn btn-sm btn-outline-primary" onclick="abrirModalItem(${it.id})">
+            <i class="fas fa-edit"></i>
+          </button>
+        </td>
+      </tr>`;
+  }).join('');
+}
+
+// ── KPIs ───────────────────────────────────────────────────────
+function calcularKPIs() {
+  const activos = todosItems.filter(i => i.disponible == 1);
+  document.getElementById('kpi-total').textContent = activos.length;
+  document.getElementById('kpi-cats').textContent  = categorias.length;
+
+  if (!activos.length) return;
+
+  let sumPct = 0, cnt = 0;
+  activos.forEach(it => {
+    const p = parseFloat(it.precio || 0);
+    const c = parseFloat(it.costo  || 0);
+    if (p > 0) { sumPct += margenPct(p, c); cnt++; }
+  });
+  const avg = cnt ? sumPct / cnt : 0;
+  document.getElementById('kpi-margen').textContent = avg.toFixed(1) + '%';
+
+  let bestCat = '', bestPct = 0;
+  categorias.forEach(cat => {
+    const its = activos.filter(i => i.categoria_id == cat.id && parseFloat(i.precio) > 0);
+    if (!its.length) return;
+    const a = its.reduce((s, i) => s + margenPct(parseFloat(i.precio), parseFloat(i.costo)), 0) / its.length;
+    if (a > bestPct) { bestPct = a; bestCat = cat.nombre; }
+  });
+  document.getElementById('kpi-mejor').textContent     = bestCat || '—';
+  document.getElementById('kpi-mejor-sub').textContent = bestPct ? bestPct.toFixed(1) + '% promedio' : '';
+}
+
+// ── Toggle disponible inline ───────────────────────────────────
+async function toggleDisponible(id, nuevoVal) {
+  try {
+    await FenixAPI.put(`menu.php?id=${id}`, { disponible: nuevoVal });
+    const it = todosItems.find(i => i.id == id);
+    if (it) it.disponible = nuevoVal;
+    renderTodo();
+    calcularKPIs();
+  } catch(e) {
+    showToast('Error al cambiar disponibilidad: ' + e.message, 'danger');
+  }
+}
+
+// ── Modal Ítem ─────────────────────────────────────────────────
+function llenarSelectCategorias(seleccionada) {
+  const sel = document.getElementById('itemCategoria');
+  sel.innerHTML = categorias.map(c =>
+    `<option value="${c.id}" ${c.id == seleccionada ? 'selected' : ''}>${escHtml(c.nombre)}</option>`
+  ).join('');
+}
+
+// Auto-detecta destino según nombre de categoría
+function autoDetectarDestino() {
+  const catId  = document.getElementById('itemCategoria').value;
+  const cat    = categorias.find(c => c.id == catId);
+  if (!cat) return;
+  const nombre = cat.nombre.toLowerCase();
+  const esBarra = /coctel|cóctel|cerveza|caf[eé]|bar|vino|licor|bebi|shot|spirit/i.test(nombre);
+  document.getElementById('itemDestino').value = esBarra ? 'barra' : 'cocina';
+}
+
+function abrirModalItem(id, catId) {
+  llenarSelectCategorias(catId);
+
+  if (id) {
+    // Editar
+    const it = todosItems.find(i => i.id == id);
+    if (!it) return;
+    document.getElementById('itemId').value          = it.id;
+    document.getElementById('itemNombre').value      = it.nombre;
+    document.getElementById('itemCategoria').value   = it.categoria_id;
+    document.getElementById('itemDestino').value     = it.destino || 'cocina';
+    document.getElementById('itemCosto').value       = parseFloat(it.costo  || 0);
+    document.getElementById('itemPrecio').value      = parseFloat(it.precio || 0);
+    document.getElementById('itemDescripcion').value = it.descripcion || '';
+    document.getElementById('itemDisponible').checked = it.disponible == 1;
+    document.getElementById('itemImagenUrl').value    = it.imagen || '';
+    document.getElementById('itemImagenUrlExt').value = it.imagen || '';
+    if (it.imagen) mostrarPreviewImg(it.imagen); else quitarImagenItem();
+    document.getElementById('modalItemTitle').innerHTML = '<i class="fas fa-edit me-2"></i>Editar Ítem';
+    actualizarMargenPreview();
+  } else {
+    // Nuevo
+    document.getElementById('itemId').value          = '';
+    document.getElementById('itemNombre').value      = '';
+    document.getElementById('itemCosto').value       = '';
+    document.getElementById('itemPrecio').value      = '';
+    document.getElementById('itemDescripcion').value = '';
+    document.getElementById('itemDisponible').checked = true;
+    quitarImagenItem();
+    document.getElementById('modalItemTitle').innerHTML = '<i class="fas fa-utensils me-2"></i>Nuevo Ítem';
+    document.getElementById('margenPreview').innerHTML =
+      '<span class="text-muted small"><i class="fas fa-calculator me-1"></i>Ingresa costo y precio para ver el margen</span>';
+    // Auto-detectar destino si viene con catId
+    if (catId) autoDetectarDestino();
+    else document.getElementById('itemDestino').value = 'cocina';
+  }
+
+  new bootstrap.Modal(document.getElementById('modalItem')).show();
+}
+
+function actualizarMargenPreview() {
+  const c  = parseFloat(document.getElementById('itemCosto').value)  || 0;
+  const p  = parseFloat(document.getElementById('itemPrecio').value) || 0;
+  const el = document.getElementById('margenPreview');
+  if (!p) {
+    el.className = 'p-2 bg-light rounded text-center';
+    el.innerHTML = '<span class="text-muted small"><i class="fas fa-calculator me-1"></i>Ingresa precio para calcular</span>';
+    return;
+  }
+  const pct   = margenPct(p, c);
+  const color = pct >= 70 ? 'success' : pct >= 55 ? 'warning' : 'danger';
+  el.className = `p-2 rounded text-center bg-${color === 'success' ? 'success' : color === 'warning' ? 'warning' : 'danger'} bg-opacity-10`;
+  el.innerHTML = `<strong class="text-${color}">
+    Margen: ${fmtUSD(p - c)} · ${pct.toFixed(1)}%
+    ${pct >= 70 ? '✅' : pct >= 55 ? '⚠️' : '❌'}
+  </strong>`;
+}
+
+document.addEventListener('input', e => {
+  if (['itemCosto','itemPrecio'].includes(e.target.id)) actualizarMargenPreview();
+});
+
+async function guardarItem() {
+  const id      = document.getElementById('itemId').value;
+  const nombre  = document.getElementById('itemNombre').value.trim();
+  const catId   = document.getElementById('itemCategoria').value;
+  const costo   = parseFloat(document.getElementById('itemCosto').value)  || 0;
+  const precio  = parseFloat(document.getElementById('itemPrecio').value) || 0;
+  const destino = document.getElementById('itemDestino').value;
+  const disp    = document.getElementById('itemDisponible').checked ? 1 : 0;
+  const desc    = document.getElementById('itemDescripcion').value.trim();
+
+  if (!nombre)     { showToast('El nombre es obligatorio', 'warning'); return; }
+  if (!catId)      { showToast('Selecciona una categoría', 'warning'); return; }
+  if (precio <= 0) { showToast('El precio debe ser mayor a 0', 'warning'); return; }
+
+  const imagen  = (document.getElementById('itemImagenUrl')?.value || '').trim();
+  const payload = { nombre, categoria_id: catId, precio, costo, destino, disponible: disp, descripcion: desc, imagen: imagen || null };
+
+  try {
+    if (id) {
+      await FenixAPI.put(`menu.php?id=${id}`, payload);    // ← corregido
+      showToast('Ítem actualizado ✅', 'success');
+    } else {
+      await FenixAPI.post('menu.php', payload);             // ← corregido
+      showToast('Ítem creado ✅', 'success');
+    }
+    bootstrap.Modal.getInstance(document.getElementById('modalItem')).hide();
+    await cargarMenu();
+  } catch (e) {
+    showToast('Error: ' + e.message, 'danger');
+  }
+}
+
+async function eliminarItem(id, nombre) {
+  fenixConfirm(`¿Eliminar "${nombre}" del menú?`, async () => {
+    try {
+      await FenixAPI.delete(`menu.php?id=${id}`);           // ← corregido
+      showToast('Ítem eliminado', 'success');
+      await cargarMenu();
+    } catch(e) {
+      showToast('Error: ' + e.message, 'danger');
+    }
+  });
+}
+
+// ── Modal Categoría ────────────────────────────────────────────
+function abrirModalCategoria(id, nombre, orden) {
+  document.getElementById('catId').value     = id     || '';
+  document.getElementById('catNombre').value = nombre || '';
+  document.getElementById('catOrden').value  = orden  ?? 0;
+  document.getElementById('modalCatTitle').innerHTML = id
+    ? '<i class="fas fa-edit me-2"></i>Editar Categoría'
+    : '<i class="fas fa-folder-plus me-2"></i>Nueva Categoría';
+  new bootstrap.Modal(document.getElementById('modalCat')).show();
+}
+
+async function guardarCategoria() {
+  const id     = document.getElementById('catId').value;
+  const nombre = document.getElementById('catNombre').value.trim();
+  const orden  = parseInt(document.getElementById('catOrden').value) || 0;
+  if (!nombre) { showToast('El nombre es obligatorio', 'warning'); return; }
+  try {
+    if (id) {
+      await FenixAPI.put(`menu.php?id=${id}&scope=categorias`, { nombre, orden });  // ← corregido
+      showToast('Categoría actualizada', 'success');
+    } else {
+      await FenixAPI.post('menu.php?scope=categorias', { nombre, orden });           // ← corregido
+      showToast('Categoría creada ✅', 'success');
+    }
+    bootstrap.Modal.getInstance(document.getElementById('modalCat')).hide();
+    await cargarMenu();
+  } catch(e) {
+    showToast('Error: ' + e.message, 'danger');
+  }
+}
+
+// ── Arranque ───────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', cargarMenu);
+</script>
+</body>
+</html>

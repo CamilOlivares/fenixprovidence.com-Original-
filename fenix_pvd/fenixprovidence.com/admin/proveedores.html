@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Proveedores — Fénix Coffee & Lounge</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <link href="assets/css/fenix.css" rel="stylesheet">
+  <style>
+    /* ── Filter pills ── */
+    .filter-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 14px; border-radius: 20px; font-size: .8rem; font-weight: 600;
+      cursor: pointer; border: 1.5px solid #e2e8f0; background: #fff;
+      color: #374151; transition: .15s; white-space: nowrap;
+    }
+    .filter-pill:hover { border-color: var(--navy); color: var(--navy); }
+    .filter-pill.active { background: var(--navy); border-color: var(--navy); color: #fff; }
+    .filter-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+
+    /* ── Proveedor card ── */
+    .prov-card {
+      border-radius: 14px; border: 1.5px solid #e2e8f0; background: #fff;
+      padding: 20px; transition: box-shadow .18s, transform .18s;
+      display: flex; flex-direction: column; height: 100%;
+    }
+    .prov-card:hover { box-shadow: 0 6px 24px rgba(31,56,100,.1); transform: translateY(-2px); }
+    .prov-card.inactive { opacity: .55; }
+
+    .prov-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .prov-nombre { font-size: .95rem; font-weight: 700; color: var(--navy); line-height: 1.2; }
+    .prov-desc   { font-size: .8rem; color: #6b7280; line-height: 1.4; margin-bottom: 10px; flex-grow: 1; }
+    .prov-uso    { font-size: .75rem; color: #374151; margin-bottom: 10px;
+                   padding: 5px 9px; background: #f8fafc; border-radius: 6px; border-left: 3px solid var(--gold); }
+    .prov-meta   { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; font-size: .73rem; color: #6b7280; }
+    .prov-meta span { display: flex; align-items: center; gap: 4px; }
+    .prov-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto; padding-top: 12px; border-top: 1px solid #f1f5f9; }
+
+    /* ── Tier badges ── */
+    .tier-bajo  { background: #dcfce7; color: #166534; }
+    .tier-medio { background: #fef9c3; color: #854d0e; }
+    .tier-alto  { background: #fee2e2; color: #991b1b; }
+    .tier-badge { font-size: .65rem; font-weight: 700; padding: 2px 8px; border-radius: 10px; text-transform: uppercase; letter-spacing: .4px; }
+
+    /* ── Tipo badges ── */
+    .tipo-principal         { background: var(--navy);   color: #fff; }
+    .tipo-respuesta_rapida  { background: #22c55e;        color: #fff; }
+    .tipo-relacion_comercial{ background: #3b82f6;        color: #fff; }
+    .tipo-escalabilidad     { background: #8b5cf6;        color: #fff; }
+    .tipo-badge { font-size: .6rem; font-weight: 700; padding: 2px 7px; border-radius: 10px; text-transform: uppercase; letter-spacing: .3px; }
+
+    /* ── Cat icon colors ── */
+    .cat-icon { width: 38px; height: 38px; border-radius: 10px; flex-shrink: 0;
+                display: flex; align-items: center; justify-content: center; font-size: 1rem; }
+    .ci-green  { background: rgba(34,197,94,.12);   color: #16a34a; }
+    .ci-gold   { background: rgba(201,168,76,.15);  color: #9a7a2a; }
+    .ci-red    { background: rgba(239,68,68,.12);   color: #dc2626; }
+    .ci-navy   { background: rgba(31,56,100,.10);   color: #1F3864; }
+    .ci-blue   { background: rgba(59,130,246,.12);  color: #2563eb; }
+    .ci-purple { background: rgba(168,85,247,.12);  color: #9333ea; }
+    .ci-teal   { background: rgba(20,184,166,.12);  color: #0d9488; }
+    .ci-orange { background: rgba(249,115,22,.12);  color: #ea580c; }
+
+    /* ── Contact btn ── */
+    .btn-contact {
+      font-size: .72rem; padding: 4px 10px; border-radius: 7px;
+      display: inline-flex; align-items: center; gap: 5px;
+      text-decoration: none; transition: .15s; font-weight: 500;
+    }
+    .btn-contact:hover { opacity: .8; }
+    .bc-email    { background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; }
+    .bc-web      { background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
+    .bc-ig       { background: #fdf4ff; color: #9333ea; border: 1px solid #e9d5ff; }
+    .bc-tel      { background: #fff7ed; color: #ea580c; border: 1px solid #fed7aa; }
+    .bc-map      { background: #f8fafc; color: #475569; border: 1px solid #e2e8f0; }
+
+    /* ── Empty ── */
+    .empty-prov { text-align: center; padding: 60px 20px; color: #9ca3af; }
+
+    /* ── Modal ── */
+    .form-label { font-size: .82rem; font-weight: 600; color: var(--navy); }
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-title">🦅 FÉNIX</div>
+    <div class="brand-sub">Coffee &amp; Lounge · Providence RI</div>
+  </div>
+  <div class="sidebar-user">
+    <div class="user-info d-flex flex-column">
+      <span id="sb-nombre">—</span>
+      <small id="sb-cargo">—</small>
+    </div>
+  </div>
+  <nav>
+    <div class="nav-section">📋 Proyecto Fénix</div>
+    <a href="dashboard.html"    class="nav-link"><i class="fas fa-th-large"></i>Dashboard</a>
+    <a href="proyecto.html"     class="nav-link"><i class="fas fa-project-diagram"></i>Resumen Proyecto</a>
+    <a href="etapas.html"       class="nav-link"><i class="fas fa-layer-group"></i>Etapas</a>
+    <a href="tareas.html"       class="nav-link"><i class="fas fa-tasks"></i>Tareas</a>
+    <a href="capex.html"        class="nav-link"><i class="fas fa-file-invoice-dollar"></i>CAPEX</a>
+    <div class="nav-section">🍸 Administración</div>
+    <a href="mesas.html"        class="nav-link"><i class="fas fa-chair"></i>Mesas</a>
+    <a href="config-mesas.html" class="nav-link"><i class="fas fa-sliders-h"></i>Config. Mesas</a>
+    <a href="comandas.html"     class="nav-link"><i class="fas fa-receipt"></i>Comandas</a>
+    <a href="menu.html"         class="nav-link"><i class="fas fa-utensils"></i>Menú</a>
+    <a href="inventario.html"   class="nav-link"><i class="fas fa-boxes"></i>Inventario</a>
+    <a href="proveedores.html"  class="nav-link active"><i class="fas fa-truck"></i>Proveedores</a>
+    <a href="finanzas.html"     class="nav-link"><i class="fas fa-chart-line"></i>Finanzas</a>
+    <a href="gastos.html"       class="nav-link"><i class="fas fa-file-invoice"></i>Gastos</a>
+    <div class="nav-section">👥 Clientes</div>
+    <a href="clientes.html"     class="nav-link"><i class="fas fa-address-book"></i>Base de Clientes</a>
+    <a href="descuentos.html"   class="nav-link"><i class="fas fa-tags"></i>Descuentos &amp; Beneficios</a>
+    <div class="nav-section">👨‍💼 Equipo</div>
+    <a href="personal.html"     class="nav-link"><i class="fas fa-users"></i>Personal</a>
+    <a href="mensajeria.html"   class="nav-link"><i class="fas fa-comments"></i>Mensajería</a>
+    <div class="nav-section">📣 Comercial</div>
+    <a href="marketing.html"    class="nav-link"><i class="fas fa-bullhorn"></i>Marketing</a>
+    <a href="reportes.html"     class="nav-link"><i class="fas fa-chart-bar"></i>Reportes</a>
+    <div class="nav-section">📚 Conocimiento</div>
+    <a href="biblioteca.html"   class="nav-link"><i class="fas fa-book-open"></i>Biblioteca</a>
+    <div class="nav-section">⚙️ Sistema</div>
+    <a href="configuracion.html" class="nav-link"><i class="fas fa-cog"></i>Configuración</a>
+    <a href="login.html"         class="nav-link"><i class="fas fa-sign-out-alt"></i>Cerrar sesión</a>
+  </nav>
+  <div class="sidebar-footer"><small class="text-white-50">v2.0 · Fénix App © 2026</small></div>
+</div>
+<div class="sidebar-overlay d-none" id="sidebarOverlay"></div>
+
+<div id="main-content">
+  <div id="topbar">
+    <div class="d-flex align-items-center gap-3">
+      <button class="topbar-icon-btn d-lg-none" id="sidebarToggler"><i class="fas fa-bars"></i></button>
+      <h5 class="page-title"><i class="fas fa-truck me-2 text-navy"></i>Proveedores</h5>
+    </div>
+    <div class="topbar-actions">
+      <span class="text-muted small" id="topbar-clock"></span>
+      <button class="btn btn-sm btn-outline-secondary" id="btnToggleInactivos" onclick="toggleInactivos()">
+        <i class="fas fa-eye-slash me-1"></i>Ver inactivos
+      </button>
+      <button class="btn btn-sm btn-gold" onclick="abrirModal()">
+        <i class="fas fa-plus me-1"></i>Nuevo Proveedor
+      </button>
+    </div>
+  </div>
+
+  <div class="content-area">
+
+    <!-- KPIs -->
+    <div class="row g-3 mb-4" id="kpiRow">
+      <div class="col-6 col-lg-3">
+        <div class="section-card text-center py-3">
+          <div style="font-size:2rem;font-weight:800;color:var(--navy)" id="kpiTotal">—</div>
+          <div class="small text-muted fw-semibold">Total Activos</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="section-card text-center py-3">
+          <div style="font-size:2rem;font-weight:800;color:#16a34a" id="kpiPrincipal">—</div>
+          <div class="small text-muted fw-semibold">Principales</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="section-card text-center py-3">
+          <div style="font-size:2rem;font-weight:800;color:#22c55e" id="kpiUrgentes">—</div>
+          <div class="small text-muted fw-semibold">Resp. Rápida</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="section-card text-center py-3">
+          <div style="font-size:2rem;font-weight:800;color:var(--gold)" id="kpiCats">—</div>
+          <div class="small text-muted fw-semibold">Categorías</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Búsqueda + filtros -->
+    <div class="section-card mb-4">
+      <div class="section-body">
+        <div class="d-flex gap-3 flex-wrap align-items-center mb-3">
+          <div class="position-relative flex-grow-1" style="max-width:320px">
+            <i class="fas fa-search position-absolute" style="left:.75rem;top:50%;transform:translateY(-50%);color:#9ca3af;font-size:.8rem"></i>
+            <input type="text" id="searchInput" class="form-control" style="padding-left:2.2rem;font-size:.85rem;border-radius:8px"
+                   placeholder="Buscar proveedor, categoría, contacto…" oninput="renderCards()">
+          </div>
+          <select id="tierFilter" class="form-select" style="max-width:160px;font-size:.82rem;border-radius:8px" onchange="renderCards()">
+            <option value="">Todos los precios</option>
+            <option value="bajo">💚 Precio Bajo</option>
+            <option value="medio">💛 Precio Medio</option>
+            <option value="alto">🔴 Precio Alto</option>
+          </select>
+        </div>
+        <!-- Pills categoría -->
+        <div class="filter-pills" id="catPills"></div>
+      </div>
+    </div>
+
+    <!-- Grid de cards -->
+    <div class="row g-3" id="provGrid">
+      <div class="col-12 text-center py-5">
+        <div class="spinner-border text-navy" role="status"></div>
+        <div class="mt-2 small text-muted">Cargando proveedores…</div>
+      </div>
+    </div>
+
+  </div><!-- /content-area -->
+</div><!-- /main-content -->
+
+<div id="toast-container" class="toast-container-custom"></div>
+
+<!-- MODAL PROVEEDOR -->
+<div class="modal fade" id="modalProv" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="fas fa-truck me-2 text-navy"></i><span id="modalTitle">Nuevo Proveedor</span></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="fId">
+        <div class="row g-3">
+          <div class="col-md-8">
+            <label class="form-label">Nombre *</label>
+            <input type="text" id="fNombre" class="form-control" placeholder="Ej: Farm Fresh Rhode Island">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Categoría *</label>
+            <select id="fCategoria" class="form-select">
+              <option value="Frui &amp; Veg">🥬 Frui & Veg</option>
+              <option value="Quesos">🧀 Quesos</option>
+              <option value="Proteína">🥩 Proteína</option>
+              <option value="Panadería">🥐 Panadería</option>
+              <option value="Café">☕ Café</option>
+              <option value="Base Fría">🧊 Base Fría</option>
+              <option value="Bebidas">🧃 Bebidas</option>
+              <option value="Licores">🥃 Licores</option>
+              <option value="Vinos">🍷 Vinos</option>
+              <option value="Equipamiento">🔧 Equipamiento</option>
+              <option value="Otro">📦 Otro</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Precio Tier</label>
+            <select id="fTier" class="form-select">
+              <option value="bajo">💚 Bajo</option>
+              <option value="medio" selected>💛 Medio</option>
+              <option value="alto">🔴 Alto</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Tipo de Relación</label>
+            <select id="fTipo" class="form-select">
+              <option value="principal">⭐ Principal</option>
+              <option value="respuesta_rapida">⚡ Respuesta Rápida</option>
+              <option value="relacion_comercial" selected>🤝 Relación Comercial</option>
+              <option value="escalabilidad">📈 Escalabilidad</option>
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="form-label">Descripción / Propuesta de Valor</label>
+            <textarea id="fDesc" class="form-control" rows="2" placeholder="¿Por qué este proveedor?"></textarea>
+          </div>
+          <div class="col-12">
+            <label class="form-label">Uso en preparaciones</label>
+            <input type="text" id="fUso" class="form-control" placeholder="Ej: Avocado Toast, Bowls, Nordic Salmon…">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Email</label>
+            <input type="email" id="fEmail" class="form-control" placeholder="contacto@proveedor.com">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Teléfono</label>
+            <input type="text" id="fTel" class="form-control" placeholder="401-000-0000">
+          </div>
+          <div class="col-12">
+            <label class="form-label">Dirección</label>
+            <input type="text" id="fDir" class="form-control" placeholder="Dirección completa">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Web</label>
+            <input type="text" id="fWeb" class="form-control" placeholder="sitio.com">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Instagram</label>
+            <input type="text" id="fIg" class="form-control" placeholder="@handle">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Tiempo de Respuesta</label>
+            <input type="text" id="fTResp" class="form-control" placeholder="Ej: 24 hrs, Inmediato">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Contacto Directo</label>
+            <input type="text" id="fContacto" class="form-control" placeholder="Nombre del contacto">
+          </div>
+          <div class="col-12">
+            <label class="form-label">Notas internas</label>
+            <textarea id="fNotas" class="form-control" rows="2" placeholder="Condiciones especiales, credenciales, observaciones…"></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" class="btn btn-gold" onclick="guardarProveedor()">
+          <i class="fas fa-save me-1"></i>Guardar
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="assets/js/fenix.js?v=2026061701"></script>
+<script>
+// ── Auth Guard Fénix ───────────────────────────────────────
+(function(){
+  var s = FenixSession.get();
+  if (!s) { window.location.href = 'login.html'; return; }
+  document.addEventListener('DOMContentLoaded', function(){
+    var nombre = s.nombre || '';
+    var cargo  = s.cargo  || s.rol || '';
+    var avatar = s.avatar || '';
+    // Convención sb-* (etapas, menu, comandas, etc.)
+    var e; 
+    e = document.getElementById('sb-nombre');    if(e) e.textContent = nombre;
+    e = document.getElementById('sb-cargo');     if(e) e.textContent = cargo;
+    e = document.getElementById('sb-avatar');    if(e) e.textContent = avatar;
+    // Convención sidebar* (dashboard, reportes, etc.)
+    e = document.getElementById('sidebarNombre');    if(e) e.textContent = nombre;
+    e = document.getElementById('sidebarRolLabel');  if(e) e.textContent = cargo;
+    e = document.getElementById('sidebarAvatar');    if(e) e.textContent = avatar;
+    e = document.getElementById('topbarAvatar');     if(e) e.textContent = avatar;
+  });
+})();
+</script>
+<script>
+/* ═══════════════════════════════════════════════════════════
+   PROVEEDORES — Fénix Coffee & Lounge
+═══════════════════════════════════════════════════════════ */
+
+let proveedores   = [];
+let catActiva     = 'todos';
+let verInactivos  = false;
+
+// ── Config visual por categoría ───────────────────────────────
+const CAT_CFG = {
+  'Frui & Veg':   { icon: 'leaf',         cls: 'ci-green',  emoji: '🥬' },
+  'Quesos':       { icon: 'cheese',        cls: 'ci-gold',   emoji: '🧀' },
+  'Proteína':     { icon: 'drumstick-bite',cls: 'ci-red',    emoji: '🥩' },
+  'Panadería':    { icon: 'bread-slice',   cls: 'ci-orange', emoji: '🥐' },
+  'Café':         { icon: 'coffee',        cls: 'ci-orange', emoji: '☕' },
+  'Base Fría':    { icon: 'snowflake',     cls: 'ci-blue',   emoji: '🧊' },
+  'Bebidas':      { icon: 'glass-water',   cls: 'ci-teal',   emoji: '🧃' },
+  'Licores':      { icon: 'wine-bottle',   cls: 'ci-navy',   emoji: '🥃' },
+  'Vinos':        { icon: 'wine-glass',    cls: 'ci-purple', emoji: '🍷' },
+  'Equipamiento': { icon: 'tools',         cls: 'ci-navy',   emoji: '🔧' },
+  'Otro':         { icon: 'box',           cls: 'ci-navy',   emoji: '📦' },
+};
+
+const TIPO_LABEL = {
+  principal:          { label: 'Principal',       cls: 'tipo-principal' },
+  respuesta_rapida:   { label: 'Resp. Rápida',    cls: 'tipo-respuesta_rapida' },
+  relacion_comercial: { label: 'Rel. Comercial',  cls: 'tipo-relacion_comercial' },
+  escalabilidad:      { label: 'Escalabilidad',   cls: 'tipo-escalabilidad' },
+};
+
+const TIER_LABEL = {
+  bajo:  { label: 'Precio Bajo',  cls: 'tier-bajo' },
+  medio: { label: 'Precio Medio', cls: 'tier-medio' },
+  alto:  { label: 'Precio Alto',  cls: 'tier-alto' },
+};
+
+// ── Cargar datos ──────────────────────────────────────────────
+async function cargarProveedores() {
+  try {
+    const res = await FenixAPI.get('proveedores.php?activo=all');
+    proveedores = res.ok ? (res.data || []) : [];
+    buildCatPills();
+    renderCards();
+    calcKPIs();
+  } catch (e) {
+    showToast('Error al cargar proveedores: ' + e.message, 'danger');
+    proveedores = [];
+    renderCards();
+  }
+}
+
+// ── KPIs ──────────────────────────────────────────────────────
+function calcKPIs() {
+  const activos = proveedores.filter(p => p.activo == 1);
+  document.getElementById('kpiTotal').textContent     = activos.length;
+  document.getElementById('kpiPrincipal').textContent = activos.filter(p => p.tipo === 'principal').length;
+  document.getElementById('kpiUrgentes').textContent  = activos.filter(p => p.tipo === 'respuesta_rapida').length;
+  const cats = [...new Set(activos.map(p => p.categoria))];
+  document.getElementById('kpiCats').textContent = cats.length;
+}
+
+// ── Category pills ────────────────────────────────────────────
+function buildCatPills() {
+  const cats = ['todos', ...new Set(proveedores.map(p => p.categoria))].sort((a,b) => a === 'todos' ? -1 : a.localeCompare(b));
+  const el = document.getElementById('catPills');
+  el.innerHTML = cats.map(c => {
+    const cfg = CAT_CFG[c] || {};
+    const label = c === 'todos' ? 'Todos' : `${cfg.emoji || ''} ${c}`;
+    return `<button class="filter-pill ${catActiva === c ? 'active' : ''}" onclick="setCategoria('${c}')">${label}</button>`;
+  }).join('');
+}
+
+function setCategoria(cat) {
+  catActiva = cat;
+  buildCatPills();
+  renderCards();
+}
+
+function toggleInactivos() {
+  verInactivos = !verInactivos;
+  const btn = document.getElementById('btnToggleInactivos');
+  btn.innerHTML = verInactivos
+    ? '<i class="fas fa-eye me-1"></i>Ocultar inactivos'
+    : '<i class="fas fa-eye-slash me-1"></i>Ver inactivos';
+  renderCards();
+}
+
+// ── Render cards ──────────────────────────────────────────────
+function renderCards() {
+  const q    = document.getElementById('searchInput').value.toLowerCase().trim();
+  const tier = document.getElementById('tierFilter').value;
+
+  let lista = proveedores.filter(p => {
+    if (!verInactivos && p.activo == 0) return false;
+    if (catActiva !== 'todos' && p.categoria !== catActiva) return false;
+    if (tier && p.precio_tier !== tier) return false;
+    if (q) {
+      const haystack = [p.nombre, p.categoria, p.descripcion, p.uso_en, p.email, p.web, p.notas, p.contacto]
+        .join(' ').toLowerCase();
+      if (!haystack.includes(q)) return false;
+    }
+    return true;
+  });
+
+  const grid = document.getElementById('provGrid');
+  if (!lista.length) {
+    grid.innerHTML = `<div class="col-12"><div class="empty-prov">
+      <i class="fas fa-truck" style="font-size:2.5rem;color:var(--gold);opacity:.4;display:block;margin-bottom:12px"></i>
+      <p class="mb-0">Sin proveedores que coincidan con el filtro.</p>
+      <button class="btn btn-sm btn-gold mt-3" onclick="abrirModal()"><i class="fas fa-plus me-1"></i>Agregar proveedor</button>
+    </div></div>`;
+    return;
+  }
+
+  grid.innerHTML = lista.map(p => provCard(p)).join('');
+}
+
+function provCard(p) {
+  const cfg  = CAT_CFG[p.categoria] || CAT_CFG['Otro'];
+  const tier = TIER_LABEL[p.precio_tier] || TIER_LABEL.medio;
+  const tipo = TIPO_LABEL[p.tipo] || TIPO_LABEL.relacion_comercial;
+
+  const emailBtn = p.email
+    ? `<a href="mailto:${p.email}" class="btn-contact bc-email"><i class="fas fa-envelope"></i>${p.email.split('@')[0]}</a>`
+    : '';
+  const webBtn = p.web
+    ? `<a href="https://${p.web.replace(/^https?:\/\//,'')}" target="_blank" rel="noopener" class="btn-contact bc-web"><i class="fas fa-globe"></i>${p.web.replace(/^https?:\/\//,'').split('/')[0]}</a>`
+    : '';
+  const igBtn = p.instagram
+    ? `<a href="https://instagram.com/${p.instagram.replace('@','')}" target="_blank" rel="noopener" class="btn-contact bc-ig"><i class="fab fa-instagram"></i>${p.instagram}</a>`
+    : '';
+  const telBtn = p.telefono
+    ? `<a href="tel:${p.telefono.replace(/\D/g,'')}" class="btn-contact bc-tel"><i class="fas fa-phone"></i>${p.telefono}</a>`
+    : '';
+  const mapBtn = p.direccion
+    ? `<a href="https://maps.google.com?q=${encodeURIComponent(p.direccion)}" target="_blank" rel="noopener" class="btn-contact bc-map"><i class="fas fa-map-marker-alt"></i>Ver mapa</a>`
+    : '';
+
+  const contactoLabel = p.contacto ? `<span><i class="fas fa-user"></i> ${p.contacto}</span>` : '';
+  const tiempoLabel   = p.tiempo_respuesta ? `<span><i class="fas fa-clock"></i> ${p.tiempo_respuesta}</span>` : '';
+  const inactiveClass = p.activo == 0 ? ' inactive' : '';
+
+  return `
+  <div class="col-md-6 col-xl-4">
+    <div class="prov-card${inactiveClass}" id="pc-${p.id}">
+      <div class="prov-card-top">
+        <div class="d-flex align-items-start gap-3">
+          <div class="cat-icon ${cfg.cls}"><i class="fas fa-${cfg.icon}"></i></div>
+          <div>
+            <div class="prov-nombre">${p.nombre}</div>
+            <div class="d-flex gap-1 mt-1 flex-wrap">
+              <span class="badge" style="font-size:.65rem;background:#f1f5f9;color:#374151">${p.categoria}</span>
+              <span class="tipo-badge ${tipo.cls}">${tipo.label}</span>
+            </div>
+          </div>
+        </div>
+        <div class="d-flex flex-column align-items-end gap-1">
+          <span class="tier-badge ${tier.cls}">${tier.label.split(' ')[1]}</span>
+          <div class="dropdown">
+            <button class="btn btn-sm btn-outline-secondary" style="padding:2px 7px;font-size:.7rem" data-bs-toggle="dropdown">
+              <i class="fas fa-ellipsis-h"></i>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end" style="font-size:.82rem">
+              <li><a class="dropdown-item" href="#" onclick="editarProveedor(${p.id})"><i class="fas fa-edit me-2 text-navy"></i>Editar</a></li>
+              <li><a class="dropdown-item" href="#" onclick="toggleActivo(${p.id},${p.activo})">
+                <i class="fas fa-${p.activo ? 'ban' : 'check'} me-2 text-${p.activo ? 'warning' : 'success'}"></i>
+                ${p.activo ? 'Desactivar' : 'Activar'}
+              </a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item text-danger" href="#" onclick="eliminarProveedor(${p.id},'${p.nombre.replace("'","\\'")}')">
+                <i class="fas fa-trash me-2"></i>Eliminar
+              </a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <p class="prov-desc">${p.descripcion || '—'}</p>
+
+      ${p.uso_en ? `<div class="prov-uso"><i class="fas fa-utensils me-1" style="color:var(--gold)"></i><strong>Uso en:</strong> ${p.uso_en}</div>` : ''}
+
+      <div class="prov-meta">
+        ${tiempoLabel}
+        ${contactoLabel}
+        ${p.activo == 0 ? '<span class="badge bg-secondary">Inactivo</span>' : ''}
+      </div>
+
+      ${p.notas ? `<div class="small text-muted mb-2 fst-italic" style="font-size:.72rem"><i class="fas fa-sticky-note me-1"></i>${p.notas.substring(0,90)}${p.notas.length>90?'…':''}</div>` : ''}
+
+      <div class="prov-actions">
+        ${emailBtn}${webBtn}${igBtn}${telBtn}${mapBtn}
+        ${(!emailBtn&&!webBtn&&!igBtn&&!telBtn&&!mapBtn) ? '<span class="text-muted small"><i class="fas fa-info-circle me-1"></i>Sin contacto digital</span>' : ''}
+      </div>
+    </div>
+  </div>`;
+}
+
+// ── Guardar / Editar ──────────────────────────────────────────
+function abrirModal(p = null) {
+  document.getElementById('modalTitle').textContent = p ? 'Editar Proveedor' : 'Nuevo Proveedor';
+  document.getElementById('fId').value       = p?.id       || '';
+  document.getElementById('fNombre').value   = p?.nombre   || '';
+  document.getElementById('fCategoria').value= p?.categoria|| 'Frui & Veg';
+  document.getElementById('fTier').value     = p?.precio_tier || 'medio';
+  document.getElementById('fTipo').value     = p?.tipo     || 'relacion_comercial';
+  document.getElementById('fDesc').value     = p?.descripcion || '';
+  document.getElementById('fUso').value      = p?.uso_en   || '';
+  document.getElementById('fEmail').value    = p?.email    || '';
+  document.getElementById('fTel').value      = p?.telefono || '';
+  document.getElementById('fDir').value      = p?.direccion|| '';
+  document.getElementById('fWeb').value      = p?.web      || '';
+  document.getElementById('fIg').value       = p?.instagram|| '';
+  document.getElementById('fTResp').value    = p?.tiempo_respuesta || '';
+  document.getElementById('fContacto').value = p?.contacto || '';
+  document.getElementById('fNotas').value    = p?.notas    || '';
+  new bootstrap.Modal(document.getElementById('modalProv')).show();
+}
+
+function editarProveedor(id) {
+  const p = proveedores.find(x => x.id == id);
+  if (p) abrirModal(p);
+}
+
+async function guardarProveedor() {
+  const id = document.getElementById('fId').value;
+  const payload = {
+    nombre:          document.getElementById('fNombre').value.trim(),
+    categoria:       document.getElementById('fCategoria').value,
+    precio_tier:     document.getElementById('fTier').value,
+    tipo:            document.getElementById('fTipo').value,
+    descripcion:     document.getElementById('fDesc').value.trim(),
+    uso_en:          document.getElementById('fUso').value.trim(),
+    email:           document.getElementById('fEmail').value.trim(),
+    telefono:        document.getElementById('fTel').value.trim(),
+    direccion:       document.getElementById('fDir').value.trim(),
+    web:             document.getElementById('fWeb').value.trim(),
+    instagram:       document.getElementById('fIg').value.trim(),
+    tiempo_respuesta:document.getElementById('fTResp').value.trim(),
+    contacto:        document.getElementById('fContacto').value.trim(),
+    notas:           document.getElementById('fNotas').value.trim(),
+  };
+  if (!payload.nombre)    { showToast('El nombre es obligatorio','warning'); return; }
+  if (!payload.categoria) { showToast('La categoría es obligatoria','warning'); return; }
+
+  try {
+    if (id) {
+      await FenixAPI.put(`proveedores.php?id=${id}`, payload);
+      showToast('Proveedor actualizado ✅','success');
+    } else {
+      await FenixAPI.post('proveedores.php', payload);
+      showToast('Proveedor creado ✅','success');
+    }
+    bootstrap.Modal.getInstance(document.getElementById('modalProv')).hide();
+    await cargarProveedores();
+  } catch(e) {
+    showToast('Error: ' + e.message, 'danger');
+  }
+}
+
+async function toggleActivo(id, actual) {
+  try {
+    await FenixAPI.put(`proveedores.php?id=${id}`, { activo: actual ? 0 : 1 });
+    showToast(actual ? 'Proveedor desactivado' : 'Proveedor activado', 'info');
+    await cargarProveedores();
+  } catch(e) {
+    showToast('Error: ' + e.message, 'danger');
+  }
+}
+
+async function eliminarProveedor(id, nombre) {
+  fenixConfirm(`¿Eliminar "${nombre}" definitivamente?`, async () => {
+    try {
+      await FenixAPI.delete(`proveedores.php?id=${id}`);
+      showToast('Proveedor eliminado', 'success');
+      await cargarProveedores();
+    } catch(e) {
+      showToast('Error: ' + e.message, 'danger');
+    }
+  });
+}
+
+// ── Init ──────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  cargarProveedores();
+});
+</script>
+</body>
+</html>

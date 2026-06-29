@@ -1,0 +1,1884 @@
+<!DOCTYPE html>
+<html lang="es" data-lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Fénix Coffee &amp; Lounge — Author cocktails, unique atmosphere and gastronomy. Reserve your table now." />
+  <meta name="theme-color" content="#030714" />
+  <title>Fénix Coffee &amp; Lounge — Miami</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=Jost:wght@200;300;400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+
+  <style>
+    /* ═══════════════════════════════
+       DESIGN TOKENS — MIAMI LUXURY
+    ═══════════════════════════════ */
+    :root {
+      --ink:      #030714;
+      --ink2:     #0c1228;
+      --ink3:     #141b35;
+
+      --coral:    #FF6B6B;
+      --coral-d:  #e04f4f;
+      --teal:     #00D4AA;
+      --teal-d:   #00a882;
+      --gold:     #D4AF7A;
+      --gold-l:   #f0d09a;
+      --gold-d:   #a8854e;
+      --magenta:  #FF3CAC;
+      --azure:    #2BD2FF;
+
+      --cream:    #F8F2E8;
+      --silver:   #9DA4B8;
+      --dim:      #5a6080;
+
+      --r-sm: 10px;
+      --r-md: 18px;
+      --r-lg: 28px;
+
+      --font-serif: 'Cormorant Garamond', Georgia, serif;
+      --font-sans:  'Jost', system-ui, sans-serif;
+    }
+
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--ink);
+      color: var(--cream);
+      font-family: var(--font-sans);
+      font-weight: 300;
+      overflow-x: hidden;
+    }
+
+    ::selection { background: rgba(212,175,122,.25); color: var(--cream); }
+
+    /* ═══════════════════════════════
+       LANGUAGE TOGGLE — dentro del navbar
+    ═══════════════════════════════ */
+    .lang-toggle {
+      display: flex; align-items: center;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(212,175,122,.2);
+      border-radius: 40px; overflow: hidden;
+      flex-shrink: 0;
+    }
+    .lang-btn {
+      padding: 7px 14px;
+      font-family: var(--font-sans);
+      font-size: .65rem; font-weight: 600;
+      letter-spacing: 1.5px; text-transform: uppercase;
+      color: var(--silver); background: transparent;
+      border: none; cursor: pointer; transition: all .25s;
+    }
+    .lang-btn.active {
+      background: var(--gold);
+      color: var(--ink);
+    }
+
+    /* ═══════════════════════════════
+       NAVBAR
+    ═══════════════════════════════ */
+    #navbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 28px 64px;
+      transition: background .5s, padding .4s, border-color .5s;
+      border-bottom: 1px solid transparent;
+    }
+    #navbar.scrolled {
+      background: rgba(3,7,20,.85);
+      backdrop-filter: blur(24px) saturate(1.4);
+      padding: 16px 64px;
+      border-bottom-color: rgba(212,175,122,.1);
+    }
+
+    .nav-logo {
+      display: flex; flex-direction: column;
+      font-family: var(--font-serif);
+    }
+    .nav-logo-name {
+      font-size: 1.55rem; font-weight: 700;
+      letter-spacing: 6px; color: var(--gold);
+      line-height: 1;
+    }
+    .nav-logo-sub {
+      font-size: .56rem; letter-spacing: 4px;
+      text-transform: uppercase; color: var(--silver);
+      font-family: var(--font-sans); font-weight: 400;
+      margin-top: 3px;
+    }
+
+    .nav-links {
+      display: flex; gap: 44px; list-style: none;
+    }
+    .nav-links a {
+      font-size: .7rem; font-weight: 500;
+      letter-spacing: 2.5px; text-transform: uppercase;
+      color: rgba(248,242,232,.5);
+      transition: color .25s; position: relative;
+    }
+    .nav-links a::after {
+      content: ''; position: absolute;
+      bottom: -4px; left: 0; right: 0;
+      height: 1px; background: var(--gold);
+      transform: scaleX(0); transition: transform .3s;
+    }
+    .nav-links a:hover { color: var(--gold); }
+    .nav-links a:hover::after { transform: scaleX(1); }
+
+    .nav-reserve {
+      font-family: var(--font-sans);
+      font-size: .7rem; font-weight: 600;
+      letter-spacing: 2px; text-transform: uppercase;
+      color: var(--ink); background: var(--gold);
+      padding: 11px 28px; border-radius: 40px;
+      border: none; cursor: pointer;
+      transition: background .3s, transform .2s, box-shadow .3s;
+    }
+    .nav-reserve:hover {
+      background: var(--gold-l);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 30px rgba(212,175,122,.4);
+    }
+
+    .nav-burger {
+      display: none; background: none; border: none;
+      cursor: pointer; color: var(--cream); padding: 4px;
+    }
+    .nav-drawer {
+      display: none; position: fixed; inset: 0; z-index: 900;
+      background: rgba(3,7,20,.97);
+      flex-direction: column; align-items: center; justify-content: center; gap: 40px;
+    }
+    .nav-drawer.open { display: flex; }
+    .nav-drawer a {
+      font-family: var(--font-serif);
+      font-size: 2.2rem; font-weight: 600; color: var(--cream);
+      letter-spacing: 2px; transition: color .2s;
+    }
+    .nav-drawer a:hover { color: var(--gold); }
+    .nav-drawer-close {
+      position: absolute; top: 28px; right: 32px;
+      background: none; border: none;
+      color: var(--silver); font-size: 1.6rem; cursor: pointer;
+    }
+
+    /* ═══════════════════════════════
+       HERO
+    ═══════════════════════════════ */
+    #hero {
+      position: relative; width: 100%; min-height: 100svh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+
+    /* Fondo con gradiente Miami */
+    .hero-bg {
+      position: absolute; inset: 0; z-index: 0;
+    }
+
+    /* Slideshow */
+    .slide {
+      position: absolute; inset: 0;
+      background-size: cover; background-position: center;
+      opacity: 0; transition: opacity 2s ease;
+    }
+    .slide.active { opacity: 1; }
+
+    /* Overlay multicapa estilo Miami */
+    .hero-overlay {
+      position: absolute; inset: 0; z-index: 1;
+      background:
+        linear-gradient(to right, rgba(3,7,20,.85) 0%, rgba(3,7,20,.3) 60%, rgba(3,7,20,.6) 100%),
+        linear-gradient(to top, rgba(3,7,20,.9) 0%, transparent 50%);
+    }
+
+    /* Gradiente neón lateral izquierdo — Miami vice */
+    .hero-glow-left {
+      position: absolute; left: -120px; top: 20%; z-index: 2;
+      width: 400px; height: 400px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,60,172,.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-glow-right {
+      position: absolute; right: -80px; bottom: 10%; z-index: 2;
+      width: 500px; height: 500px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(0,212,170,.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    /* Línea art déco vertical */
+    .deco-line {
+      position: absolute; z-index: 2; pointer-events: none;
+    }
+    .deco-line-left {
+      left: 52px; top: 15%; bottom: 15%;
+      width: 1px;
+      background: linear-gradient(to bottom, transparent, rgba(212,175,122,.3), transparent);
+    }
+
+    .hero-content {
+      position: relative; z-index: 3;
+      padding: 0 64px; max-width: 1200px;
+      width: 100%;
+    }
+
+    .hero-eyebrow {
+      display: flex; align-items: center; gap: 14px;
+      margin-bottom: 20px;
+    }
+    .hero-eyebrow-line {
+      width: 48px; height: 1px; background: var(--coral);
+    }
+    .hero-eyebrow-text {
+      font-size: .65rem; font-weight: 500;
+      letter-spacing: 5px; text-transform: uppercase;
+      color: var(--coral);
+    }
+
+    .hero-title {
+      font-family: var(--font-serif);
+      font-size: clamp(5rem, 14vw, 11rem);
+      font-weight: 700; line-height: .88;
+      letter-spacing: -3px; color: var(--cream);
+      margin-bottom: 8px;
+    }
+    .hero-title-sub {
+      font-family: var(--font-serif);
+      font-size: clamp(1.6rem, 4vw, 3rem);
+      font-weight: 300; font-style: italic;
+      color: var(--gold); letter-spacing: 2px;
+      margin-bottom: 32px;
+    }
+
+    .hero-desc {
+      font-size: clamp(.85rem, 1.5vw, 1rem);
+      font-weight: 300; color: rgba(248,242,232,.55);
+      letter-spacing: 1px; line-height: 1.9;
+      max-width: 420px; margin-bottom: 48px;
+    }
+
+    .hero-actions {
+      display: flex; gap: 18px; align-items: center; flex-wrap: wrap;
+    }
+    .btn-gold {
+      background: var(--gold);
+      color: var(--ink); font-family: var(--font-sans);
+      font-size: .72rem; font-weight: 600;
+      letter-spacing: 2.5px; text-transform: uppercase;
+      padding: 16px 40px; border-radius: 50px;
+      border: none; cursor: pointer;
+      transition: all .3s;
+      box-shadow: 0 0 40px rgba(212,175,122,.25);
+    }
+    .btn-gold:hover {
+      background: var(--gold-l);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 40px rgba(212,175,122,.45);
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--cream); font-family: var(--font-sans);
+      font-size: .72rem; font-weight: 500;
+      letter-spacing: 2px; text-transform: uppercase;
+      padding: 15px 36px; border-radius: 50px;
+      border: 1px solid rgba(248,242,232,.2);
+      cursor: pointer; transition: all .3s;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .btn-ghost:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    /* Scroll cue */
+    .hero-scroll {
+      position: absolute; bottom: 40px; left: 64px; z-index: 3;
+      display: flex; align-items: center; gap: 14px;
+      cursor: pointer;
+    }
+    .scroll-track {
+      width: 1px; height: 64px;
+      background: linear-gradient(to bottom, rgba(212,175,122,.6), transparent);
+      position: relative; overflow: hidden;
+    }
+    .scroll-runner {
+      position: absolute; top: -20px; left: 0;
+      width: 1px; height: 20px;
+      background: var(--gold);
+      animation: run-scroll 2s ease-in-out infinite;
+    }
+    @keyframes run-scroll {
+      0% { top: -20px; } 100% { top: 80px; }
+    }
+    .scroll-text {
+      font-size: .6rem; letter-spacing: 3px;
+      text-transform: uppercase; color: rgba(248,242,232,.35);
+      writing-mode: vertical-rl; transform: rotate(180deg);
+    }
+
+    /* Slide dots */
+    .hero-dots {
+      position: absolute; bottom: 40px; right: 64px; z-index: 3;
+      display: flex; gap: 10px;
+    }
+    .hero-dot {
+      width: 24px; height: 2px; border-radius: 2px;
+      background: rgba(248,242,232,.2); cursor: pointer;
+      transition: all .4s;
+    }
+    .hero-dot.active { background: var(--gold); width: 48px; }
+
+    /* ═══════════════════════════════
+       DIVIDER DECO
+    ═══════════════════════════════ */
+    .deco-divider {
+      display: flex; align-items: center;
+      justify-content: center; gap: 20px;
+      padding: 12px 0;
+    }
+    .deco-divider-line {
+      flex: 1; height: 1px;
+      background: linear-gradient(to right, transparent, rgba(212,175,122,.2), transparent);
+    }
+    .deco-divider-icon {
+      color: var(--gold); font-size: .8rem; opacity: .6;
+    }
+
+    /* ═══════════════════════════════
+       STATS RIBBON
+    ═══════════════════════════════ */
+    #stats {
+      background: var(--ink2);
+      border-top: 1px solid rgba(212,175,122,.08);
+      border-bottom: 1px solid rgba(212,175,122,.08);
+    }
+    .stats-inner {
+      max-width: 1100px; margin: 0 auto;
+      display: grid; grid-template-columns: repeat(4,1fr);
+    }
+    .stat {
+      padding: 52px 20px; text-align: center;
+      border-right: 1px solid rgba(212,175,122,.07);
+      position: relative;
+    }
+    .stat:last-child { border-right: none; }
+    .stat::before {
+      content: ''; position: absolute;
+      top: 0; left: 50%; transform: translateX(-50%);
+      width: 1px; height: 3px; background: var(--coral);
+    }
+    .stat-n {
+      font-family: var(--font-serif);
+      font-size: 3rem; font-weight: 700;
+      color: var(--cream); line-height: 1;
+    }
+    .stat-u { color: var(--gold); }
+    .stat-l {
+      font-size: .65rem; letter-spacing: 3px;
+      text-transform: uppercase; color: var(--dim);
+      margin-top: 10px;
+    }
+
+    /* ═══════════════════════════════
+       SECTION BASE
+    ═══════════════════════════════ */
+    section { padding: 120px 0; }
+    .container { max-width: 1160px; margin: 0 auto; padding: 0 32px; }
+
+    .sec-label {
+      display: inline-flex; align-items: center; gap: 12px;
+      font-size: .62rem; font-weight: 600;
+      letter-spacing: 4px; text-transform: uppercase;
+      color: var(--coral); margin-bottom: 18px;
+    }
+    .sec-label::before {
+      content: ''; width: 32px; height: 1px; background: var(--coral);
+    }
+
+    .sec-title {
+      font-family: var(--font-serif);
+      font-size: clamp(2.4rem, 5.5vw, 4rem);
+      font-weight: 700; line-height: 1.05;
+      color: var(--cream); margin-bottom: 18px;
+    }
+    .sec-desc {
+      font-size: .95rem; color: var(--dim);
+      line-height: 1.9; max-width: 500px;
+    }
+
+    /* ═══════════════════════════════
+       ABOUT
+    ═══════════════════════════════ */
+    #about { background: var(--ink); }
+
+    .about-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 80px; align-items: center;
+    }
+
+    .about-visual {
+      position: relative;
+    }
+    .about-img-frame {
+      width: 100%; aspect-ratio: 3/4;
+      border-radius: var(--r-md); overflow: hidden;
+      position: relative;
+      background: linear-gradient(145deg, #1a003d, #003344, #001a1a);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .about-img-emoji { font-size: 6rem; opacity: .6; }
+
+    /* Tarjeta flotante */
+    .about-float-card {
+      position: absolute; bottom: -24px; right: -28px;
+      background: rgba(3,7,20,.85);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(212,175,122,.2);
+      border-radius: var(--r-sm);
+      padding: 20px 24px;
+      min-width: 180px;
+    }
+    .about-float-num {
+      font-family: var(--font-serif);
+      font-size: 2.4rem; font-weight: 700; color: var(--gold);
+      line-height: 1;
+    }
+    .about-float-label {
+      font-size: .65rem; letter-spacing: 2px;
+      text-transform: uppercase; color: var(--dim);
+      margin-top: 6px;
+    }
+
+    .about-quote-mark {
+      font-family: var(--font-serif);
+      font-size: 8rem; color: var(--gold);
+      opacity: .12; line-height: .6; margin-bottom: -20px;
+    }
+    .about-quote {
+      font-family: var(--font-serif);
+      font-size: clamp(1.4rem, 2.5vw, 1.9rem);
+      font-weight: 400; font-style: italic;
+      color: var(--cream); line-height: 1.5;
+      margin-bottom: 28px;
+    }
+
+    .perks-row {
+      display: grid; grid-template-columns: repeat(3,1fr);
+      gap: 14px; margin-top: 40px;
+    }
+    .perk {
+      padding: 20px 16px;
+      border: 1px solid rgba(212,175,122,.1);
+      border-radius: var(--r-sm);
+      background: rgba(255,255,255,.02);
+      transition: border-color .25s, background .25s;
+      text-align: center;
+    }
+    .perk:hover {
+      border-color: rgba(212,175,122,.3);
+      background: rgba(212,175,122,.04);
+    }
+    .perk-ico {
+      font-size: 1.3rem; color: var(--gold);
+      margin-bottom: 10px; display: block;
+    }
+    .perk-lbl {
+      font-size: .68rem; letter-spacing: 1.5px;
+      text-transform: uppercase; color: var(--dim);
+      line-height: 1.5;
+    }
+
+    /* ═══════════════════════════════
+       MENU
+    ═══════════════════════════════ */
+    #menu { background: var(--ink2); }
+
+    .menu-header {
+      display: flex; justify-content: space-between;
+      align-items: flex-end; flex-wrap: wrap; gap: 24px;
+      margin-bottom: 56px;
+    }
+
+    .menu-tabs {
+      display: flex; gap: 4px;
+      background: rgba(255,255,255,.03);
+      border: 1px solid rgba(212,175,122,.1);
+      border-radius: 50px; padding: 5px;
+    }
+    .tab {
+      font-size: .68rem; font-weight: 500;
+      letter-spacing: 2px; text-transform: uppercase;
+      padding: 10px 22px; border-radius: 40px;
+      border: none; background: transparent;
+      color: var(--dim); cursor: pointer; transition: all .25s;
+    }
+    .tab.active {
+      background: var(--gold); color: var(--ink); font-weight: 700;
+    }
+
+    .menu-grid {
+      display: grid; grid-template-columns: repeat(3,1fr); gap: 20px;
+    }
+
+    .mc {
+      border-radius: var(--r-md); overflow: hidden;
+      background: rgba(255,255,255,.025);
+      border: 1px solid rgba(212,175,122,.07);
+      transition: transform .35s, border-color .35s, box-shadow .35s;
+      position: relative;
+    }
+    .mc:hover {
+      transform: translateY(-8px);
+      border-color: rgba(212,175,122,.28);
+      box-shadow: 0 24px 60px rgba(0,0,0,.4);
+    }
+    .mc-visual {
+      height: 190px; display: flex; align-items: center;
+      justify-content: center; font-size: 3.8rem;
+      position: relative; overflow: hidden;
+    }
+    .mc-visual::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(3,7,20,.7), transparent);
+    }
+    .mc-badge {
+      position: absolute; top: 14px; left: 14px; z-index: 1;
+      font-size: .58rem; font-weight: 700; letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 5px 12px; border-radius: 20px;
+    }
+    .mc-badge.gold { background: var(--gold); color: var(--ink); }
+    .mc-badge.coral { background: var(--coral); color: #fff; }
+    .mc-badge.teal { background: var(--teal); color: var(--ink); }
+
+    .mc-body { padding: 22px 24px 26px; }
+    .mc-cat {
+      font-size: .6rem; letter-spacing: 3px; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 8px;
+    }
+    .mc-name {
+      font-family: var(--font-serif);
+      font-size: 1.35rem; font-weight: 600;
+      color: var(--cream); margin-bottom: 10px;
+    }
+    .mc-desc {
+      font-size: .8rem; color: var(--dim);
+      line-height: 1.7; margin-bottom: 18px;
+    }
+    .mc-foot {
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .mc-price {
+      font-family: var(--font-serif);
+      font-size: 1.5rem; font-weight: 700; color: var(--gold);
+    }
+    .mc-add {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: rgba(212,175,122,.1);
+      border: 1px solid rgba(212,175,122,.25);
+      color: var(--gold); font-size: .9rem;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: all .2s;
+    }
+    .mc-add:hover { background: var(--gold); color: var(--ink); }
+
+    .menu-panel { display: none; }
+    .menu-panel.active { display: block; }
+
+    /* ═══════════════════════════════
+       GALLERY — MIAMI MOSAIC
+    ═══════════════════════════════ */
+    #gallery {
+      background: var(--ink);
+      padding-bottom: 60px;
+    }
+
+    .gallery-head { text-align: center; margin-bottom: 64px; }
+    .gallery-head .sec-label { justify-content: center; }
+    .gallery-head .sec-label::before { display: none; }
+    .gallery-head .sec-label::after {
+      content: ''; width: 32px; height: 1px; background: var(--coral);
+    }
+
+    .gallery-mosaic {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-auto-rows: 200px;
+      gap: 12px;
+    }
+
+    .gi {
+      border-radius: var(--r-sm); overflow: hidden;
+      cursor: pointer; position: relative;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 3.5rem;
+      transition: transform .4s;
+    }
+    .gi:hover { transform: scale(.98); }
+
+    .gi::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(3,7,20,.6), transparent 60%);
+      opacity: 0; transition: opacity .35s;
+    }
+    .gi:hover::after { opacity: 1; }
+
+    .gi-zoom {
+      position: absolute; bottom: 14px; right: 14px; z-index: 2;
+      width: 34px; height: 34px; border-radius: 50%;
+      background: rgba(212,175,122,.2);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(212,175,122,.3);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--gold); font-size: .75rem;
+      opacity: 0; transition: opacity .3s;
+    }
+    .gi:hover .gi-zoom { opacity: 1; }
+
+    /* Layout mosaic */
+    .gi:nth-child(1) { grid-row: span 2; }
+    .gi:nth-child(3) { grid-column: span 2; }
+    .gi:nth-child(5) { grid-row: span 2; }
+    .gi:nth-child(7) { grid-column: span 2; }
+
+    /* ═══════════════════════════════
+       EXPERIENCE STRIP
+    ═══════════════════════════════ */
+    #experience {
+      background: linear-gradient(135deg, #0a001a 0%, #00101a 100%);
+      padding: 80px 0; overflow: hidden; position: relative;
+    }
+    #experience::before {
+      content: '';
+      position: absolute; top: -50%; left: -10%;
+      width: 600px; height: 600px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,60,172,.07) 0%, transparent 65%);
+      pointer-events: none;
+    }
+    #experience::after {
+      content: '';
+      position: absolute; bottom: -40%; right: -5%;
+      width: 500px; height: 500px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(0,212,170,.07) 0%, transparent 65%);
+      pointer-events: none;
+    }
+
+    .exp-inner {
+      max-width: 1160px; margin: 0 auto; padding: 0 32px;
+      text-align: center; position: relative; z-index: 1;
+    }
+    .exp-title {
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 600; font-style: italic;
+      line-height: 1.2; color: var(--cream);
+      margin-bottom: 20px;
+    }
+    .exp-title em { color: var(--gold); font-style: normal; }
+
+    .exp-subtitle {
+      font-size: .85rem; color: var(--dim);
+      letter-spacing: 1px; margin-bottom: 56px;
+    }
+
+    .exp-cards {
+      display: grid; grid-template-columns: repeat(3,1fr);
+      gap: 24px;
+    }
+    .exp-card {
+      padding: 40px 28px;
+      border: 1px solid rgba(212,175,122,.1);
+      border-radius: var(--r-md);
+      background: rgba(255,255,255,.03);
+      backdrop-filter: blur(10px);
+      text-align: center;
+      transition: border-color .3s, transform .3s;
+    }
+    .exp-card:hover {
+      border-color: rgba(212,175,122,.3);
+      transform: translateY(-4px);
+    }
+    .exp-icon {
+      width: 64px; height: 64px; border-radius: 50%; margin: 0 auto 20px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.6rem;
+    }
+    .exp-card-title {
+      font-family: var(--font-serif);
+      font-size: 1.3rem; font-weight: 600;
+      color: var(--cream); margin-bottom: 12px;
+    }
+    .exp-card-desc {
+      font-size: .82rem; color: var(--dim); line-height: 1.8;
+    }
+
+    /* ═══════════════════════════════
+       RESERVATIONS
+    ═══════════════════════════════ */
+    #reservas { background: var(--ink2); }
+
+    .res-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 80px; align-items: start;
+    }
+
+    .res-info-hours {
+      margin-top: 36px;
+      border-left: 2px solid rgba(212,175,122,.2);
+      padding-left: 24px;
+    }
+    .hour-row {
+      display: flex; justify-content: space-between;
+      padding: 11px 0; font-size: .82rem;
+      border-bottom: 1px solid rgba(255,255,255,.04);
+    }
+    .hour-row:last-child { border-bottom: none; }
+    .hour-day { color: var(--dim); }
+    .hour-time { color: var(--cream); font-weight: 400; }
+    .hour-closed { color: var(--dim); font-style: italic; }
+
+    .res-info-contact {
+      margin-top: 32px; display: flex; flex-direction: column; gap: 14px;
+    }
+    .contact-item {
+      display: flex; align-items: center; gap: 14px;
+      font-size: .85rem; color: var(--dim);
+    }
+    .contact-ico {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: rgba(212,175,122,.08);
+      border: 1px solid rgba(212,175,122,.15);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--gold); font-size: .8rem; flex-shrink: 0;
+    }
+
+    /* Formulario */
+    .res-form-wrap {
+      background: rgba(255,255,255,.025);
+      border: 1px solid rgba(212,175,122,.12);
+      border-radius: var(--r-lg);
+      padding: 44px;
+      position: relative; overflow: hidden;
+    }
+    .res-form-wrap::before {
+      content: '';
+      position: absolute; top: -60px; right: -60px;
+      width: 200px; height: 200px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,60,172,.06) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .form-title {
+      font-family: var(--font-serif);
+      font-size: 1.5rem; font-weight: 600;
+      color: var(--gold); margin-bottom: 8px;
+    }
+    .form-subtitle {
+      font-size: .78rem; color: var(--dim);
+      letter-spacing: .5px; margin-bottom: 32px;
+    }
+
+    .frow { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+    .frow.one { grid-template-columns: 1fr; }
+
+    .fg { display: flex; flex-direction: column; gap: 7px; }
+    .fg label {
+      font-size: .62rem; font-weight: 600;
+      letter-spacing: 2px; text-transform: uppercase;
+      color: rgba(157,164,184,.55);
+    }
+    .fg input, .fg select, .fg textarea {
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(212,175,122,.12);
+      border-radius: var(--r-sm);
+      padding: 13px 16px;
+      color: var(--cream); font-family: var(--font-sans);
+      font-size: .88rem; font-weight: 300;
+      transition: border-color .2s, background .2s;
+      appearance: none; outline: none;
+    }
+    .fg input:focus, .fg select:focus, .fg textarea:focus {
+      border-color: rgba(212,175,122,.45);
+      background: rgba(212,175,122,.04);
+    }
+    .fg input::placeholder, .fg textarea::placeholder { color: rgba(157,164,184,.3); }
+    .fg select option { background: var(--ink2); }
+    .fg textarea { resize: none; height: 88px; }
+
+    .btn-submit {
+      width: 100%; margin-top: 10px;
+      background: linear-gradient(135deg, var(--gold-d), var(--gold), var(--gold-l));
+      color: var(--ink); font-family: var(--font-sans);
+      font-size: .72rem; font-weight: 700;
+      letter-spacing: 3px; text-transform: uppercase;
+      padding: 18px; border-radius: 50px;
+      border: none; cursor: pointer;
+      transition: all .3s;
+      box-shadow: 0 0 40px rgba(212,175,122,.2);
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+    }
+    .btn-submit:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 48px rgba(212,175,122,.45);
+    }
+
+    .res-toast {
+      display: none; margin-top: 18px;
+      background: rgba(0,212,170,.07);
+      border: 1px solid rgba(0,212,170,.2);
+      border-radius: var(--r-sm);
+      padding: 16px 20px;
+      font-size: .82rem; color: var(--teal);
+      text-align: center; line-height: 1.6;
+    }
+    .res-toast.show { display: block; }
+
+    /* ═══════════════════════════════
+       FOOTER
+    ═══════════════════════════════ */
+    footer {
+      background: #01030d;
+      border-top: 1px solid rgba(212,175,122,.08);
+      padding: 72px 0 32px;
+    }
+
+    .foot-grid {
+      max-width: 1160px; margin: 0 auto; padding: 0 32px;
+      display: grid; grid-template-columns: 1.8fr 1fr 1fr 1fr;
+      gap: 48px; margin-bottom: 56px;
+    }
+
+    .foot-brand-name {
+      font-family: var(--font-serif);
+      font-size: 2rem; font-weight: 700;
+      letter-spacing: 5px; color: var(--gold);
+      margin-bottom: 6px;
+    }
+    .foot-brand-city {
+      font-size: .62rem; letter-spacing: 4px;
+      text-transform: uppercase; color: var(--dim);
+      margin-bottom: 20px;
+    }
+    .foot-tagline {
+      font-size: .82rem; color: var(--dim);
+      line-height: 1.9; margin-bottom: 28px;
+    }
+    .foot-socials { display: flex; gap: 10px; }
+    .soc {
+      width: 38px; height: 38px; border-radius: 50%;
+      border: 1px solid rgba(212,175,122,.15);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--dim); font-size: .85rem;
+      cursor: pointer; transition: all .25s;
+    }
+    .soc:hover { border-color: var(--gold); color: var(--gold); }
+
+    .foot-col h5 {
+      font-size: .6rem; font-weight: 600;
+      letter-spacing: 3.5px; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 22px;
+    }
+    .foot-col ul { list-style: none; }
+    .foot-col li {
+      margin-bottom: 13px;
+      font-size: .82rem; color: var(--dim);
+      cursor: pointer; transition: color .2s;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .foot-col li:hover { color: var(--cream); }
+    .foot-col li i { color: var(--gold-d); font-size: .75rem; width: 14px; }
+
+    .foot-bottom {
+      max-width: 1160px; margin: 0 auto; padding: 24px 32px 0;
+      border-top: 1px solid rgba(212,175,122,.06);
+      display: flex; align-items: center;
+      justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    }
+    .foot-bottom p { font-size: .72rem; color: rgba(90,96,128,.6); }
+
+    /* ═══════════════════════════════
+       LIGHTBOX
+    ═══════════════════════════════ */
+    .lb {
+      display: none; position: fixed; inset: 0; z-index: 9000;
+      background: rgba(1,3,13,.95);
+      backdrop-filter: blur(14px);
+      align-items: center; justify-content: center;
+    }
+    .lb.open { display: flex; }
+    .lb-close {
+      position: absolute; top: 24px; right: 32px;
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.1);
+      color: var(--cream); font-size: 1rem;
+      width: 44px; height: 44px; border-radius: 50%;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    .lb img { max-width: 88vw; max-height: 82vh; border-radius: var(--r-md); }
+
+    /* ═══════════════════════════════
+       SCROLL ANIMATIONS
+    ═══════════════════════════════ */
+    .reveal {
+      opacity: 0; transform: translateY(28px);
+      transition: opacity .75s ease, transform .75s ease;
+    }
+    .reveal.up { opacity: 1; transform: none; }
+    .reveal:nth-child(2) { transition-delay: .1s; }
+    .reveal:nth-child(3) { transition-delay: .2s; }
+    .reveal:nth-child(4) { transition-delay: .3s; }
+
+    /* ═══════════════════════════════
+       RESPONSIVE
+    ═══════════════════════════════ */
+    @media (max-width: 1024px) {
+      #navbar, #navbar.scrolled { padding-left: 32px; padding-right: 32px; }
+      .hero-content { padding: 0 32px; }
+      .hero-scroll, .deco-line-left { left: 32px; }
+      .hero-dots { right: 32px; }
+      .about-grid { grid-template-columns: 1fr; gap: 40px; }
+      .about-visual { display: none; }
+      .menu-grid { grid-template-columns: repeat(2,1fr); }
+      .exp-cards { grid-template-columns: repeat(2,1fr); }
+      .res-grid { grid-template-columns: 1fr; gap: 48px; }
+      .foot-grid { grid-template-columns: 1fr 1fr; gap: 36px; }
+      .gallery-mosaic { grid-template-columns: repeat(2,1fr); grid-auto-rows: 180px; }
+      .gi:nth-child(1), .gi:nth-child(5) { grid-row: span 1; }
+      .gi:nth-child(3), .gi:nth-child(7) { grid-column: span 1; }
+    }
+
+    @media (max-width: 768px) {
+      section { padding: 80px 0; }
+      .nav-links, .nav-reserve { display: none; }
+      .nav-burger { display: block; }
+      #navbar { padding: 20px 24px; }
+      #navbar.scrolled { padding: 14px 24px; }
+      .lang-toggle { display: none; } /* oculto en móvil, el drawer tiene su propio toggle */
+      .hero-content { padding: 0 24px; }
+      .hero-scroll { display: none; }
+      .hero-dots { right: 24px; bottom: 28px; }
+      .stats-inner { grid-template-columns: repeat(2,1fr); }
+      .stat:nth-child(2) { border-right: none; }
+      .menu-grid { grid-template-columns: 1fr; }
+      .exp-cards { grid-template-columns: 1fr; }
+      .frow { grid-template-columns: 1fr; }
+      .foot-grid { grid-template-columns: 1fr; gap: 28px; }
+      .gallery-mosaic { grid-template-columns: 1fr 1fr; grid-auto-rows: 140px; }
+      .res-form-wrap { padding: 28px 22px; }
+    }
+
+    @media (max-width: 480px) {
+      .hero-actions { flex-direction: column; align-items: flex-start; }
+      .btn-gold, .btn-ghost { width: 100%; justify-content: center; }
+      .gallery-mosaic { grid-template-columns: 1fr; grid-auto-rows: 180px; }
+      .gi:nth-child(1), .gi:nth-child(3), .gi:nth-child(5), .gi:nth-child(7) {
+        grid-row: span 1; grid-column: span 1;
+      }
+    }
+
+    /* Spinner animación */
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+<!-- ── NAVBAR ───────────────── -->
+<nav id="navbar">
+  <div class="nav-logo">
+    <div class="nav-logo-name">FÉNIX</div>
+    <div class="nav-logo-sub" data-es="Coffee &amp; Lounge · Providence" data-en="Coffee &amp; Lounge · Providence">Bar Lounge · Providence</div>
+  </div>
+
+  <ul class="nav-links">
+    <li><a href="#menu"       data-es="Carta"        data-en="Menu">Carta</a></li>
+    <li><a href="carta.html"  data-es="Carta Online" data-en="Online Menu" target="_blank">Carta Online</a></li>
+    <li><a href="#gallery"    data-es="Galería"      data-en="Gallery">Galería</a></li>
+    <li><a href="#experience" data-es="Experiencia"  data-en="Experience">Experiencia</a></li>
+    <li><a href="#reservas"   data-es="Reservas"     data-en="Reservations">Reservas</a></li>
+  </ul>
+
+  <!-- Lang toggle integrado en navbar -->
+  <div class="lang-toggle">
+    <button class="lang-btn active" onclick="setLang('es')" id="btn-es">ES</button>
+    <button class="lang-btn" onclick="setLang('en')" id="btn-en">EN</button>
+  </div>
+
+  <button class="nav-reserve" onclick="go('#reservas')"
+    data-es="Reservar Mesa" data-en="Reserve a Table">Reservar Mesa</button>
+  <button class="nav-burger" id="burgerBtn"><i class="fas fa-bars" style="font-size:1.2rem"></i></button>
+</nav>
+
+<!-- Mobile drawer -->
+<div class="nav-drawer" id="navDrawer">
+  <button class="nav-drawer-close" id="drawerClose"><i class="fas fa-times"></i></button>
+  <a href="#menu"       onclick="closeDrawer()" data-es="Carta"        data-en="Menu">Carta</a>
+  <a href="carta.html"  onclick="closeDrawer()" data-es="Carta Online" data-en="Online Menu" target="_blank">Carta Online</a>
+  <a href="#gallery"    onclick="closeDrawer()" data-es="Galería"      data-en="Gallery">Galería</a>
+  <a href="#experience" onclick="closeDrawer()" data-es="Experiencia"  data-en="Experience">Experiencia</a>
+  <a href="#reservas"   onclick="closeDrawer()" data-es="Reservas"     data-en="Reservations">Reservas</a>
+  <!-- Lang toggle en drawer móvil -->
+  <div class="lang-toggle" style="display:flex">
+    <button class="lang-btn active" onclick="setLang('es')" id="btn-es-m">ES</button>
+    <button class="lang-btn" onclick="setLang('en')" id="btn-en-m">EN</button>
+  </div>
+  <button class="btn-gold" onclick="closeDrawer();go('#reservas')"
+    data-es="Reservar Mesa" data-en="Reserve a Table">Reservar Mesa</button>
+</div>
+
+
+<!-- ═══════════════════════════════════════
+     HERO
+═══════════════════════════════════════ -->
+<section id="hero">
+  <div class="hero-bg">
+    <div class="slide active" style="background-image:url('https://images.unsplash.com/photo-1566417713940-fe7c737a9ef2?w=1800&q=80')"></div>
+    <div class="slide" style="background-image:url('https://images.unsplash.com/photo-1572116469696-31de0f17cc34?w=1800&q=80')"></div>
+    <div class="slide" style="background-image:url('https://images.unsplash.com/photo-1470337458703-46ad1756a187?w=1800&q=80')"></div>
+    <div class="slide" style="background-image:url('https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?w=1800&q=80')"></div>
+  </div>
+  <div class="hero-overlay"></div>
+  <div class="hero-glow-left"></div>
+  <div class="hero-glow-right"></div>
+  <div class="deco-line deco-line-left"></div>
+
+  <div class="hero-content">
+    <div class="hero-eyebrow">
+      <div class="hero-eyebrow-line"></div>
+      <div class="hero-eyebrow-text" data-es="Providence · Rhode Island" data-en="Providence · Rhode Island">Providence · Rhode Island</div>
+    </div>
+
+    <h1 class="hero-title">FÉNIX</h1>
+    <div class="hero-title-sub" data-es="Bar & Lounge" data-en="Bar & Lounge">Bar & Lounge</div>
+
+    <p class="hero-desc"
+      data-es="Donde los mejores cócteles de autor se encuentran con el alma de Miami. Una experiencia que trasciende la noche."
+      data-en="Where the finest author cocktails meet the soul of Miami. An experience that transcends the night.">
+      Donde los mejores cócteles de autor se encuentran con el alma de Miami. Una experiencia que trasciende la noche.
+    </p>
+
+    <div class="hero-actions">
+      <button class="btn-gold" onclick="go('#reservas')"
+        data-es="Reservar Mesa" data-en="Reserve a Table">Reservar Mesa</button>
+      <button class="btn-ghost" onclick="go('#menu')">
+        <i class="fas fa-wine-glass-alt"></i>
+        <span data-es="Explorar Carta" data-en="Explore Menu">Explorar Carta</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="hero-scroll" onclick="go('#stats')">
+    <div class="scroll-track"><div class="scroll-runner"></div></div>
+    <div class="scroll-text" data-es="Scroll" data-en="Scroll">Scroll</div>
+  </div>
+
+  <div class="hero-dots" id="heroDots"></div>
+</section>
+
+
+<!-- ═══════════════════════════════════════
+     STATS
+═══════════════════════════════════════ -->
+<div id="stats">
+  <div class="stats-inner">
+    <div class="stat">
+      <div class="stat-n"><span data-count="80">0</span><span class="stat-u">+</span></div>
+      <div class="stat-l" data-es="Cócteles de Autor" data-en="Signature Cocktails">Cócteles de Autor</div>
+    </div>
+    <div class="stat">
+      <div class="stat-n"><span data-count="5">0</span></div>
+      <div class="stat-l" data-es="Años de Historia" data-en="Years of History">Años de Historia</div>
+    </div>
+    <div class="stat">
+      <div class="stat-n"><span data-count-dec="4.9">0</span><span class="stat-u">★</span></div>
+      <div class="stat-l" data-es="Calificación Google" data-en="Google Rating">Calificación Google</div>
+    </div>
+    <div class="stat">
+      <div class="stat-n"><span data-count="12000">0</span><span class="stat-u">+</span></div>
+      <div class="stat-l" data-es="Experiencias Vividas" data-en="Experiences Shared">Experiencias Vividas</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════
+     ABOUT
+═══════════════════════════════════════ -->
+<section id="about">
+  <div class="container">
+    <div class="about-grid">
+
+      <div class="about-visual">
+        <div class="about-img-frame">
+          <div class="about-img-emoji">🍸</div>
+        </div>
+        <div class="about-float-card">
+          <div class="about-float-num">5★</div>
+          <div class="about-float-label" data-es="Mejor Bar Miami 2024" data-en="Best Bar Miami 2024">Mejor Bar Miami 2024</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="sec-label" data-es="Nuestra Historia" data-en="Our Story">Nuestra Historia</div>
+        <h2 class="sec-title reveal" data-es="Más que un bar,<br>una <em style='color:var(--gold);font-style:italic'>experiencia</em>" data-en="More than a bar,<br>an <em style='color:var(--gold);font-style:italic'>experience</em>">
+          Más que un bar,<br>una <em style="color:var(--gold);font-style:italic">experiencia</em>
+        </h2>
+        <div class="about-quote-mark">"</div>
+        <p class="about-quote reveal"
+          data-es="Nació de la pasión por crear momentos que se quedan contigo para siempre."
+          data-en="Born from a passion for creating moments that stay with you forever.">
+          Nació de la pasión por crear momentos que se quedan contigo para siempre.
+        </p>
+        <p class="sec-desc reveal"
+          data-es="Fénix combina técnica de bartending de élite con ingredientes premium importados y un ambiente diseñado para despertar todos los sentidos. Cada copa es una obra de arte; cada noche, una historia nueva."
+          data-en="Fénix blends elite bartending technique with premium imported ingredients and an atmosphere designed to awaken every sense. Every glass is a work of art; every night, a new story.">
+          Fénix combina técnica de bartending de élite con ingredientes premium importados y un ambiente diseñado para despertar todos los sentidos. Cada copa es una obra de arte; cada noche, una historia nueva.
+        </p>
+        <div class="perks-row">
+          <div class="perk reveal"><span class="perk-ico">🍹</span><div class="perk-lbl" data-es="Mixología de autor" data-en="Author mixology">Mixología de autor</div></div>
+          <div class="perk reveal"><span class="perk-ico">🎵</span><div class="perk-lbl" data-es="Música en vivo" data-en="Live music">Música en vivo</div></div>
+          <div class="perk reveal"><span class="perk-ico">🥂</span><div class="perk-lbl" data-es="Carta de vinos" data-en="Wine list">Carta de vinos</div></div>
+          <div class="perk reveal"><span class="perk-ico">🍽️</span><div class="perk-lbl" data-es="Cocina de autor" data-en="Chef's cuisine">Cocina de autor</div></div>
+          <div class="perk reveal"><span class="perk-ico">⭐</span><div class="perk-lbl" data-es="Zona VIP" data-en="VIP zone">Zona VIP</div></div>
+          <div class="perk reveal"><span class="perk-ico">🌅</span><div class="perk-lbl" data-es="Rooftop terrace" data-en="Rooftop terrace">Rooftop terrace</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════
+     MENU
+═══════════════════════════════════════ -->
+<section id="menu">
+  <div class="container">
+    <div class="menu-header">
+      <div>
+        <div class="sec-label" data-es="Nuestra Carta" data-en="Our Menu">Nuestra Carta</div>
+        <h2 class="sec-title" data-es="Cada sorbo,<br>una obra" data-en="Every sip,<br>a masterpiece">Cada sorbo,<br>una obra</h2>
+      </div>
+      <div class="menu-tabs">
+        <button class="tab active" onclick="switchTab(this,'c')" data-es="Cócteles" data-en="Cocktails">Cócteles</button>
+        <button class="tab" onclick="switchTab(this,'s')" data-es="Spirits" data-en="Spirits">Spirits</button>
+        <button class="tab" onclick="switchTab(this,'f')" data-es="Gastronomía" data-en="Food">Gastronomía</button>
+      </div>
+    </div>
+
+    <!-- CÓCTELES -->
+    <div class="menu-panel active" id="mp-c">
+      <div class="menu-grid">
+        <div class="mc reveal">
+          <div class="mc-visual" style="background:linear-gradient(145deg,#1a003d,#6600cc,#00104d)">🔥</div>
+          <div class="mc-badge gold" data-es="Signature" data-en="Signature">Signature</div>
+          <div class="mc-body">
+            <div class="mc-cat" data-es="Cóctel de Autor" data-en="Author Cocktail">Cóctel de Autor</div>
+            <div class="mc-name">Fénix Renacido</div>
+            <div class="mc-desc"
+              data-es="Bourbon ahumado, miel de ámbar, jengibre fresco, bitter artesanal y espuma de naranja."
+              data-en="Smoked bourbon, amber honey, fresh ginger, artisanal bitters and orange foam.">
+              Bourbon ahumado, miel de ámbar, jengibre fresco, bitter artesanal y espuma de naranja.
+            </div>
+            <div class="mc-foot">
+              <div class="mc-price">$12.900</div>
+              <button class="mc-add"><i class="fas fa-plus"></i></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="mc reveal">
+          <div class="mc-visual" style="background:linear-gradient(145deg,#001a40,#0044aa,#004466)">🌊</div>
+          <div class="mc-body">
+            <div class="mc-cat" data-es="Cóctel de Autor" data-en="Author Cocktail">Cóctel de Autor</div>
+            <div class="mc-name">Miami Vice</div>
+            <div class="mc-desc"
+              data-es="Gin premium, curaçao azul, limoncello, tónica artesanal y flores comestibles."
+              data-en="Premium gin, blue curaçao, limoncello, artisan tonic and edible flowers.">
+              Gin premium, curaçao azul, limoncello, tónica artesanal y flores comestibles.
+            </div>
+            <div class="mc-foot">
+              <div class="mc-price">$11.500</div>
+              <button class="mc-add"><i class="fas fa-plus"></i></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="mc reveal">
+          <div class="mc-visual" style="background:linear-gradient(145deg,#2a0014,#aa0044,#1a0020)">🌹</div>
+          <div class="mc-badge coral" data-es="Popular" data-en="Popular">Popular</div>
+          <div class="mc-body">
+            <div class="mc-cat" data-es="Clásico Revisitado" data-en="Revisited Classic">Clásico Revisitado</div>
+            <div class="mc-name">Negroni al Fuego</div>
+            <div class="mc-desc"
+              data-es="Campari, vermut rojo, gin London Dry, flambé de naranja y tres gotas de humo líquido."
+              data-en="Campari, red vermouth, London Dry gin, orange flambé and three drops of liquid smoke.">
+              Campari, vermut rojo, gin London Dry, flambé de naranja y tres gotas de humo líquido.
+            </div>
+            <div class="mc-foot">
+              <div class="mc-price">$10.900</div>
+              <button class="mc-add"><i class="fas fa-plus"></i></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="mc reveal">
+          <div class="mc-visual" style="background:linear-gradient(145deg,#0a2000,#1a5000,#002010)">🌿</div>
+          <div class="mc-badge teal" data-es="Sin alcohol" data-en="No alcohol">Sin alcohol</div>
+          <div class="mc-body">
+            <div class="mc-cat" data-es="Mocktail" data-en="Mocktail">Mocktail</div>
+            <div class="mc-name">Eden Garden</div>
+            <div class="mc-desc"
+              data-es="Pepino, albahaca, tónica premium, jengibre, lima y espuma de hierba buena."
+              data-en="Cucumber, basil, premium tonic, ginger, lime and spearmint foam.">
+              Pepino, albahaca, tónica premium, jengibre, lima y espuma de hierba buena.
+            </div>
+            <div class="mc-foot">
+              <div class="mc-price">$7.900</div>
+              <button class="mc-add"><i class="fas fa-plus"></i></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="mc reveal">
+          <div class="mc-visual" style="background:linear-gradient(145deg,#201000,#604000,#301800)">🥃</div>
+          <div class="mc-body">
+            <div class="mc-cat" data-es="Whisky Cocktail" data-en="Whisky Cocktail">Whisky Cocktail</div>
+            <div class="mc-name">Amber Velvet</div>
+            <div class="mc-desc"
+              data-es="Single malt 18 años, sirope de caramelo artesanal, angostura y hielo esfera."
+              data-en="18-year single malt, artisan caramel syrup, Angostura and sphere ice.">
+              Single malt 18 años, sirope de caramelo artesanal, angostura y hielo esfera.
+            </div>
+            <div class="mc-foot">
+              <div class="mc-price">$15.900</div>
+              <button class="mc-add"><i class="fas fa-plus"></i></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="mc reveal">
+          <div class="mc-visual" style="background:linear-gradient(145deg,#1a0030,#6600cc,#001a4d)">✨</div>
+          <div class="mc-badge gold" data-es="New" data-en="New">New</div>
+          <div class="mc-body">
+            <div class="mc-cat" data-es="Temporada" data-en="Seasonal">Temporada</div>
+            <div class="mc-name">Stardust</div>
+            <div class="mc-desc"
+              data-es="Vodka infusionado con lavanda, violeta, cava brut y polvo de mariposa azul que cambia de color."
+              data-en="Lavender-infused vodka, violet liqueur, brut cava and color-changing butterfly pea powder.">
+              Vodka infusionado con lavanda, violeta, cava brut y polvo de mariposa azul que cambia de color.
+            </div>
+            <div class="mc-foot">
+              <div class="mc-price">$13.500</div>
+              <button class="mc-add"><i class="fas fa-plus"></i></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SPIRITS -->
+    <div class="menu-panel" id="mp-s">
+      <div class="menu-grid">
+        <div class="mc reveal">
+          <div class="mc-visual" style="background:linear-gradient(145deg,#201000,#663300,#402000)">🥃</div>
+          <div class="mc-body">
+            <div class="mc-cat" data-es="Whisky Escocés" data-en="Scotch Whisky">Whisky Escocés</div>
+            <div class="mc-name">Macallan 18</div>
+            <div class="mc-desc"
+              data-es="Single malt 18 años en barricas de roble español. Frutos secos, especias y jerez."
+              data-en="18-year single malt in Spanish oak. Dried fruits, spices and sherry notes.">
+              Single malt 18 años en barricas de roble español. Frutos secos, especias y jerez.
+            </div>
+            <div class="mc-foot"><div class="mc-price">$22.000</div><button class="mc-add"><i class="fas fa-plus"></i></button></div>
+          </div>
+        </div>
+        <div class="mc reveal">
+          <div class="mc-visual" style="background:linear-gradient(145deg,#001840,#004488,#002244)">🍸</div>
+          <div class="mc-badge gold">Premium</div>
+          <div class="mc-body">
+            <div class="mc-cat">Gin</div>
+            <div class="mc-name">Hendrick's Neat</div>
+            <div class="mc-desc"
+              data-es="Gin escocés con rosas búlgaras y pepino. Solo hielo y una rodaja de pepino."
+              data-en="Scottish gin with Bulgarian roses and cucumber. Ice only and a fresh cucumber slice.">
+              Gin escocés con rosas búlgaras y pepino. Solo hielo y una rodaja de pepino.
+            </div>
+            <div class="mc-foot"><div class="mc-price">$9.500</div><button class="mc-add"><i class="fas fa-plus"></i></button></div>
+          </div>
+        </div>
+        <div class="mc reveal">
+          <div class="mc-visual" style="background:linear-gradient(145deg,#200800,#663300,#1a0a00)">🌵</div>
+          <div class="mc-body">
+            <div class="mc-cat" data-es="Tequila Premium" data-en="Premium Tequila">Tequila Premium</div>
+            <div class="mc-name">Don Julio 1942</div>
+            <div class="mc-desc"
+              data-es="Añejo extra premium, madurado más de dos años y medio. Caramelo, vainilla y roble."
+              data-en="Extra premium añejo, aged over two and a half years. Caramel, vanilla and oak.">
+              Añejo extra premium, madurado más de dos años y medio. Caramelo, vainilla y roble.
+            </div>
+            <div class="mc-foot"><div class="mc-price">$18.000</div><button class="mc-add"><i class="fas fa-plus"></i></button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GASTRONOMÍA -->
+    <div class="menu-panel" id="mp-f">
+      <div class="menu-grid">
+        <div class="mc reveal">
+          <div class="mc-visual" style="background:linear-gradient(145deg,#200a00,#661500,#3d0a00)">🦐</div>
+          <div class="mc-badge coral" data-es="Chef's Pick" data-en="Chef's Pick">Chef's Pick</div>
+          <div class="mc-body">
+            <div class="mc-cat" data-es="Entrada" data-en="Starter">Entrada</div>
+            <div class="mc-name" data-es="Camarones al Ajillo Negro" data-en="Black Garlic Shrimp">Camarones al Ajillo Negro</div>
+            <div class="mc-desc"
+              data-es="Camarones tiger en salsa de ajo negro caramelizado, mantequilla de trufa y pan artesanal."
+              data-en="Tiger shrimp in caramelized black garlic sauce, truffle butter and artisan bread.">
+              Camarones tiger en salsa de ajo negro caramelizado, mantequilla de trufa y pan artesanal.
+            </div>
+            <div class="mc-foot"><div class="mc-price">$16.900</div><button class="mc-add"><i class="fas fa-plus"></i></button></div>
+          </div>
+        </div>
+        <div class="mc reveal">
+          <div class="mc-visual" style="background:linear-gradient(145deg,#0a1800,#1a3300,#0a2000)">🥩</div>
+          <div class="mc-body">
+            <div class="mc-cat" data-es="Plato Fuerte" data-en="Main Course">Plato Fuerte</div>
+            <div class="mc-name" data-es="Lomo Wagyu al Carbón" data-en="Charcoal Wagyu Sirloin">Lomo Wagyu al Carbón</div>
+            <div class="mc-desc"
+              data-es="200g wagyu A4, papas rosti, chimichurri de hierbas y reducción de vino tinto."
+              data-en="200g wagyu A4, rosti potatoes, herb chimichurri and red wine reduction.">
+              200g wagyu A4, papas rosti, chimichurri de hierbas y reducción de vino tinto.
+            </div>
+            <div class="mc-foot"><div class="mc-price">$34.900</div><button class="mc-add"><i class="fas fa-plus"></i></button></div>
+          </div>
+        </div>
+        <div class="mc reveal">
+          <div class="mc-visual" style="background:linear-gradient(145deg,#1a0f00,#4d2d00,#2a1800)">🍫</div>
+          <div class="mc-body">
+            <div class="mc-cat" data-es="Postre" data-en="Dessert">Postre</div>
+            <div class="mc-name" data-es="Fondant de Cacao 70%" data-en="70% Cacao Fondant">Fondant de Cacao 70%</div>
+            <div class="mc-desc"
+              data-es="Coulant tibio, helado de vainilla bourbon y coulis de frambuesa artesanal."
+              data-en="Warm chocolate lava cake, bourbon vanilla ice cream and artisan raspberry coulis.">
+              Coulant tibio, helado de vainilla bourbon y coulis de frambuesa artesanal.
+            </div>
+            <div class="mc-foot"><div class="mc-price">$9.900</div><button class="mc-add"><i class="fas fa-plus"></i></button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="text-align:center;margin-top:48px">
+      <button class="btn-ghost" onclick="go('#reservas')" style="margin:0 auto">
+        <i class="fas fa-calendar"></i>
+        <span data-es="Reserva y disfruta la carta completa" data-en="Reserve and enjoy the full menu">Reserva y disfruta la carta completa</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════
+     GALERÍA
+═══════════════════════════════════════ -->
+<section id="gallery">
+  <div class="container">
+    <div class="gallery-head">
+      <div class="sec-label" data-es="Galería" data-en="Gallery">Galería</div>
+      <h2 class="sec-title" data-es="El ambiente lo dice todo" data-en="The atmosphere says it all">El ambiente lo dice todo</h2>
+      <p class="sec-desc" style="margin:0 auto"
+        data-es="Cada rincón de Fénix fue diseñado para crear momentos que se quedan contigo."
+        data-en="Every corner of Fénix was designed to create moments that stay with you.">
+        Cada rincón de Fénix fue diseñado para crear momentos que se quedan contigo.
+      </p>
+    </div>
+
+    <div class="gallery-mosaic">
+      <div class="gi" style="background:linear-gradient(145deg,#1a003d,#7700ee,#003399)" onclick="openLb(this)">🍸<div class="gi-zoom"><i class="fas fa-expand"></i></div></div>
+      <div class="gi" style="background:linear-gradient(145deg,#0a0010,#3d1a00,#200000)" onclick="openLb(this)">🥃<div class="gi-zoom"><i class="fas fa-expand"></i></div></div>
+      <div class="gi" style="background:linear-gradient(145deg,#001a0a,#004433,#001430)" onclick="openLb(this)">🎵<div class="gi-zoom"><i class="fas fa-expand"></i></div></div>
+      <div class="gi" style="background:linear-gradient(145deg,#200014,#880033,#200030)" onclick="openLb(this)">🌃<div class="gi-zoom"><i class="fas fa-expand"></i></div></div>
+      <div class="gi" style="background:linear-gradient(145deg,#201000,#804400,#402200)" onclick="openLb(this)">✨<div class="gi-zoom"><i class="fas fa-expand"></i></div></div>
+      <div class="gi" style="background:linear-gradient(145deg,#0a001a,#440077,#001a33)" onclick="openLb(this)">🎭<div class="gi-zoom"><i class="fas fa-expand"></i></div></div>
+      <div class="gi" style="background:linear-gradient(145deg,#001a20,#006688,#001a40)" onclick="openLb(this)">🍹<div class="gi-zoom"><i class="fas fa-expand"></i></div></div>
+      <div class="gi" style="background:linear-gradient(145deg,#1a0010,#770033,#0a001a)" onclick="openLb(this)">💫<div class="gi-zoom"><i class="fas fa-expand"></i></div></div>
+    </div>
+
+    <p style="text-align:center;margin-top:28px;font-size:.75rem;color:var(--dim)">
+      <i class="fab fa-instagram" style="color:var(--coral)"></i>
+      &nbsp;<span data-es="Síguenos" data-en="Follow us">Síguenos</span>
+      <strong style="color:var(--cream)"> @fenixprovidence</strong>
+    </p>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════
+     EXPERIENCE CARDS
+═══════════════════════════════════════ -->
+<section id="experience">
+  <div class="exp-inner">
+    <div class="sec-label" style="justify-content:center;margin-bottom:14px" data-es="Experiencia" data-en="Experience">Experiencia</div>
+    <h2 class="exp-title">
+      <em data-es="Más allá" data-en="Beyond">Más allá</em>
+      <span data-es=" de lo ordinario" data-en=" the ordinary"> de lo ordinario</span>
+    </h2>
+    <p class="exp-subtitle" data-es="Tres razones para que Fénix sea tu lugar esta noche." data-en="Three reasons why Fénix should be your place tonight.">
+      Tres razones para que Fénix sea tu lugar esta noche.
+    </p>
+
+    <div class="exp-cards">
+      <div class="exp-card reveal">
+        <div class="exp-icon" style="background:rgba(255,107,107,.12)">🍹</div>
+        <div class="exp-card-title" data-es="Mixología de Élite" data-en="Elite Mixology">Mixología de Élite</div>
+        <p class="exp-card-desc"
+          data-es="Nuestros bartenders son artistas. Cada cóctel está diseñado para ser una experiencia visual y sensorial única, con ingredientes seleccionados de los mejores proveedores del mundo."
+          data-en="Our bartenders are artists. Each cocktail is designed as a unique visual and sensory experience, with ingredients sourced from the world's finest suppliers.">
+          Nuestros bartenders son artistas. Cada cóctel está diseñado para ser una experiencia visual y sensorial única, con ingredientes seleccionados de los mejores proveedores del mundo.
+        </p>
+      </div>
+      <div class="exp-card reveal">
+        <div class="exp-icon" style="background:rgba(0,212,170,.12)">🌙</div>
+        <div class="exp-card-title" data-es="Ambiente Miami Nights" data-en="Miami Nights Ambiance">Ambiente Miami Nights</div>
+        <p class="exp-card-desc"
+          data-es="Diseño de interiores inspirado en el South Beach de los 80s reinventado. Neones, cuero, cristal y música que hace que el tiempo se detenga."
+          data-en="Interior design inspired by reimagined 80s South Beach. Neons, leather, glass and music that makes time stand still.">
+          Diseño de interiores inspirado en el South Beach de los 80s reinventado. Neones, cuero, cristal y música que hace que el tiempo se detenga.
+        </p>
+      </div>
+      <div class="exp-card reveal">
+        <div class="exp-icon" style="background:rgba(212,175,122,.12)">⭐</div>
+        <div class="exp-card-title" data-es="Servicio de Lujo" data-en="Luxury Service">Servicio de Lujo</div>
+        <p class="exp-card-desc"
+          data-es="Desde el momento en que llegas, cada detalle está pensado para ti. Servicio personalizado, atención inmediata y una experiencia que supera expectativas."
+          data-en="From the moment you arrive, every detail is crafted for you. Personalized service, immediate attention and an experience that exceeds expectations.">
+          Desde el momento en que llegas, cada detalle está pensado para ti. Servicio personalizado, atención inmediata y una experiencia que supera expectativas.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════
+     RESERVATIONS
+═══════════════════════════════════════ -->
+<section id="reservas">
+  <div class="container">
+    <div class="res-grid">
+
+      <div>
+        <div class="sec-label" data-es="Reservaciones" data-en="Reservations">Reservaciones</div>
+        <h2 class="sec-title"
+          data-es="Asegura tu<br>lugar en<br>la noche"
+          data-en="Secure your<br>place in<br>the night">
+          Asegura tu<br>lugar en<br>la noche
+        </h2>
+        <p class="sec-desc" style="margin-bottom:32px"
+          data-es="Mesas disponibles martes a domingo. Reserva con 24h de anticipación para garantizar tu espacio."
+          data-en="Tables available Tuesday through Sunday. Reserve 24 hours in advance to guarantee your spot.">
+          Mesas disponibles martes a domingo. Reserva con 24h de anticipación para garantizar tu espacio.
+        </p>
+
+        <div class="res-info-hours">
+          <div class="hour-row">
+            <span class="hour-day" data-es="Lunes" data-en="Monday">Lunes</span>
+            <span class="hour-closed" data-es="Cerrado" data-en="Closed">Cerrado</span>
+          </div>
+          <div class="hour-row">
+            <span class="hour-day" data-es="Mar — Jue" data-en="Tue — Thu">Mar — Jue</span>
+            <span class="hour-time" id="landHorarioLj">18:00 — 01:00</span>
+          </div>
+          <div class="hour-row">
+            <span class="hour-day" data-es="Vie — Sáb" data-en="Fri — Sat">Vie — Sáb</span>
+            <span class="hour-time" id="landHorarioVs">18:00 — 03:00</span>
+          </div>
+          <div class="hour-row">
+            <span class="hour-day" data-es="Domingo" data-en="Sunday">Domingo</span>
+            <span class="hour-time" id="landHorarioDom">17:00 — 23:00</span>
+          </div>
+        </div>
+
+        <div class="res-info-contact">
+          <div class="contact-item">
+            <div class="contact-ico"><i class="fas fa-map-marker-alt"></i></div>
+            <span id="landDireccion">521-525 Hartford Ave, Providence, RI 02909</span>
+          </div>
+          <div class="contact-item">
+            <div class="contact-ico"><i class="fab fa-whatsapp"></i></div>
+            <span id="landWhatsapp">+1 (401) 555-0199</span>
+          </div>
+          <div class="contact-item">
+            <div class="contact-ico"><i class="fas fa-envelope"></i></div>
+            <span id="landEmail">reservations@fenixprovidence.com</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="res-form-wrap">
+        <div class="form-title" data-es="Reservar Mesa" data-en="Reserve a Table">Reservar Mesa</div>
+        <div class="form-subtitle"
+          data-es="Te confirmaremos por WhatsApp en menos de 30 minutos."
+          data-en="We'll confirm via WhatsApp within 30 minutes.">
+          Te confirmaremos por WhatsApp en menos de 30 minutos.
+        </div>
+        <form id="resForm" onsubmit="submitRes(event)">
+          <div class="frow">
+            <div class="fg">
+              <label data-es="Nombre" data-en="Name">Nombre</label>
+              <input type="text" id="resNombre" required
+                data-placeholder-es="Tu nombre completo" data-placeholder-en="Your full name"
+                placeholder="Tu nombre completo" />
+            </div>
+            <div class="fg">
+              <label data-es="Teléfono / WhatsApp" data-en="Phone / WhatsApp">Teléfono / WhatsApp</label>
+              <input type="tel" id="resTelefono" required placeholder="+1 (401) ..." />
+            </div>
+          </div>
+          <div class="frow">
+            <div class="fg">
+              <label data-es="Fecha" data-en="Date">Fecha</label>
+              <input type="date" id="resDate" required />
+            </div>
+            <div class="fg">
+              <label data-es="Hora" data-en="Time">Hora</label>
+              <select id="resHora" required>
+                <option value="" data-es="Seleccionar" data-en="Select">Seleccionar</option>
+                <option>18:00</option><option>19:00</option><option>20:00</option>
+                <option>21:00</option><option>22:00</option><option>23:00</option>
+              </select>
+            </div>
+          </div>
+          <div class="frow">
+            <div class="fg">
+              <label data-es="Personas" data-en="Guests">Personas</label>
+              <select id="resPersonas" required>
+                <option value="" data-es="Nº de personas" data-en="No. of guests">Nº de personas</option>
+                <option value="2"  data-es="1 – 2 personas" data-en="1 – 2 guests">1 – 2 personas</option>
+                <option value="4"  data-es="3 – 4 personas" data-en="3 – 4 guests">3 – 4 personas</option>
+                <option value="6"  data-es="5 – 6 personas" data-en="5 – 6 guests">5 – 6 personas</option>
+                <option value="10" data-es="7 – 10 personas" data-en="7 – 10 guests">7 – 10 personas</option>
+                <option value="15" data-es="+10 (Evento privado)" data-en="+10 (Private event)">+10 (Evento privado)</option>
+              </select>
+            </div>
+            <div class="fg">
+              <label data-es="Zona" data-en="Area">Zona</label>
+              <select>
+                <option data-es="Sin preferencia" data-en="No preference">Sin preferencia</option>
+                <option data-es="Rooftop Terrace" data-en="Rooftop Terrace">Rooftop Terrace</option>
+                <option data-es="Zona VIP" data-en="VIP Zone">Zona VIP</option>
+                <option data-es="Barra" data-en="Bar">Barra</option>
+                <option data-es="Sala interior" data-en="Indoor lounge">Sala interior</option>
+              </select>
+            </div>
+          </div>
+          <div class="frow one">
+            <div class="fg">
+              <label data-es="Ocasión especial (opcional)" data-en="Special occasion (optional)">Ocasión especial (opcional)</label>
+              <textarea
+                id="resNotas"
+                data-placeholder-es="Cumpleaños, aniversario, evento corporativo..."
+                data-placeholder-en="Birthday, anniversary, corporate event..."
+                placeholder="Cumpleaños, aniversario, evento corporativo..."></textarea>
+            </div>
+          </div>
+          <button type="submit" class="btn-submit">
+            <i class="fas fa-calendar-check"></i>
+            <span data-es="Confirmar Reserva" data-en="Confirm Reservation">Confirmar Reserva</span>
+          </button>
+        </form>
+        <div class="res-toast" id="resToast">
+          <i class="fas fa-circle-check" style="color:var(--teal);margin-right:8px"></i>
+          <span data-es="¡Reserva recibida! Te contactaremos por WhatsApp en menos de 30 minutos."
+                data-en="Reservation received! We'll contact you via WhatsApp within 30 minutes.">
+            ¡Reserva recibida! Te contactaremos por WhatsApp en menos de 30 minutos.
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════
+     FOOTER
+═══════════════════════════════════════ -->
+<footer>
+  <div class="foot-grid">
+    <div>
+      <div class="foot-brand-name">FÉNIX</div>
+      <div class="foot-brand-city" data-es="Coffee &amp; Lounge · Providence, RI" data-en="Coffee &amp; Lounge · Providence, RI">Bar Lounge · Providence, RI</div>
+      <p class="foot-tagline"
+        data-es="Una experiencia de bar que trasciende la noche. Donde Miami se convierte en un estado del alma."
+        data-en="A bar experience that transcends the night. Where Miami becomes a state of mind.">
+        Una experiencia de bar que trasciende la noche. Donde Miami se convierte en un estado del alma.
+      </p>
+      <div class="foot-socials">
+        <div class="soc"><i class="fab fa-instagram"></i></div>
+        <div class="soc"><i class="fab fa-facebook-f"></i></div>
+        <div class="soc"><i class="fab fa-tiktok"></i></div>
+        <div class="soc"><i class="fab fa-whatsapp"></i></div>
+        <div class="soc"><i class="fab fa-spotify"></i></div>
+      </div>
+    </div>
+
+    <div class="foot-col">
+      <h5 data-es="Navegación" data-en="Navigation">Navegación</h5>
+      <ul>
+        <li onclick="go('#menu')"><i class="fas fa-circle" style="font-size:.35rem"></i><span data-es="Carta & Menú" data-en="Menu & Drinks">Carta & Menú</span></li>
+        <li onclick="go('#gallery')"><i class="fas fa-circle" style="font-size:.35rem"></i><span data-es="Galería" data-en="Gallery">Galería</span></li>
+        <li onclick="go('#experience')"><i class="fas fa-circle" style="font-size:.35rem"></i><span data-es="Experiencia" data-en="Experience">Experiencia</span></li>
+        <li onclick="go('#reservas')"><i class="fas fa-circle" style="font-size:.35rem"></i><span data-es="Reservaciones" data-en="Reservations">Reservaciones</span></li>
+      </ul>
+    </div>
+
+    <div class="foot-col">
+      <h5 data-es="Horarios" data-en="Hours">Horarios</h5>
+      <ul>
+        <li><i class="fas fa-minus"></i><span data-es="Lunes: Cerrado" data-en="Monday: Closed">Lunes: Cerrado</span></li>
+        <li><i class="fas fa-minus"></i><span>Mar – Jue: 18–01h</span></li>
+        <li><i class="fas fa-minus"></i><span>Vie – Sáb: 18–03h</span></li>
+        <li><i class="fas fa-minus"></i><span data-es="Dom: 17–23h" data-en="Sun: 17–23h">Dom: 17–23h</span></li>
+      </ul>
+    </div>
+
+    <div class="foot-col">
+      <h5 data-es="Contacto" data-en="Contact">Contacto</h5>
+      <ul>
+        <li><i class="fas fa-map-marker-alt"></i>521-525 Hartford Ave, Providence, RI</li>
+        <li><i class="fas fa-phone"></i>+1 (401) 555-0199</li>
+        <li><i class="fas fa-envelope"></i>hello@fenixprovidence.com</li>
+        <li><i class="fab fa-instagram"></i>@fenixprovidence</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="foot-bottom">
+    <p>© 2026 Fénix Coffee &amp; Lounge · Providence, RI. <span data-es="Todos los derechos reservados." data-en="All rights reserved.">Todos los derechos reservados.</span></p>
+    <p data-es="Consumo responsable · Prohibido menores de 21 años" data-en="Drink responsibly · Must be 21+ to enter">Consumo responsable · Prohibido menores de 21 años</p>
+  </div>
+</footer>
+
+<!-- Lightbox -->
+<div class="lb" id="lb" onclick="closeLb()">
+  <button class="lb-close" onclick="closeLb()"><i class="fas fa-times"></i></button>
+  <div id="lb-content" style="font-size:8rem"></div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SCRIPTS
+═══════════════════════════════════════ -->
+<script>
+// ── IDIOMA ────────────────────────────────────
+let LANG = 'es';
+
+function setLang(l) {
+  LANG = l;
+  document.documentElement.setAttribute('data-lang', l);
+  // Sincronizar todos los botones de idioma (navbar + drawer)
+  ['btn-es','btn-es-m'].forEach(id => { const el = document.getElementById(id); if(el) el.classList.toggle('active', l === 'es'); });
+  ['btn-en','btn-en-m'].forEach(id => { const el = document.getElementById(id); if(el) el.classList.toggle('active', l === 'en'); });
+
+  // Actualizar todos los elementos con data-es / data-en
+  document.querySelectorAll('[data-es]').forEach(el => {
+    const val = el.getAttribute('data-' + l);
+    if (!val) return;
+    if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
+      el.placeholder = el.getAttribute('data-placeholder-' + l) || val;
+    } else if (el.tagName === 'OPTION') {
+      el.textContent = val;
+    } else {
+      el.innerHTML = val;
+    }
+  });
+
+  // Placeholders especiales
+  document.querySelectorAll('[data-placeholder-' + l + ']').forEach(el => {
+    el.placeholder = el.getAttribute('data-placeholder-' + l);
+  });
+}
+
+// ── NAVBAR ────────────────────────────────────
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', scrollY > 70);
+});
+
+function go(sel) {
+  document.querySelector(sel)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ── BURGER ────────────────────────────────────
+document.getElementById('burgerBtn').addEventListener('click', () => {
+  document.getElementById('navDrawer').classList.add('open');
+  document.body.style.overflow = 'hidden';
+});
+function closeDrawer() {
+  document.getElementById('navDrawer').classList.remove('open');
+  document.body.style.overflow = '';
+}
+document.getElementById('drawerClose').addEventListener('click', closeDrawer);
+
+// ── HERO SLIDESHOW ────────────────────────────
+const slides = document.querySelectorAll('.slide');
+const dotsEl = document.getElementById('heroDots');
+let cur = 0;
+
+slides.forEach((_, i) => {
+  const d = document.createElement('div');
+  d.className = 'hero-dot' + (i === 0 ? ' active' : '');
+  d.addEventListener('click', () => goSlide(i));
+  dotsEl.appendChild(d);
+});
+
+function goSlide(n) {
+  slides[cur].classList.remove('active');
+  dotsEl.children[cur].classList.remove('active');
+  cur = n;
+  slides[cur].classList.add('active');
+  dotsEl.children[cur].classList.add('active');
+}
+setInterval(() => goSlide((cur + 1) % slides.length), 5500);
+
+// ── MENU TABS ─────────────────────────────────
+function switchTab(btn, panel) {
+  document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.menu-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  const el = document.getElementById('mp-' + panel);
+  el.classList.add('active');
+  el.querySelectorAll('.reveal').forEach(r => { r.classList.remove('up'); setTimeout(() => r.classList.add('up'), 60); });
+}
+
+// ── REVEAL ON SCROLL ─────────────────────────
+const revObs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('up'); });
+}, { threshold: 0.12 });
+document.querySelectorAll('.reveal').forEach(el => revObs.observe(el));
+
+// ── STATS COUNTER ─────────────────────────────
+const statObs = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (!entry.isIntersecting) return;
+    const el = entry.target;
+    const isDec = el.hasAttribute('data-count-dec');
+    const target = parseFloat(isDec ? el.dataset.countDec : el.dataset.count);
+    const dur = 1800, step = dur / 60;
+    let v = 0;
+    const inc = target / (dur / step);
+    const t = setInterval(() => {
+      v = Math.min(v + inc, target);
+      if (isDec) el.textContent = v.toFixed(1);
+      else if (target >= 1000) el.textContent = Math.floor(v).toLocaleString('es-CL');
+      else el.textContent = Math.floor(v);
+      if (v >= target) clearInterval(t);
+    }, step);
+    statObs.unobserve(el);
+  });
+}, { threshold: 0.5 });
+document.querySelectorAll('[data-count],[data-count-dec]').forEach(el => statObs.observe(el));
+
+// ── FECHA MIN RESERVAS ────────────────────────
+const rd = document.getElementById('resDate');
+if (rd) { const t = new Date(); t.setDate(t.getDate() + 1); rd.min = t.toISOString().split('T')[0]; }
+
+// ── FORMULARIO RESERVA ────────────────────────
+async function submitRes(e) {
+  e.preventDefault();
+  const btn  = e.target.querySelector('.btn-submit');
+  const orig = btn.innerHTML;
+  btn.innerHTML = `<span style="width:18px;height:18px;border:2px solid rgba(3,7,20,.3);border-top-color:var(--ink);border-radius:50%;animation:spin .6s linear infinite;display:inline-block;margin-right:8px"></span>${LANG === 'es' ? 'Enviando...' : 'Sending...'}`;
+  btn.disabled = true;
+
+  const nombre   = document.getElementById('resNombre')?.value?.trim()   || '';
+  const telefono = document.getElementById('resTelefono')?.value?.trim() || '';
+  const fecha    = document.getElementById('resDate')?.value             || '';
+  const hora     = document.getElementById('resHora')?.value             || '';
+  const personas = document.getElementById('resPersonas')?.value         || '2';
+  const notas    = document.getElementById('resNotas')?.value?.trim()    || '';
+
+  try {
+    const res = await fetch('api/reservas.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ nombre, telefono, fecha, hora, personas: parseInt(personas), notas })
+    });
+    const json = await res.json();
+    if (!json.ok) throw new Error(json.msg || 'Error');
+
+    btn.innerHTML = orig;
+    btn.disabled = false;
+    const toast = document.getElementById('resToast');
+    toast.classList.add('show');
+    e.target.reset();
+    setTimeout(() => toast.classList.remove('show'), 7000);
+  } catch(err) {
+    btn.innerHTML = orig;
+    btn.disabled = false;
+    // Mostrar toast de error discretamente
+    const toast = document.getElementById('resToast');
+    const toastSpan = toast.querySelector('span');
+    const prevMsg = toastSpan?.textContent;
+    if (toastSpan) toastSpan.textContent = LANG === 'es'
+      ? '⚠ Error al enviar la reserva. Contáctanos directamente.'
+      : '⚠ Could not send reservation. Please contact us directly.';
+    toast.classList.add('show');
+    setTimeout(() => {
+      toast.classList.remove('show');
+      if (toastSpan && prevMsg) toastSpan.textContent = prevMsg;
+    }, 6000);
+  }
+}
+
+// ── CARGA SETTINGS LANDING ────────────────────
+async function cargarLanding() {
+  try {
+    const res  = await fetch('api/landing.php');
+    const json = await res.json();
+    if (!json.ok) return;
+    const cfg = json.data || {};
+    const set = (id, val) => { const el = document.getElementById(id); if (el && val) el.textContent = val; };
+
+    set('landDireccion',  cfg.land_direccion);
+    set('landWhatsapp',   cfg.land_whatsapp || cfg.land_telefono);
+    set('landEmail',      cfg.land_email);
+    set('landHorarioLj',  cfg.land_horario_lj);
+    set('landHorarioVs',  cfg.land_horario_vs);
+    set('landHorarioDom', cfg.land_horario_dom);
+
+    // Hero desc (ES y EN)
+    const heroDesc = document.querySelector('.hero-desc');
+    if (heroDesc) {
+      if (cfg.land_sub_es) heroDesc.setAttribute('data-es', cfg.land_sub_es);
+      if (cfg.land_sub_en) heroDesc.setAttribute('data-en', cfg.land_sub_en);
+      // Actualizar texto visible según idioma actual
+      const cur = document.documentElement.getAttribute('data-lang') || 'es';
+      if (cfg['land_sub_' + cur]) heroDesc.textContent = cfg['land_sub_' + cur];
+    }
+  } catch(e) {
+    // Sin conexión al backend: usar valores estáticos sin error
+  }
+}
+
+// Lanzar carga de settings al iniciar
+cargarLanding();
+
+// ── LIGHTBOX ──────────────────────────────────
+function openLb(el) {
+  document.getElementById('lb-content').textContent = el.textContent.replace('', '').trim().charAt(0) + el.textContent.trim().charAt(0);
+  document.getElementById('lb').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeLb() {
+  document.getElementById('lb').classList.remove('open');
+  document.body.style.overflow = '';
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLb(); });
+</script>
+</body>
+</html>

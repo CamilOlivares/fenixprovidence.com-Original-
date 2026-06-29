@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Comandas — Fénix Coffee &amp; Lounge</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <link href="assets/css/fenix.css" rel="stylesheet">
+  <style>
+    /* ══════════════════════════════════════════════════════
+       COMANDAS — CSS RESPONSIVO v2
+       Breakpoints: desktop >992 / tablet 768-991 / móvil <768 / xs <576
+    ══════════════════════════════════════════════════════ */
+
+    /* ── Grid de mesas ── */
+    .mesas-grid {
+      display: flex; flex-wrap: wrap; gap: 8px;
+    }
+    .mesa-btn {
+      border-radius: 8px; padding: 8px 14px;
+      font-size: .78rem; font-weight: 700;
+      cursor: pointer; transition: all .2s;
+      border: 2px solid transparent;
+      display: flex; flex-direction: column;
+      align-items: center; gap: 2px;
+      min-width: 72px; min-height: 52px;
+      touch-action: manipulation;
+    }
+    .mesa-btn .mesa-lbl { font-size: .62rem; font-weight: 400; opacity: .8; }
+    .mesa-btn.libre    { background: #d4edda; border-color: #28a745; color: #155724; }
+    .mesa-btn.ocupada  { background: #f8d7da; border-color: #dc3545; color: #721c24; }
+    .mesa-btn.comanda  { background: #fff3cd; border-color: #ffc107; color: #856404; }
+    .mesa-btn.selected { background: var(--navy); border-color: var(--navy); color: #fff !important; }
+    .mesa-btn:hover:not(.selected) { transform: scale(1.05); box-shadow: 0 2px 8px rgba(0,0,0,.15); }
+
+    /* ── Carrito ── */
+    .cart-item { padding: 10px 14px; border-bottom: 1px solid #f1f3f5; }
+    .cart-item:last-child { border-bottom: none; }
+    .qty-btn {
+      width: 34px; height: 34px;
+      border-radius: 7px; border: 1px solid #dee2e6;
+      background: #fff; cursor: pointer;
+      font-size: .95rem;
+      display: inline-flex; align-items: center; justify-content: center;
+      transition: all .15s; touch-action: manipulation;
+    }
+    .qty-btn:hover  { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .cart-empty { text-align: center; padding: 32px 16px; color: #9ca3af; }
+    .cart-empty i { font-size: 2rem; display: block; margin-bottom: 8px; opacity: .4; }
+    .cart-footer { border-top: 1px solid #e9ecef; padding: 14px; background: #fff; }
+
+    /* ── Categorías pill ── */
+    .menu-cat-pill {
+      border-radius: 20px; padding: 6px 14px;
+      font-size: .75rem; font-weight: 600;
+      cursor: pointer; border: 1px solid #dee2e6;
+      background: #f8f9fb; color: #6b7280;
+      transition: all .2s; white-space: nowrap;
+      touch-action: manipulation;
+    }
+    .menu-cat-pill.active { background: var(--navy); border-color: var(--navy); color: #fff; }
+
+    /* ── Items del menú ── */
+    .menu-item-row {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border-bottom: 1px solid #f1f3f5;
+      transition: background .15s;
+    }
+    .menu-item-row:last-child { border-bottom: none; }
+    .menu-item-row:hover { background: #f0f7ff; }
+    .menu-thumb { width: 40px; height: 40px; border-radius: 8px; object-fit: cover; flex-shrink: 0; }
+    .menu-thumb-placeholder {
+      width: 40px; height: 40px; border-radius: 8px;
+      background: #f1f3f5; display: flex;
+      align-items: center; justify-content: center;
+      font-size: 18px; flex-shrink: 0;
+    }
+    .btn-add {
+      width: 36px; height: 36px;
+      border-radius: 8px; border: none;
+      background: var(--gold); color: #0a0a0f;
+      font-size: 1.1rem; font-weight: 700;
+      cursor: pointer; flex-shrink: 0;
+      transition: all .15s;
+      display: flex; align-items: center; justify-content: center;
+      touch-action: manipulation;
+    }
+    .btn-add:hover  { background: var(--navy); color: #fff; transform: scale(1.1); }
+    .btn-add:active { transform: scale(.95); }
+
+    /* ── Lista de comandas ── */
+    .comanda-row {
+      display: flex; align-items: center; gap: 8px;
+      padding: 12px 16px; border-bottom: 1px solid #f1f3f5;
+      cursor: pointer; transition: background .15s;
+    }
+    .comanda-row:last-child { border-bottom: none; }
+    .comanda-row:hover { background: #f8f9fb; }
+    .estado-badge {
+      font-size: .65rem; font-weight: 700;
+      padding: 3px 9px; border-radius: 20px; white-space: nowrap;
+    }
+    .estado-abierta   { background: #d4edda; color: #155724; }
+    .estado-cobrada   { background: #e2e8f0; color: #4a5568; }
+    .estado-cancelada { background: #fee2e2; color: #991b1b; }
+
+    /* ── Barra de búsqueda ── */
+    .search-bar { position: relative; flex: 1; min-width: 0; max-width: 220px; }
+    .search-bar input { padding-left: 2rem; border-radius: 8px; font-size: .82rem; width: 100%; }
+    .search-bar .fa-search {
+      position: absolute; left: .7rem; top: 50%;
+      transform: translateY(-50%); color: #9ca3af;
+      font-size: .75rem; pointer-events: none;
+    }
+
+    /* ── Destinos ── */
+    .destino-barra  { background: rgba(31,56,100,.1); color: var(--navy); font-size: .6rem; border-radius: 4px; padding: 1px 5px; }
+    .destino-cocina { background: #f0fdf4; color: #166534; font-size: .6rem; border-radius: 4px; padding: 1px 5px; }
+
+    /* ── Paneles: altura dinámica ── */
+    .panel-flex {
+      display: flex; flex-direction: column;
+      height: calc(100vh - 360px);
+      min-height: 380px;
+    }
+
+    /* ── Tab switcher (oculto en desktop) ── */
+    .panel-tabs-mobile { display: none; }
+
+    /* ══════════════════════════════════════════════════════
+       TABLET — 768px a 991px
+    ══════════════════════════════════════════════════════ */
+    @media (min-width: 768px) and (max-width: 991px) {
+      .panel-flex { height: calc(100vh - 320px); min-height: 320px; }
+      .search-bar { max-width: 180px; }
+      .mesa-btn   { min-width: 66px; padding: 7px 10px; }
+      .section-card .section-header { flex-wrap: wrap; gap: 6px; }
+    }
+
+    /* ══════════════════════════════════════════════════════
+       MÓVIL — < 992px (tab switcher activo)
+    ══════════════════════════════════════════════════════ */
+    @media (max-width: 991px) {
+      /* Tab switcher visible */
+      .panel-tabs-mobile {
+        display: flex;
+        background: #f1f3f5;
+        border-radius: 10px;
+        padding: 4px;
+        margin-bottom: 12px;
+        gap: 4px;
+      }
+      .ptab {
+        flex: 1; text-align: center;
+        padding: 10px 8px; border-radius: 7px;
+        font-size: .82rem; font-weight: 600;
+        border: none; background: transparent;
+        color: #6b7280; cursor: pointer;
+        transition: all .2s;
+        display: flex; align-items: center; justify-content: center; gap: 6px;
+        touch-action: manipulation;
+      }
+      .ptab.active { background: #fff; color: var(--navy); box-shadow: 0 1px 4px rgba(0,0,0,.1); }
+      .ptab .badge-cnt {
+        background: var(--gold); color: #fff;
+        border-radius: 10px; padding: 1px 6px;
+        font-size: .65rem; font-weight: 700;
+      }
+      /* Ocultar panel inactivo */
+      .col-lg-5.panel-hidden,
+      .col-lg-7.panel-hidden { display: none !important; }
+
+      /* Panel ocupa más alto en móvil */
+      .panel-flex { height: calc(100vh - 300px); min-height: 340px; }
+
+      /* Search bar full width */
+      .search-bar { max-width: 100% !important; }
+
+      /* Reloj topbar: ocultar para dar espacio */
+      #topbar-clock { display: none; }
+
+      /* Section header: flex-wrap para que no se rompa */
+      .section-card .section-header { flex-wrap: wrap; gap: 6px; }
+
+      /* Mesa grid: botones más pequeños */
+      .mesa-btn { min-width: 62px; padding: 7px 8px; }
+    }
+
+    /* ══════════════════════════════════════════════════════
+       MÓVIL PEQUEÑO — < 576px
+    ══════════════════════════════════════════════════════ */
+    @media (max-width: 575px) {
+      /* Content area con menos padding */
+      .content-area { padding: 12px !important; }
+
+      /* Mesas compactas */
+      .mesa-btn { min-width: 56px; padding: 6px 7px; font-size: .72rem; min-height: 44px; }
+
+      /* Comanda row: 2 líneas en pantallas muy chicas */
+      .comanda-row { flex-wrap: wrap; padding: 10px 12px; gap: 5px; }
+      .comanda-row .flex-grow-1 { width: 100%; min-width: 0; }
+      .comanda-row > .fw-bold   { flex-shrink: 0; }
+
+      /* Cart items compactos */
+      .cart-item { padding: 8px 10px; }
+
+      /* Qty botones más grandes para touch */
+      .qty-btn { width: 38px; height: 38px; font-size: 1rem; }
+
+      /* Menú items: padding reducido */
+      .menu-item-row { padding: 8px 10px; gap: 8px; }
+
+      /* Tab labels más cortos */
+      .ptab { font-size: .76rem; padding: 9px 6px; }
+      .ptab i { font-size: .85rem; }
+
+      /* Modal detalle: full screen en xs */
+      #modalDetalle .modal-dialog,
+      #modalCobrar  .modal-dialog { margin: 8px; }
+
+      /* Método de pago: texto más chico */
+      .btn-group label { font-size: .75rem; padding: 7px 6px; }
+
+      /* Panel flex: más alto en móvil pequeño */
+      .panel-flex { height: calc(100vh - 260px); min-height: 300px; }
+    }
+  </style>
+</head>
+<body>
+<div id="sidebar">
+  <div class="sidebar-brand"><div class="brand-title">🦅 FÉNIX</div><div class="brand-sub">Coffee &amp; Lounge · Providence RI</div></div>
+  <div class="sidebar-user"><div class="user-info d-flex flex-column"><span id="sb-nombre">—</span><small id="sb-cargo">—</small></div></div>
+  <nav>
+    <div class="nav-section">📋 Proyecto Fénix</div>
+    <a href="dashboard.html"    class="nav-link"><i class="fas fa-th-large"></i>Dashboard</a>
+    <a href="proyecto.html"     class="nav-link"><i class="fas fa-project-diagram"></i>Resumen Proyecto</a>
+    <a href="etapas.html"       class="nav-link"><i class="fas fa-layer-group"></i>Etapas</a>
+    <a href="tareas.html"       class="nav-link"><i class="fas fa-tasks"></i>Tareas</a>
+    <a href="capex.html"        class="nav-link"><i class="fas fa-file-invoice-dollar"></i>CAPEX</a>
+    <div class="nav-section">🍸 Administración</div>
+    <a href="mesas.html"        class="nav-link"><i class="fas fa-chair"></i>Mesas</a>
+    <a href="config-mesas.html" class="nav-link"><i class="fas fa-sliders-h"></i>Config. Mesas</a>
+    <a href="comandas.html"     class="nav-link active"><i class="fas fa-receipt"></i>Comandas</a>
+    <a href="menu.html"         class="nav-link"><i class="fas fa-utensils"></i>Menú</a>
+    <a href="inventario.html"   class="nav-link"><i class="fas fa-boxes"></i>Inventario</a>
+    <a href="proveedores.html"       class="nav-link"><i class="fas fa-truck"></i>Proveedores</a>
+    <a href="finanzas.html"     class="nav-link"><i class="fas fa-chart-line"></i>Finanzas</a>
+    <a href="gastos.html"       class="nav-link"><i class="fas fa-file-invoice"></i>Gastos</a>
+    <div class="nav-section">👥 Clientes</div>
+    <a href="clientes.html"     class="nav-link"><i class="fas fa-address-book"></i>Base de Clientes</a>
+    <a href="descuentos.html"   class="nav-link"><i class="fas fa-tags"></i>Descuentos &amp; Beneficios</a>
+    <div class="nav-section">👨‍💼 Equipo</div>
+    <a href="personal.html"     class="nav-link"><i class="fas fa-users"></i>Personal</a>
+    <a href="mensajeria.html"   class="nav-link"><i class="fas fa-comments"></i>Mensajería</a>
+    <div class="nav-section">📣 Comercial</div>
+    <a href="marketing.html"    class="nav-link"><i class="fas fa-bullhorn"></i>Marketing</a>
+    <a href="reportes.html"     class="nav-link"><i class="fas fa-chart-bar"></i>Reportes</a>
+    <div class="nav-section">⚙️ Sistema</div>
+    <a href="configuracion.html" class="nav-link"><i class="fas fa-cog"></i>Configuración</a>
+    <a href="login.html"         class="nav-link"><i class="fas fa-sign-out-alt"></i>Cerrar sesión</a>
+  </nav>
+  <div class="sidebar-footer"><small class="text-white-50">v1.0 · Fénix App © 2026</small></div>
+</div>
+<div class="sidebar-overlay d-none" id="sidebarOverlay"></div>
+
+<div id="main-content">
+  <div id="topbar">
+    <button class="topbar-toggle" id="sidebarToggle"><i class="fas fa-bars"></i></button>
+    <div class="topbar-title"><i class="fas fa-receipt text-gold me-2"></i>Comandas</div>
+    <div class="ms-auto d-flex align-items-center gap-2">
+      <span id="topbar-clock" class="text-muted small"></span>
+      <button class="btn btn-sm btn-outline-secondary" onclick="cargarDatos()" title="Refrescar todo"><i class="fas fa-sync"></i></button>
+    </div>
+  </div>
+
+  <div class="content-area">
+
+    <!-- Selector de mesa -->
+    <div class="section-card mb-3">
+      <div class="section-header">
+        <h6><i class="fas fa-chair text-navy me-2"></i>Seleccionar mesa</h6>
+        <span class="text-muted small" id="mesaActivaHeader">Sin mesa seleccionada</span>
+      </div>
+      <div class="section-body py-2">
+        <div id="mesasGrid" class="mesas-grid">
+          <div class="text-muted small"><i class="fas fa-spinner fa-spin me-1"></i>Cargando…</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab switcher — solo visible en móvil -->
+    <div class="panel-tabs-mobile">
+      <button class="ptab active" id="ptabPedido" onclick="switchPanelTab('pedido')">
+        <i class="fas fa-shopping-basket"></i> Pedido
+        <span class="badge-cnt" id="ptabCnt">0</span>
+      </button>
+      <button class="ptab" id="ptabMenu" onclick="switchPanelTab('menu')">
+        <i class="fas fa-utensils"></i> Menú
+      </button>
+    </div>
+
+    <!-- Carrito + Menú -->
+    <div class="row g-3">
+
+      <!-- Carrito -->
+      <div class="col-lg-5 col-xl-4" id="panelCarrito">
+        <div class="section-card panel-flex">
+          <div class="section-header">
+            <h6><i class="fas fa-shopping-basket text-gold me-2"></i>Pedido actual</h6>
+            <span id="cartCnt" class="badge bg-secondary">0 items</span>
+          </div>
+          <div class="flex-grow-1 overflow-auto" id="carritoBody">
+            <div class="cart-empty"><i class="fas fa-utensils"></i>Selecciona una mesa<br>y agrega productos →</div>
+          </div>
+          <div id="cartFooter" style="display:none" class="cart-footer">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="fw-bold text-muted small">TOTAL PEDIDO</span>
+              <span class="fw-bold fs-5 text-navy" id="cartTotal">$0</span>
+            </div>
+            <textarea id="notasComanda" class="form-control form-control-sm mb-2" rows="2"
+              placeholder="Notas (alergias, sin hielo, punto de cocción…)"></textarea>
+            <div class="d-flex gap-2">
+              <button class="btn btn-sm btn-outline-danger" onclick="limpiarCarrito()" title="Vaciar"><i class="fas fa-trash"></i></button>
+              <button class="btn btn-gold btn-sm fw-bold flex-fill" onclick="confirmarPedido()">
+                <i class="fas fa-paper-plane me-1"></i>Confirmar pedido
+              </button>
+            </div>
+          </div>
+          <div id="cartNoMesa" class="cart-footer text-center text-muted small py-3">
+            <i class="fas fa-arrow-up me-1"></i>Elige una mesa arriba para comenzar
+          </div>
+        </div>
+      </div>
+
+      <!-- Menú browser -->
+      <div class="col-lg-7 col-xl-8" id="panelMenu">
+        <div class="section-card panel-flex">
+          <div class="section-header">
+            <h6><i class="fas fa-utensils text-navy me-2"></i>Menú</h6>
+            <div class="search-bar">
+              <i class="fas fa-search"></i>
+              <input type="text" class="form-control form-control-sm" id="searchMenu"
+                     placeholder="Buscar producto…" oninput="filtrarMenu()">
+            </div>
+          </div>
+          <div class="px-3 pt-2 pb-1">
+            <div id="catPills" class="d-flex gap-1 flex-wrap"></div>
+          </div>
+          <div class="flex-grow-1 overflow-auto" id="menuBrowser">
+            <div class="text-center text-muted py-4 small"><i class="fas fa-spinner fa-spin me-1"></i>Cargando menú…</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Comandas activas -->
+    <div class="section-card mt-3">
+      <div class="section-header">
+        <h6>
+          <i class="fas fa-list-alt text-navy me-2"></i>Comandas
+          <span class="badge bg-warning text-dark ms-1" id="cntActivas">0</span>
+        </h6>
+        <div class="d-flex gap-2 align-items-center">
+          <select id="filtroEstado" class="form-select form-select-sm" style="width:auto" onchange="cargarComandas()">
+            <option value="abierta">Abiertas</option>
+            <option value="">Todas hoy</option>
+            <option value="cobrada">Cobradas</option>
+          </select>
+          <button class="btn btn-sm btn-outline-secondary" onclick="cargarComandas()"><i class="fas fa-sync"></i></button>
+        </div>
+      </div>
+      <div class="section-body p-0" id="listaComandasActivas">
+        <div class="text-center text-muted py-3 small">Sin comandas</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Modal cobrar -->
+<div class="modal fade" id="modalCobrar" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content">
+      <div class="modal-header bg-navy text-white">
+        <h6 class="modal-title"><i class="fas fa-cash-register me-2"></i>Cobrar comanda</h6>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="cobrarComandaId">
+        <div class="text-center mb-3">
+          <div class="text-muted small mb-1">Mesa <span id="cobrarMesaLabel" class="fw-bold"></span></div>
+          <div class="fw-bold fs-4 text-navy" id="cobrarTotal">$0</div>
+        </div>
+        <div id="cobrarItems" class="mb-3" style="font-size:.8rem;max-height:160px;overflow-y:auto;border:1px solid #dee2e6;border-radius:8px;padding:8px"></div>
+        <label class="form-label small fw-semibold">Método de pago</label>
+        <div class="btn-group w-100" role="group">
+          <input type="radio" class="btn-check" name="metodo" id="metEfectivo" value="efectivo" checked>
+          <label class="btn btn-outline-secondary btn-sm" for="metEfectivo">💵 Efectivo</label>
+          <input type="radio" class="btn-check" name="metodo" id="metTarjeta" value="tarjeta">
+          <label class="btn btn-outline-secondary btn-sm" for="metTarjeta">💳 Tarjeta</label>
+          <input type="radio" class="btn-check" name="metodo" id="metTransfer" value="transferencia">
+          <label class="btn btn-outline-secondary btn-sm" for="metTransfer">📲 Transfer.</label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+        <button class="btn btn-gold btn-sm fw-bold" onclick="ejecutarCobro()"><i class="fas fa-check me-1"></i>Confirmar cobro</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal detalle -->
+<div class="modal fade" id="modalDetalle" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header bg-navy text-white">
+        <h6 class="modal-title"><i class="fas fa-receipt me-2"></i>Detalle de comanda</h6>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-0" id="detalleBody">
+        <div class="text-center py-3"><i class="fas fa-spinner fa-spin"></i></div>
+      </div>
+      <div class="modal-footer" id="detalleFtr">
+        <button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="assets/js/fenix.js?v=2026061701"></script>
+<script>
+// ── Auth Guard Fénix ───────────────────────────────────────
+(function(){
+  var s = FenixSession.get();
+  if (!s) { window.location.href = 'login.html'; return; }
+  document.addEventListener('DOMContentLoaded', function(){
+    var nombre = s.nombre || '';
+    var cargo  = s.cargo  || s.rol || '';
+    var avatar = s.avatar || '';
+    // Convención sb-* (etapas, menu, comandas, etc.)
+    var e; 
+    e = document.getElementById('sb-nombre');    if(e) e.textContent = nombre;
+    e = document.getElementById('sb-cargo');     if(e) e.textContent = cargo;
+    e = document.getElementById('sb-avatar');    if(e) e.textContent = avatar;
+    // Convención sidebar* (dashboard, reportes, etc.)
+    e = document.getElementById('sidebarNombre');    if(e) e.textContent = nombre;
+    e = document.getElementById('sidebarRolLabel');  if(e) e.textContent = cargo;
+    e = document.getElementById('sidebarAvatar');    if(e) e.textContent = avatar;
+    e = document.getElementById('topbarAvatar');     if(e) e.textContent = avatar;
+  });
+})();
+</script>
+<script>
+// Estado global
+let MESAS      = [];
+let CATEGORIAS = [];
+let MENU_ITEMS = [];
+let COMANDAS   = [];
+let MESA_ACTIVA = null;
+let CARRITO    = [];
+let CAT_ACTIVA = 'all';
+
+// Reloj
+setInterval(() => {
+  const el = document.getElementById('topbar-clock');
+  if (el) el.textContent = new Date().toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit'});
+}, 1000);
+
+document.addEventListener('DOMContentLoaded', async () => {
+  await cargarDatos();
+  setInterval(cargarComandas, 30000);
+});
+
+// ── Carga inicial ─────────────────────────────────────────
+async function cargarDatos() {
+  try {
+    const [rMesas, rCats, rItems] = await Promise.all([
+      FenixAPI.get('mesas.php'),
+      FenixAPI.get('menu.php?scope=categorias'),
+      FenixAPI.get('menu.php'),
+    ]);
+    MESAS      = rMesas?.data  || [];
+    CATEGORIAS = rCats?.data   || [];
+    MENU_ITEMS = (rItems?.data || []).filter(i => i.disponible != 0);
+    renderMesas();
+    renderCatPills();
+    filtrarMenu();
+    await cargarComandas();
+  } catch (e) { showToast('Error al cargar: ' + e.message, 'danger'); }
+}
+
+async function cargarComandas() {
+  const estado = document.getElementById('filtroEstado').value;
+  try {
+    const res = await FenixAPI.get('comandas.php' + (estado ? '?estado=' + estado : ''));
+    COMANDAS = res?.data || [];
+    renderComandas();
+    renderMesas();
+  } catch(e) { /* silencioso */ }
+}
+
+// ── Mesas ─────────────────────────────────────────────────
+function mesaLabel(m) {
+  const n = m.numero || '';
+  if (n === 'B1' || n === 'Barra') return 'Barra';
+  if (/^VIP(\d+)$/.test(n)) { const l=['A','B','C','D','E','F']; return 'VIP '+(l[parseInt(n.replace('VIP',''))-1]||n.replace('VIP','')); }
+  if (/^M(\d+)$/.test(n)) return 'Mesa '+n.replace('M','');
+  return n;
+}
+
+function renderMesas() {
+  const grid = document.getElementById('mesasGrid');
+  if (!MESAS.length) { grid.innerHTML='<div class="text-muted small">No hay mesas configuradas</div>'; return; }
+  const conComanda = new Set(COMANDAS.filter(c=>c.estado==='abierta'&&c.mesa_id).map(c=>c.mesa_id));
+  grid.innerHTML = MESAS.map(m => {
+    const lbl = mesaLabel(m);
+    const tieneCmd = conComanda.has(m.id);
+    const isActive = MESA_ACTIVA?.id === m.id;
+    const cls = isActive ? 'selected' : tieneCmd ? 'comanda' : (m.estado==='ocupada'?'ocupada':'libre');
+    const sub = tieneCmd ? '🧾 Comanda' : (m.estado==='ocupada'?'Ocupada':'Libre');
+    return `<button class="mesa-btn ${cls}" onclick="seleccionarMesa(${m.id})">${lbl}<span class="mesa-lbl">${sub}</span></button>`;
+  }).join('');
+}
+
+function seleccionarMesa(mesaId) {
+  MESA_ACTIVA = MESAS.find(m => m.id === mesaId) || null;
+  renderMesas();
+  const lbl = MESA_ACTIVA ? mesaLabel(MESA_ACTIVA) : '—';
+  document.getElementById('mesaActivaHeader').textContent = MESA_ACTIVA ? lbl+' seleccionada' : 'Sin mesa seleccionada';
+  const cmdActiva = COMANDAS.find(c => c.mesa_id === mesaId && c.estado === 'abierta');
+  if (cmdActiva) showToast(`${lbl} tiene comanda abierta — agrega items o cóbrala`, 'info');
+  renderCarrito();
+}
+
+// ── Menú ──────────────────────────────────────────────────
+function renderCatPills() {
+  document.getElementById('catPills').innerHTML =
+    `<span class="menu-cat-pill active" onclick="setCat('all',this)">Todos</span>` +
+    CATEGORIAS.map(c=>`<span class="menu-cat-pill" onclick="setCat(${c.id},this)">${c.nombre}</span>`).join('');
+}
+
+function setCat(id, el) {
+  CAT_ACTIVA = id;
+  document.querySelectorAll('.menu-cat-pill').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  filtrarMenu();
+}
+
+function filtrarMenu() {
+  const q = (document.getElementById('searchMenu')?.value||'').toLowerCase().trim();
+  let items = MENU_ITEMS;
+  if (CAT_ACTIVA !== 'all') items = items.filter(i=>i.categoria_id==CAT_ACTIVA);
+  if (q) items = items.filter(i=>i.nombre.toLowerCase().includes(q)||(i.descripcion||'').toLowerCase().includes(q));
+  const browser = document.getElementById('menuBrowser');
+  if (!items.length) { browser.innerHTML='<div class="text-center text-muted py-4 small">Sin resultados</div>'; return; }
+  const eD = { cocina:'🍳', barra:'🍸' };
+  browser.innerHTML = items.map(it => {
+    const imgH = it.imagen
+      ? `<img class="menu-thumb" src="${escHtml(it.imagen)}" alt="" onerror="this.outerHTML='<div class=menu-thumb-placeholder>${eD[it.destino]||'🍽'}</div>'">`
+      : `<div class="menu-thumb-placeholder">${eD[it.destino]||'🍽'}</div>`;
+    return `<div class="menu-item-row">
+      ${imgH}
+      <div class="flex-grow-1" style="min-width:0">
+        <div class="fw-semibold small text-truncate">${escHtml(it.nombre)}</div>
+        <div style="font-size:.68rem">
+          <span class="destino-${it.destino||'cocina'}">${it.destino==='barra'?'🍸 Barra':'🍳 Cocina'}</span>
+          ${it.descripcion?`<span class="text-muted ms-1">${escHtml(it.descripcion.substring(0,40))}${it.descripcion.length>40?'…':''}</span>`:''}
+        </div>
+      </div>
+      <div class="fw-bold text-navy small me-2 text-nowrap">${fmtCLP(it.precio)}</div>
+      <button class="btn-add" onclick="agregarAlCarrito(${it.id})" title="Agregar al pedido">+</button>
+    </div>`;
+  }).join('');
+}
+
+// ── Carrito ───────────────────────────────────────────────
+function agregarAlCarrito(itemId) {
+  if (!MESA_ACTIVA) { showToast('Primero selecciona una mesa', 'warning'); return; }
+  const it = MENU_ITEMS.find(i=>i.id==itemId);
+  if (!it) return;
+  const idx = CARRITO.findIndex(c=>c.menu_item_id===it.id);
+  const eraVacio = CARRITO.length === 0;
+  if (idx>=0) CARRITO[idx].cantidad++;
+  else CARRITO.push({ menu_item_id:it.id, nombre:it.nombre, precio:parseFloat(it.precio), cantidad:1, destino:it.destino||'cocina', notas:'' });
+  renderCarrito();
+  // En móvil, cambiar al tab de Pedido automáticamente al agregar el primer ítem
+  if (eraVacio && window.innerWidth < 992) switchPanelTab('pedido');
+}
+
+function cambiarCantidad(idx, delta) {
+  CARRITO[idx].cantidad = Math.max(1, CARRITO[idx].cantidad + delta);
+  renderCarrito();
+}
+
+function quitarDelCarrito(idx) { CARRITO.splice(idx,1); renderCarrito(); }
+function limpiarCarrito() { CARRITO=[]; renderCarrito(); }
+
+function renderCarrito() {
+  const body   = document.getElementById('carritoBody');
+  const footer = document.getElementById('cartFooter');
+  const noMesa = document.getElementById('cartNoMesa');
+  const cntEl  = document.getElementById('cartCnt');
+  const totEl  = document.getElementById('cartTotal');
+
+  if (!MESA_ACTIVA) {
+    footer.style.display='none'; noMesa.style.display='block';
+    body.innerHTML='<div class="cart-empty"><i class="fas fa-chair"></i>Selecciona una mesa</div>';
+    cntEl.textContent='0 items'; return;
+  }
+  noMesa.style.display='none';
+  if (!CARRITO.length) {
+    body.innerHTML='<div class="cart-empty"><i class="fas fa-plus-circle"></i>Agrega productos<br><small class="text-muted">desde el menú →</small></div>';
+    footer.style.display='none'; cntEl.textContent='0 items'; return;
+  }
+  footer.style.display='block';
+  const total = CARRITO.reduce((s,i)=>s+i.precio*i.cantidad,0);
+  totEl.textContent = fmtCLP(total);
+  const totalItems = CARRITO.reduce((s,i)=>s+i.cantidad,0);
+  cntEl.textContent = totalItems+' items';
+  // Actualizar badge del tab móvil
+  const ptabCnt = document.getElementById('ptabCnt');
+  if (ptabCnt) ptabCnt.textContent = totalItems > 0 ? totalItems : '0';
+  body.innerHTML = CARRITO.map((it,idx)=>`
+    <div class="cart-item">
+      <div class="d-flex align-items-center gap-2">
+        <div class="flex-grow-1" style="min-width:0">
+          <div class="fw-semibold small text-truncate">${escHtml(it.nombre)}</div>
+          <div style="font-size:.68rem;color:#6b7280">${it.destino==='barra'?'🍸 Barra':'🍳 Cocina'} · ${fmtCLP(it.precio)} c/u</div>
+        </div>
+        <div class="d-flex align-items-center gap-1">
+          <button class="qty-btn" onclick="cambiarCantidad(${idx},-1)">−</button>
+          <span class="fw-bold" style="min-width:22px;text-align:center;font-size:.9rem">${it.cantidad}</span>
+          <button class="qty-btn" onclick="cambiarCantidad(${idx},1)">+</button>
+        </div>
+        <div class="fw-bold text-navy small text-nowrap" style="min-width:58px;text-align:right">${fmtCLP(it.precio*it.cantidad)}</div>
+        <button class="btn btn-link text-danger p-0 ms-1" style="font-size:.75rem" onclick="quitarDelCarrito(${idx})"><i class="fas fa-times-circle"></i></button>
+      </div>
+    </div>`).join('');
+}
+
+// ── Tab switcher móvil ────────────────────────────────────
+function switchPanelTab(tab) {
+  const carrito = document.getElementById('panelCarrito');
+  const menu    = document.getElementById('panelMenu');
+  const tPedido = document.getElementById('ptabPedido');
+  const tMenu   = document.getElementById('ptabMenu');
+  if (!carrito || !menu) return;
+
+  if (tab === 'pedido') {
+    carrito.classList.remove('panel-hidden');
+    menu.classList.add('panel-hidden');
+    tPedido.classList.add('active');
+    tMenu.classList.remove('active');
+  } else {
+    menu.classList.remove('panel-hidden');
+    carrito.classList.add('panel-hidden');
+    tMenu.classList.add('active');
+    tPedido.classList.remove('active');
+  }
+}
+
+async function confirmarPedido() {
+  if (!MESA_ACTIVA) { showToast('Selecciona una mesa','warning'); return; }
+  if (!CARRITO.length) { showToast('Agrega al menos un producto','warning'); return; }
+  const btn = document.querySelector('[onclick="confirmarPedido()"]');
+  if (btn) { btn.disabled=true; btn.innerHTML='<i class="fas fa-spinner fa-spin me-1"></i>Enviando…'; }
+  try {
+    const cmdActiva = COMANDAS.find(c=>c.mesa_id===MESA_ACTIVA.id&&c.estado==='abierta');
+    const lbl = mesaLabel(MESA_ACTIVA);
+    if (cmdActiva) {
+      await FenixAPI.post(`comandas.php?id=${cmdActiva.id}`, { action:'agregar_items', items:CARRITO });
+      showToast(`✓ Items agregados a ${lbl}`, 'success');
+    } else {
+      await FenixAPI.post('comandas.php', { action:'crear', mesa_id:MESA_ACTIVA.id, mesa_label:lbl, notas:document.getElementById('notasComanda').value.trim(), items:CARRITO });
+      showToast(`✓ Comanda creada · ${lbl}`, 'success');
+    }
+    CARRITO=[];
+    document.getElementById('notasComanda').value='';
+    renderCarrito();
+    await cargarComandas();
+    // En móvil, volver al tab de Menú para continuar tomando pedidos
+    if (window.innerWidth < 992) switchPanelTab('menu');
+  } catch(e) { showToast('Error: '+e.message,'danger'); }
+  finally { if(btn){btn.disabled=false;btn.innerHTML='<i class="fas fa-paper-plane me-1"></i>Confirmar pedido';} }
+}
+
+// ── Comandas list ─────────────────────────────────────────
+function renderComandas() {
+  const lista = document.getElementById('listaComandasActivas');
+  const cntEl = document.getElementById('cntActivas');
+  cntEl.textContent = COMANDAS.filter(c=>c.estado==='abierta').length;
+  if (!COMANDAS.length) { lista.innerHTML='<div class="text-center text-muted py-3 small">Sin comandas</div>'; return; }
+  lista.innerHTML = COMANDAS.map(c=>{
+    const total = fmtCLP(c.subtotal_calculado||c.total||0);
+    const items = c.cnt_items||'?';
+    return `<div class="comanda-row" onclick="verDetalle(${c.id})">
+      <div class="flex-grow-1">
+        <div class="fw-semibold small">${escHtml(c.mesa_label||c.mesa_numero||'—')}</div>
+        <div style="font-size:.7rem;color:#6b7280">${items} item${items!=1?'s':''} · ${c.mesero_nombre||'—'} · <span class="text-muted">${tiempoRelativo(c.created_at)}</span></div>
+      </div>
+      <div class="fw-bold text-navy small me-2">${total}</div>
+      <span class="estado-badge estado-${c.estado}">${estadoLabel(c.estado)}</span>
+      ${c.estado==='abierta'?`<button class="btn btn-gold btn-sm ms-2 fw-bold" style="padding:3px 9px;font-size:.75rem" onclick="abrirCobrar(${c.id},event)" title="Cobrar"><i class="fas fa-dollar-sign"></i></button>`:''}
+    </div>`;
+  }).join('');
+}
+
+function estadoLabel(e){ return {abierta:'Abierta',cobrada:'Cobrada',cancelada:'Cancelada'}[e]||e; }
+
+// ── Detalle ───────────────────────────────────────────────
+async function verDetalle(id) {
+  const body = document.getElementById('detalleBody');
+  const ftr  = document.getElementById('detalleFtr');
+  body.innerHTML='<div class="text-center py-3"><i class="fas fa-spinner fa-spin"></i></div>';
+  new bootstrap.Modal(document.getElementById('modalDetalle')).show();
+  try {
+    const res = await FenixAPI.get(`comandas.php?id=${id}`);
+    const { comanda:c, items } = res.data;
+    const activos = items.filter(i=>i.estado!=='cancelado');
+    const total = activos.reduce((s,i)=>s+i.precio*i.cantidad,0);
+    body.innerHTML=`
+      <div class="px-3 pt-3 pb-2 border-bottom d-flex justify-content-between align-items-start">
+        <div><div class="fw-bold fs-6">${escHtml(c.mesa_label||c.mesa_numero||'—')}</div>
+          <div class="text-muted small">${c.mesero_nombre||'—'} · ${tiempoRelativo(c.created_at)}</div></div>
+        <span class="estado-badge estado-${c.estado}">${estadoLabel(c.estado)}</span>
+      </div>
+      <div style="max-height:260px;overflow-y:auto">
+        ${items.map(it=>`<div class="d-flex align-items-center gap-2 px-3 py-2 border-bottom" style="${it.estado==='cancelado'?'opacity:.4;text-decoration:line-through':''}">
+          <div class="flex-grow-1"><span class="fw-semibold small">${escHtml(it.nombre)}</span>${it.notas?`<span class="text-muted small ms-1">· ${escHtml(it.notas)}</span>`:''}
+            <div style="font-size:.68rem;color:#6b7280">${it.destino==='barra'?'🍸 Barra':'🍳 Cocina'}</div></div>
+          <span class="text-muted small">×${it.cantidad}</span>
+          <span class="fw-bold small text-navy">${fmtCLP(it.precio*it.cantidad)}</span>
+          ${c.estado==='abierta'&&it.estado!=='cancelado'?`<button class="btn btn-link text-danger p-0 ms-1" style="font-size:.7rem" onclick="cancelarItem(${it.id},${id})" title="Cancelar"><i class="fas fa-times-circle"></i></button>`:''}
+        </div>`).join('')}
+      </div>
+      <div class="px-3 py-2 d-flex justify-content-between fw-bold border-top">
+        <span>Total</span><span class="text-navy">${fmtCLP(total)}</span>
+      </div>
+      ${c.notas?`<div class="px-3 pb-2 text-muted small"><i class="fas fa-sticky-note me-1"></i>${escHtml(c.notas)}</div>`:''}`;
+    ftr.innerHTML=`<button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cerrar</button>
+      ${c.estado==='abierta'?`<button class="btn btn-gold btn-sm fw-bold" onclick="abrirCobrarDesdeDetalle(${c.id})"><i class="fas fa-cash-register me-1"></i>Cobrar ${fmtCLP(total)}</button>`:''}`;
+  } catch(e){ body.innerHTML='<div class="text-center text-danger py-3">Error al cargar</div>'; }
+}
+
+async function cancelarItem(itemId, comandaId) {
+  try {
+    await fetch(FenixAPI.base+'comandas.php?scope=item&id='+itemId, { method:'DELETE', credentials:'include' });
+    showToast('Item cancelado','success');
+    await verDetalle(comandaId);
+    cargarComandas();
+  } catch(e){ showToast('Error','danger'); }
+}
+
+// ── Cobrar ────────────────────────────────────────────────
+async function abrirCobrar(comandaId, e) {
+  if(e) e.stopPropagation();
+  const com = COMANDAS.find(c=>c.id===comandaId);
+  if(!com) return;
+  document.getElementById('cobrarComandaId').value = comandaId;
+  document.getElementById('cobrarMesaLabel').textContent = com.mesa_label||com.mesa_numero||'—';
+  try {
+    const res = await FenixAPI.get(`comandas.php?id=${comandaId}`);
+    const {items} = res.data;
+    const activos = items.filter(i=>i.estado!=='cancelado');
+    const total = activos.reduce((s,i)=>s+i.precio*i.cantidad,0);
+    document.getElementById('cobrarTotal').textContent = fmtCLP(total);
+    document.getElementById('cobrarItems').innerHTML = activos.map(it=>
+      `<div class="d-flex justify-content-between py-1 border-bottom"><span>${escHtml(it.nombre)} ×${it.cantidad}</span><span class="fw-semibold">${fmtCLP(it.precio*it.cantidad)}</span></div>`
+    ).join('')||'<div class="text-muted small text-center py-2">Sin items</div>';
+  } catch(e){ document.getElementById('cobrarItems').innerHTML=''; }
+  document.getElementById('metEfectivo').checked=true;
+  new bootstrap.Modal(document.getElementById('modalCobrar')).show();
+}
+
+function abrirCobrarDesdeDetalle(id) {
+  bootstrap.Modal.getInstance(document.getElementById('modalDetalle'))?.hide();
+  setTimeout(()=>abrirCobrar(id),300);
+}
+
+async function ejecutarCobro() {
+  const id = parseInt(document.getElementById('cobrarComandaId').value);
+  const metodo = document.querySelector('input[name="metodo"]:checked')?.value||'efectivo';
+  const btn = document.querySelector('[onclick="ejecutarCobro()"]');
+  if(btn){btn.disabled=true;btn.textContent='Procesando…';}
+  try {
+    const res = await FenixAPI.post(`comandas.php?id=${id}`,{action:'cobrar',metodo_pago:metodo});
+    bootstrap.Modal.getInstance(document.getElementById('modalCobrar'))?.hide();
+    showToast(res.msg||'Comanda cobrada ✓','success');
+    await cargarComandas();
+  } catch(e){ showToast('Error: '+e.message,'danger'); }
+  finally { if(btn){btn.disabled=false;btn.innerHTML='<i class="fas fa-check me-1"></i>Confirmar cobro';} }
+}
+
+// ── Utilidades ────────────────────────────────────────────
+function fmtCLP(v){ return '$'+Math.round(parseFloat(v)||0).toLocaleString('es-CL'); }
+function escHtml(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function tiempoRelativo(f){
+  if(!f) return '';
+  const d=Math.floor((Date.now()-new Date(f))/1000);
+  if(d<60) return d+'s'; if(d<3600) return Math.floor(d/60)+'m';
+  return Math.floor(d/3600)+'h '+Math.floor((d%3600)/60)+'m';
+}
+</script>
+</body>
+</html>

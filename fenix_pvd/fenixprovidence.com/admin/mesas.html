@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Control de Mesas — Fénix Coffee &amp; Lounge</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <link href="assets/css/fenix.css" rel="stylesheet">
+  <style>
+    /* ── Floor map responsive ── */
+    .floor-area {
+      position: relative;
+      background: #f9fafb;
+      border: 2px dashed #D0D4DC;
+      border-radius: 12px;
+      overflow: hidden;
+      /* altura se controla por el wrapper de escala */
+    }
+    /* Wrapper interior con dimensiones de diseño fijas */
+    #floorScaler {
+      position: relative;
+      width: 420px;
+      height: 540px;
+      transform-origin: top left;
+      /* transform: scale() se aplica en JS según el ancho real */
+    }
+    .mesa-item  { position:absolute; border-radius:8px; display:flex; flex-direction:column; align-items:center; justify-content:center; font-weight:700; font-size:.75rem; cursor:pointer; transition:all .2s; border:2px solid transparent; user-select:none; }
+    .mesa-item:hover { transform:scale(1.08); box-shadow:0 4px 14px rgba(0,0,0,.2); }
+    .mesa-libre     { background:#d4edda; border-color:#28a745; color:#155724; }
+    .mesa-ocupada   { background:#f8d7da; border-color:#dc3545; color:#721c24; }
+    .mesa-reservada { background:#fff3cd; border-color:#ffc107; color:#856404; }
+    .mesa-vip       { background:rgba(201,168,76,.2); border-color:#C9A84C; color:#1F3864; }
+    .zona-label { position:absolute; font-size:.65rem; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:#B0B8CC; }
+    .wall-label { position:absolute; font-size:.7rem; font-weight:700; background:var(--navy); color:#fff; padding:3px 10px; border-radius:4px; }
+    .btn-xs { padding:2px 7px; font-size:.7rem; }
+    .badge-zona { display:inline-block; font-size:.65rem; padding:2px 8px; border-radius:10px; font-weight:600; }
+    .badge-zona-vip     { background:rgba(201,168,76,.2); color:#856404; border:1px solid #C9A84C; }
+    .badge-zona-regular { background:#e9ecef; color:#495057; border:1px solid #ced4da; }
+    .badge-zona-barra   { background:rgba(31,56,100,.1); color:#1F3864; border:1px solid var(--navy); }
+    .badge-zona-terraza { background:#d4edda; color:#155724; border:1px solid #28a745; }
+    .panel-mesa-stat { display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid #f1f3f5; font-size:.82rem; }
+    .panel-mesa-stat:last-child { border-bottom:none; }
+    /* Modo edición de layout */
+    .floor-area.layout-editing { border-color:#f0ad4e; background:#fffdf5; cursor:default; }
+    .floor-area.layout-editing .mesa-item { cursor:grab !important; border-style:dashed !important; transition:none; }
+    .floor-area.layout-editing .mesa-item:active { cursor:grabbing !important; }
+    .floor-area.layout-editing .mesa-item:hover { transform:none; }
+    .layout-badge { display:inline-flex; align-items:center; gap:4px; background:#fff3cd; color:#856404; border:1px solid #ffc107; border-radius:6px; padding:2px 8px; font-size:.7rem; font-weight:600; }
+    .mesa-nueva-badge { position:absolute; top:-6px; right:-6px; background:#28a745; color:#fff; border-radius:50%; width:16px; height:16px; font-size:.55rem; display:flex; align-items:center; justify-content:center; }
+    /* Badge de garzon asignado — aparece en esquina inferior izquierda de la mesa ocupada */
+    .garzon-badge { position:absolute; bottom:-6px; left:-6px; background:var(--navy); color:#fff; border-radius:50%; width:20px; height:20px; font-size:.58rem; display:flex; align-items:center; justify-content:center; font-weight:700; border:2px solid #fff; cursor:default; z-index:2; }
+    /* Badge de llamada QR — pulsante, esquina superior derecha */
+    .llamada-badge { position:absolute; top:-7px; right:-7px; background:#dc3545; color:#fff; border-radius:50%; width:20px; height:20px; font-size:.62rem; display:flex; align-items:center; justify-content:center; font-weight:700; border:2px solid #fff; z-index:3; animation: llamada-pulse 1s ease-in-out infinite; cursor:pointer; }
+    @keyframes llamada-pulse {
+      0%,100% { box-shadow:0 0 0 0 rgba(220,53,69,.7); transform:scale(1); }
+      50%      { box-shadow:0 0 0 7px rgba(220,53,69,0); transform:scale(1.15); }
+    }
+    /* Card de llamadas activas */
+    .llamada-item { display:flex; align-items:center; gap:10px; padding:8px 12px; border-bottom:1px solid #f1f3f5; font-size:.82rem; }
+    .llamada-item:last-child { border-bottom:none; }
+    .llamada-tipo-badge { font-size:.65rem; font-weight:700; padding:2px 7px; border-radius:10px; background:#f8d7da; color:#721c24; white-space:nowrap; }
+    .llamada-mesa { font-weight:700; color:var(--navy); }
+    .llamada-tiempo { font-size:.7rem; color:#adb5bd; margin-left:auto; white-space:nowrap; }
+  </style>
+</head>
+<body>
+<!-- SIDEBAR SNIPPET — incluir en cada página -->
+<div id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-title">🦅 FÉNIX</div>
+    <div class="brand-sub">Coffee &amp; Lounge · Providence RI</div>
+  </div>
+  <div class="sidebar-user">
+    <div class="user-info d-flex flex-column">
+      <span>René Toro</span>
+      <small>Admin / Asesor Matriz</small>
+    </div>
+  </div>
+  <nav>
+    <div class="nav-section">📋 Proyecto Fénix</div>
+    <a href="dashboard.html"   class="nav-link"><i class="fas fa-th-large"></i>Dashboard</a>
+    <a href="proyecto.html"    class="nav-link"><i class="fas fa-project-diagram"></i>Resumen Proyecto</a>
+    <a href="etapas.html"      class="nav-link"><i class="fas fa-layer-group"></i>Etapas</a>
+    <a href="tareas.html"      class="nav-link"><i class="fas fa-tasks"></i>Tareas</a>
+    <a href="capex.html"       class="nav-link"><i class="fas fa-file-invoice-dollar"></i>CAPEX</a>
+
+    <div class="nav-section">🍸 Administración</div>
+    <a href="mesas.html"       class="nav-link"><i class="fas fa-chair"></i>Mesas</a>
+    <a href="config-mesas.html" class="nav-link"><i class="fas fa-sliders-h"></i>Config. Mesas</a>
+    <a href="comandas.html"    class="nav-link"><i class="fas fa-receipt"></i>Comandas<span class="badge-pill">3</span></a>
+    <a href="menu.html"        class="nav-link"><i class="fas fa-utensils"></i>Menú</a>
+    <a href="inventario.html"  class="nav-link"><i class="fas fa-boxes"></i>Inventario</a>
+    <a href="proveedores.html"       class="nav-link"><i class="fas fa-truck"></i>Proveedores</a>
+    <a href="finanzas.html"    class="nav-link"><i class="fas fa-chart-line"></i>Finanzas</a>
+    <a href="gastos.html"      class="nav-link"><i class="fas fa-file-invoice"></i>Gastos</a>
+
+    <div class="nav-section">👥 Clientes</div>
+    <a href="clientes.html"    class="nav-link"><i class="fas fa-address-book"></i>Base de Clientes</a>
+    <a href="descuentos.html"  class="nav-link"><i class="fas fa-tags"></i>Descuentos &amp; Beneficios</a>
+
+    <div class="nav-section">👨‍💼 Equipo</div>
+    <a href="personal.html"    class="nav-link"><i class="fas fa-users"></i>Personal</a>
+    <a href="mensajeria.html"  class="nav-link"><i class="fas fa-comments"></i>Mensajería<span class="badge-pill">5</span></a>
+
+    <div class="nav-section">📣 Comercial</div>
+    <a href="marketing.html"   class="nav-link"><i class="fas fa-bullhorn"></i>Marketing</a>
+    <a href="reportes.html"    class="nav-link"><i class="fas fa-chart-bar"></i>Reportes</a>
+
+    <div class="nav-section">⚙️ Sistema</div>
+    <a href="configuracion.html" class="nav-link"><i class="fas fa-cog"></i>Configuración</a>
+    <a href="login.html"         class="nav-link"><i class="fas fa-sign-out-alt"></i>Cerrar sesión</a>
+  </nav>
+  <div class="sidebar-footer">
+    <small class="text-white-50">v1.0 · Fénix App © 2026</small>
+  </div>
+</div>
+<div class="sidebar-overlay d-none" id="sidebarOverlay"></div>
+
+<div id="main-content">
+  <div id="topbar">
+    <div class="d-flex align-items-center gap-3">
+      <button class="topbar-icon-btn d-lg-none" id="sidebarToggler"><i class="fas fa-bars"></i></button>
+      <h5 class="page-title"><i class="fas fa-chair me-2 text-navy"></i>Control de Mesas</h5>
+    </div>
+    <div class="topbar-actions">
+      <span class="text-muted small" id="topbar-clock"></span>
+      <button class="btn btn-sm btn-outline-navy" onclick="resetMesas()"><i class="fas fa-redo me-1"></i>Resetear</button>
+      <a href="config-mesas.html" class="btn btn-sm btn-outline-secondary d-none" id="btnConfigMesas"><i class="fas fa-sliders-h me-1"></i>Config. Mesas</a>
+      <button class="btn btn-sm btn-gold" data-bs-toggle="modal" data-bs-target="#modalReserva"><i class="fas fa-calendar-plus me-1"></i>Reserva</button>
+    </div>
+  </div>
+
+  <div class="content-area">
+    <!-- Resumen -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-2"><div class="kpi-card text-center"><div class="kpi-icon kpi-green mx-auto mb-2"><i class="fas fa-chair"></i></div><div class="kpi-value" id="cnt-libre">—</div><div class="kpi-label">Mesas Libres</div></div></div>
+      <div class="col-6 col-md-2"><div class="kpi-card text-center"><div class="kpi-icon kpi-red mx-auto mb-2"><i class="fas fa-users"></i></div><div class="kpi-value" id="cnt-ocup">—</div><div class="kpi-label">Mesas Ocupadas</div></div></div>
+      <div class="col-6 col-md-2"><div class="kpi-card text-center"><div class="kpi-icon kpi-gold mx-auto mb-2"><i class="fas fa-calendar-check"></i></div><div class="kpi-value" id="cnt-res">—</div><div class="kpi-label">Reservadas</div></div></div>
+      <div class="col-6 col-md-2"><div class="kpi-card text-center"><div class="kpi-icon kpi-blue mx-auto mb-2"><i class="fas fa-percentage"></i></div><div class="kpi-value" id="pct-ocup">—</div><div class="kpi-label">% Ocupación</div></div></div>
+      <div class="col-6 col-md-2"><div class="kpi-card text-center"><div class="kpi-icon kpi-navy mx-auto mb-2"><i class="fas fa-user-friends"></i></div><div class="kpi-value" id="cnt-aforo-real">—</div><div class="kpi-label">Aforo Real</div></div></div>
+      <div class="col-6 col-md-2">
+        <div class="kpi-card text-center" id="kpiAforoLegal">
+          <div class="kpi-icon kpi-navy mx-auto mb-2"><i class="fas fa-balance-scale"></i></div>
+          <div class="kpi-value" id="cnt-aforo-pct">—</div>
+          <div class="kpi-label">Aforo Legal <span id="cnt-aforo-legal-max" class="text-muted" style="font-size:.65rem"></span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-3">
+      <!-- Mapa del local -->
+      <div class="col-lg-8">
+        <div class="section-card">
+          <div class="section-header">
+            <h6><i class="fas fa-map text-navy me-2"></i>Mapa del Local — Fénix Coffee &amp; Lounge</h6>
+            <div class="d-flex gap-2 align-items-center flex-wrap">
+              <span style="width:12px;height:12px;border-radius:3px;background:#d4edda;border:1px solid #28a745;display:inline-block"></span><small>Libre</small>
+              <span style="width:12px;height:12px;border-radius:3px;background:#f8d7da;border:1px solid #dc3545;display:inline-block"></span><small>Ocupada</small>
+              <span style="width:12px;height:12px;border-radius:3px;background:#fff3cd;border:1px solid #ffc107;display:inline-block"></span><small>Reservada</small>
+              <span style="width:12px;height:12px;border-radius:3px;background:rgba(201,168,76,.2);border:1px solid #C9A84C;display:inline-block"></span><small>VIP</small>
+              <span id="layoutEditingBadge" class="layout-badge d-none"><i class="fas fa-arrows-alt"></i>Arrastra las mesas</span>
+              <button class="btn btn-xs btn-outline-secondary d-none" id="btnModoLayout" onclick="toggleModoLayout()"><i class="fas fa-arrows-alt me-1"></i>Editar Layout</button>
+            </div>
+          </div>
+          <div class="section-body">
+            <!-- FLOOR MAP -->
+            <div class="floor-area" id="floorMap">
+              <div id="floorScaler">
+
+              <!-- ══ ZONA SUPERIOR: ESTRUCTURA NO INTERACTIVA ══ -->
+
+              <!-- Acceso / Bodega -->
+              <div style="position:absolute;left:0;top:0;width:82px;height:62px;background:rgba(108,117,125,.1);border:1px dashed #aaa;border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.58rem;font-weight:700;color:#888;text-align:center;gap:1px">
+                🔒<br>ACCESO<br><span style="font-size:.5rem;opacity:.7">BODEGA SUBT.</span>
+              </div>
+
+              <!-- Baño Standard -->
+              <div style="position:absolute;left:84px;top:0;width:112px;height:72px;background:rgba(108,117,125,.1);border:1px dashed #aaa;border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.62rem;font-weight:700;color:#777;text-align:center;gap:1px">
+                🚻 BAÑO<br><span style="font-size:.5rem;font-weight:400">2.10 × 1.50 m</span>
+              </div>
+
+              <!-- Área de Fotos -->
+              <div style="position:absolute;left:198px;top:0;width:108px;height:48px;background:rgba(201,168,76,.1);border:1px solid rgba(201,168,76,.4);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:.6rem;font-weight:700;color:#8B6914;text-align:center;gap:3px">
+                📸 ÁREA FOTOS
+              </div>
+
+              <!-- Baño ADA -->
+              <div style="position:absolute;left:308px;top:0;width:112px;height:72px;background:rgba(108,117,125,.1);border:1px dashed #aaa;border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.62rem;font-weight:700;color:#777;text-align:center;gap:1px">
+                ♿ BAÑO ADA<br><span style="font-size:.5rem;font-weight:400">1.83 × 2.13 m</span>
+              </div>
+
+              <!-- Cocina + Área de Pase -->
+              <div style="position:absolute;left:308px;top:75px;width:112px;height:72px;background:rgba(40,80,55,.1);border:1px dashed #5a8a6a;border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.62rem;font-weight:700;color:#3d6b4a;text-align:center;gap:1px">
+                🍳 COCINA<br><span style="font-size:.5rem;font-weight:400">2.30 × 2.00 m</span>
+              </div>
+
+              <!-- ══ COLUMNA IZQUIERDA: DJ · VIP ABIERTO · BARRA ══ -->
+
+              <!-- Zona DJ (decorativa, no es mesa) -->
+              <div style="position:absolute;left:0;top:75px;width:112px;height:108px;background:rgba(31,56,100,.08);border:2px dashed var(--navy);border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.65rem;font-weight:700;color:var(--navy);text-align:center;gap:5px;pointer-events:none">
+                <i class="fas fa-headphones" style="font-size:1.1rem"></i>
+                ZONA DJ<br><span style="font-size:.52rem;font-weight:400;opacity:.6">2.00 × 2.00 m</span>
+              </div>
+
+              <!-- VIP ABIERTO (VIPA) — interactivo -->
+              <div class="mesa-item mesa-libre" id="mesa-VIPA"
+                   style="left:0;top:186px;width:112px;height:108px"
+                   onclick="abrirMesa('VIPA','VIP Abierto','vip')">
+                <div class="fw-bold" style="font-size:.68rem">VIP ABIERTO</div>
+                <div style="font-size:.55rem;opacity:.65">2.10 × 2.00 m</div>
+                <div class="mesa-status" style="font-size:.6rem">Libre · 6 pax</div>
+              </div>
+
+              <!-- BARRA B1 — interactivo -->
+              <div class="mesa-item mesa-libre" id="mesa-barra"
+                   style="left:0;top:297px;width:118px;height:168px;border-radius:10px"
+                   onclick="abrirMesa('barra','Barra','barra')">
+                <i class="fas fa-glass-martini-alt" style="font-size:1.3rem;margin-bottom:4px"></i>
+                <div class="fw-bold" style="font-size:.72rem">BARRA</div>
+                <div style="font-size:.55rem;opacity:.65">3.00 × 3.20 m</div>
+                <div class="mesa-status" style="font-size:.6rem">10 stools</div>
+              </div>
+
+              <!-- ══ CENTRO: 6 MESAS SALÓN (2 col × 3 fil) ══ -->
+
+              <div class="zona-label" style="left:132px;top:77px;font-size:.56rem;letter-spacing:.8px">SALÓN</div>
+
+              <!-- Columna izquierda: M1, M2, M3 -->
+              <div class="mesa-item mesa-libre" id="mesa-1"
+                   style="left:122px;top:95px;width:58px;height:52px"
+                   onclick="abrirMesa(1,'Mesa 1','regular')">
+                <i class="fas fa-chair" style="font-size:.8rem"></i>
+                <div class="mesa-status" style="font-size:.6rem">M1</div>
+              </div>
+              <div class="mesa-item mesa-libre" id="mesa-2"
+                   style="left:122px;top:160px;width:58px;height:52px"
+                   onclick="abrirMesa(2,'Mesa 2','regular')">
+                <i class="fas fa-chair" style="font-size:.8rem"></i>
+                <div class="mesa-status" style="font-size:.6rem">M2</div>
+              </div>
+              <div class="mesa-item mesa-libre" id="mesa-3"
+                   style="left:122px;top:225px;width:58px;height:52px"
+                   onclick="abrirMesa(3,'Mesa 3','regular')">
+                <i class="fas fa-chair" style="font-size:.8rem"></i>
+                <div class="mesa-status" style="font-size:.6rem">M3</div>
+              </div>
+
+              <!-- Columna derecha: M4, M5, M6 -->
+              <div class="mesa-item mesa-libre" id="mesa-4"
+                   style="left:188px;top:95px;width:58px;height:52px"
+                   onclick="abrirMesa(4,'Mesa 4','regular')">
+                <i class="fas fa-chair" style="font-size:.8rem"></i>
+                <div class="mesa-status" style="font-size:.6rem">M4</div>
+              </div>
+              <div class="mesa-item mesa-libre" id="mesa-5"
+                   style="left:188px;top:160px;width:58px;height:52px"
+                   onclick="abrirMesa(5,'Mesa 5','regular')">
+                <i class="fas fa-chair" style="font-size:.8rem"></i>
+                <div class="mesa-status" style="font-size:.6rem">M5</div>
+              </div>
+              <div class="mesa-item mesa-libre" id="mesa-6"
+                   style="left:188px;top:225px;width:58px;height:52px"
+                   onclick="abrirMesa(6,'Mesa 6','regular')">
+                <i class="fas fa-chair" style="font-size:.8rem"></i>
+                <div class="mesa-status" style="font-size:.6rem">M6</div>
+              </div>
+
+              <!-- ══ PASILLO CENTRAL (separador visual) ══ -->
+              <div style="position:absolute;left:255px;top:75px;width:10px;height:400px;overflow:hidden">
+                <div style="width:1px;height:100%;margin:0 auto;background:repeating-linear-gradient(to bottom,#b0b8cc 0,#b0b8cc 5px,transparent 5px,transparent 11px)"></div>
+              </div>
+              <div class="zona-label" style="left:247px;top:46%;font-size:.5rem;writing-mode:vertical-rl;letter-spacing:2px;color:#b0b8cc">PASILLO · 1.20 m</div>
+
+              <!-- ══ COLUMNA DERECHA: 4 ZONAS VIP ══ -->
+              <div class="zona-label" style="right:4px;top:77px;font-size:.56rem;letter-spacing:.8px">ZONA VIP</div>
+
+              <div class="mesa-item mesa-libre" id="mesa-VIP1"
+                   style="left:268px;top:95px;width:148px;height:106px"
+                   onclick="abrirMesa('VIP1','VIP 1','vip')">
+                <div class="fw-bold" style="font-size:.7rem">VIP 1</div>
+                <div style="font-size:.55rem;opacity:.65">2.10 × 2.00 m · 6 pax</div>
+                <div class="mesa-status" style="font-size:.6rem">Libre</div>
+              </div>
+
+              <div class="mesa-item mesa-libre" id="mesa-VIP2"
+                   style="left:268px;top:204px;width:148px;height:106px"
+                   onclick="abrirMesa('VIP2','VIP 2','vip')">
+                <div class="fw-bold" style="font-size:.7rem">VIP 2</div>
+                <div style="font-size:.55rem;opacity:.65">2.10 × 2.00 m · 6 pax</div>
+                <div class="mesa-status" style="font-size:.6rem">Libre</div>
+              </div>
+
+              <div class="mesa-item mesa-libre" id="mesa-VIP3"
+                   style="left:268px;top:313px;width:148px;height:100px"
+                   onclick="abrirMesa('VIP3','VIP 3','vip')">
+                <div class="fw-bold" style="font-size:.7rem">VIP 3</div>
+                <div style="font-size:.55rem;opacity:.65">2.10 × 1.90 m · 5 pax</div>
+                <div class="mesa-status" style="font-size:.6rem">Libre</div>
+              </div>
+
+              <div class="mesa-item mesa-libre" id="mesa-VIP4"
+                   style="left:268px;top:416px;width:148px;height:100px"
+                   onclick="abrirMesa('VIP4','VIP 4','vip')">
+                <div class="fw-bold" style="font-size:.7rem">VIP 4</div>
+                <div style="font-size:.55rem;opacity:.65">2.10 × 1.90 m · 5 pax</div>
+                <div class="mesa-status" style="font-size:.6rem">Libre</div>
+              </div>
+
+              <!-- ══ ENTRADA / VENTANALES ══ -->
+              <div style="position:absolute;bottom:5px;left:50%;transform:translateX(-50%);font-size:.58rem;font-weight:700;color:#B0B8CC;letter-spacing:1px;white-space:nowrap">
+                ↓ ENTRADA · VENTANALES FRENTE
+              </div>
+              <div style="position:absolute;bottom:20px;right:6px;font-size:.48rem;color:#CCC">68.4 m² · Providence RI</div>
+
+              </div><!-- /floorScaler -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel detalle mesa -->
+      <div class="col-lg-4">
+        <div class="section-card mb-3" id="panelMesa">
+          <div class="section-header">
+            <h6><i class="fas fa-info-circle text-navy me-2"></i>Detalle Mesa</h6>
+            <div id="panelMesaAcciones" class="d-none d-flex gap-1" style="display:none!important">
+              <!-- Los botones de acción están dentro del panel body, controlados por fenixCan() -->
+            </div>
+          </div>
+          <div class="section-body text-center text-muted py-4" id="panelMesaBody">
+            <i class="fas fa-mouse-pointer fa-2x mb-2 text-gold"></i><br>
+            <small>Haz clic en una mesa para ver su detalle</small>
+          </div>
+        </div>
+        <!-- Llamadas activas (sistema QR) -->
+        <div class="section-card mb-3" id="cardLlamadas" style="display:none">
+          <div class="section-header">
+            <h6><i class="fas fa-bell text-danger me-2"></i>Llamadas Activas <span class="badge bg-danger ms-1" id="badgeCntLlamadas">0</span></h6>
+          </div>
+          <div class="section-body p-0" id="listaLlamadas">
+            <div class="text-center text-muted py-3 small">Sin llamadas pendientes</div>
+          </div>
+        </div>
+
+        <!-- Lista de reservas -->
+        <div class="section-card">
+          <div class="section-header"><h6><i class="fas fa-calendar-alt text-navy me-2"></i>Reservas de Hoy</h6></div>
+          <div class="section-body p-0">
+            <div class="list-group list-group-flush">
+              <div class="list-group-item py-3 d-flex justify-content-between align-items-start">
+                <div class="small"><strong>VIP B</strong> — García · 4 pax<br><span class="text-muted">20:30 hrs · Cumpleaños</span></div>
+                <span class="badge-status badge-pending">20:30</span>
+              </div>
+              <div class="list-group-item py-3 d-flex justify-content-between align-items-start">
+                <div class="small"><strong>VIP D</strong> — Rodríguez · 6 pax<br><span class="text-muted">21:00 hrs · Cena corporativa</span></div>
+                <span class="badge-status badge-pending">21:00</span>
+              </div>
+              <div class="list-group-item py-3 d-flex justify-content-between align-items-start">
+                <div class="small"><strong>Mesa 8</strong> — López · 2 pax<br><span class="text-muted">22:00 hrs</span></div>
+                <span class="badge-status badge-wait">22:00</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Mesa -->
+<div class="modal fade" id="modalMesa" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header bg-navy text-white"><h6 class="modal-title" id="modalMesaTitle">Mesa</h6><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="row g-2 mb-3">
+          <div class="col-6"><label class="form-label small fw-semibold">Estado</label>
+            <select class="form-select" id="mesaEstado" onchange="toggleGarzonSelect(this.value)">
+              <option value="libre">Libre</option>
+              <option value="ocupada">Ocupada</option>
+              <option value="reservada">Reservada</option>
+            </select>
+          </div>
+          <div class="col-6"><label class="form-label small fw-semibold">N° Comensales</label>
+            <input type="number" class="form-control" id="mesaPax" min="1" max="12" value="2">
+          </div>
+        </div>
+        <!-- Selector de garzon: visible solo cuando estado = ocupada -->
+        <div class="mb-3" id="garzonWrap" style="display:none">
+          <label class="form-label small fw-semibold"><i class="fas fa-user-tie me-1 text-navy"></i>Garzon que atiende <span class="text-muted fw-normal">(opcional)</span></label>
+          <select class="form-select" id="mesaGarzon">
+            <option value="">— Sin asignar —</option>
+          </select>
+        </div>
+        <div class="mb-3"><label class="form-label small fw-semibold">Nombre / Nota</label>
+          <input type="text" class="form-control" id="mesaNota" placeholder="Ej: García · Cumpleaños">
+        </div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-sm btn-outline-primary flex-fill" onclick="irComanda()"><i class="fas fa-receipt me-1"></i>Ver Comanda</button>
+          <button class="btn btn-sm btn-outline-danger flex-fill" onclick="cerrarMesa()"><i class="fas fa-times-circle me-1"></i>Cerrar Mesa</button>
+        </div>
+      </div>
+      <div class="modal-footer"><button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button><button class="btn btn-gold btn-sm fw-bold" onclick="guardarMesa()"><i class="fas fa-save me-1"></i>Guardar</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Reserva -->
+<div class="modal fade" id="modalReserva" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header bg-gold text-navy"><h6 class="modal-title fw-bold"><i class="fas fa-calendar-plus me-2"></i>Nueva Reserva</h6><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="row g-2">
+          <div class="col-6"><label class="form-label small fw-semibold">Mesa</label>
+            <select class="form-select">
+              <option>VIP 1</option><option>VIP 2</option><option>VIP 3</option><option>VIP 4</option>
+              <option>VIP Abierto</option><option>Barra</option>
+              <option>Mesa 1</option><option>Mesa 2</option><option>Mesa 3</option>
+              <option>Mesa 4</option><option>Mesa 5</option><option>Mesa 6</option>
+            </select></div>
+          <div class="col-6"><label class="form-label small fw-semibold">Hora</label><input type="time" class="form-control" value="20:00"></div>
+          <div class="col-6"><label class="form-label small fw-semibold">Nombre</label><input type="text" class="form-control" placeholder="Apellido o nombre"></div>
+          <div class="col-6"><label class="form-label small fw-semibold">N° Pax</label><input type="number" class="form-control" value="2" min="1" max="12"></div>
+          <div class="col-12"><label class="form-label small fw-semibold">Nota / Ocasión</label><input type="text" class="form-control" placeholder="Ej: Cumpleaños, aniversario..."></div>
+        </div>
+      </div>
+      <div class="modal-footer"><button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button><button class="btn btn-gold btn-sm fw-bold" onclick="guardarReserva()"><i class="fas fa-save me-1"></i>Reservar</button></div>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container" class="toast-container-custom"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="assets/js/fenix.js?v=2026061701"></script>
+<script>
+// ── Auth Guard Fénix ───────────────────────────────────────
+(function(){
+  var s = FenixSession.get();
+  if (!s) { window.location.href = 'login.html'; return; }
+  document.addEventListener('DOMContentLoaded', function(){
+    var nombre = s.nombre || '';
+    var cargo  = s.cargo  || s.rol || '';
+    var avatar = s.avatar || '';
+    // Convención sb-* (etapas, menu, comandas, etc.)
+    var e; 
+    e = document.getElementById('sb-nombre');    if(e) e.textContent = nombre;
+    e = document.getElementById('sb-cargo');     if(e) e.textContent = cargo;
+    e = document.getElementById('sb-avatar');    if(e) e.textContent = avatar;
+    // Convención sidebar* (dashboard, reportes, etc.)
+    e = document.getElementById('sidebarNombre');    if(e) e.textContent = nombre;
+    e = document.getElementById('sidebarRolLabel');  if(e) e.textContent = cargo;
+    e = document.getElementById('sidebarAvatar');    if(e) e.textContent = avatar;
+    e = document.getElementById('topbarAvatar');     if(e) e.textContent = avatar;
+  });
+})();
+</script>
+<script>
+// ─────────────────────────────────────────────────────────
+//  ESTADO Y MAPEO HTML ↔ BD
+// ─────────────────────────────────────────────────────────
+let mesaActiva        = null;
+let MESAS_BD          = {};
+let modoEdicionLayout = false;
+let _dragEl = null, _dragOffX = 0, _dragOffY = 0;
+
+// Posiciones guardadas por el usuario en localStorage
+// clave: db_id → {left, top}
+const MESAS_POS = JSON.parse(localStorage.getItem('fenix_mesas_layout') || '{}');
+
+// Mapeo FIJO: clave HTML → 'numero' de la BD
+// Sincronizado con migrate_mesas_plano.sql (12 zonas)
+const MESA_NOMBRE = {
+  'barra': 'B1',
+  'VIPA' : 'VIPA',
+  'VIP1' : 'VIP1', 'VIP2': 'VIP2', 'VIP3': 'VIP3', 'VIP4': 'VIP4',
+  '1'    : 'M1',   '2'   : 'M2',   '3'   : 'M3',
+  '4'    : 'M4',   '5'   : 'M5',   '6'   : 'M6',
+};
+// Etiquetas amigables para el panel de detalle
+const MESA_LABEL = {
+  'B1'  : 'Barra',
+  'VIPA': 'VIP Abierto',
+  'VIP1': 'VIP 1', 'VIP2': 'VIP 2', 'VIP3': 'VIP 3', 'VIP4': 'VIP 4',
+  'M1'  : 'Mesa 1', 'M2': 'Mesa 2', 'M3': 'Mesa 3',
+  'M4'  : 'Mesa 4', 'M5': 'Mesa 5', 'M6': 'Mesa 6',
+};
+
+// ─────────────────────────────────────────────────────────
+//  STAFF — Lista de garzones disponibles
+// ─────────────────────────────────────────────────────────
+let STAFF_LIST = [];   // [{id, nombre, avatar, rol, cargo}]
+
+async function cargarStaff() {
+  try {
+    const res = await FenixAPI.get('usuarios.php');
+    if (!res?.ok || !Array.isArray(res.data)) return;
+    // Filtrar solo staff activo con roles operativos
+    const rolesStaff = ['mesero','bartender','manager','admin','host'];
+    STAFF_LIST = res.data.filter(u => u.activo && rolesStaff.includes(u.rol));
+    // Poblar el select del modal
+    const sel = document.getElementById('mesaGarzon');
+    if (!sel) return;
+    sel.innerHTML = '<option value="">— Sin asignar —</option>';
+    STAFF_LIST.forEach(u => {
+      const opt = document.createElement('option');
+      opt.value = u.id;
+      opt.textContent = `${u.nombre}${u.cargo ? ' · ' + u.cargo : ''}`;
+      sel.appendChild(opt);
+    });
+  } catch(e) { console.warn('cargarStaff error:', e); }
+}
+
+function toggleGarzonSelect(estado) {
+  document.getElementById('garzonWrap').style.display =
+    estado === 'ocupada' ? 'block' : 'none';
+}
+
+// ─────────────────────────────────────────────────────────
+//  CARGA INICIAL
+// ─────────────────────────────────────────────────────────
+// ── FLOOR MAP: escala proporcional en móvil ──────────────
+const FLOOR_W = 420; // ancho de diseño del mapa
+const FLOOR_H = 540; // alto de diseño del mapa
+
+function escalarFloor() {
+  const map    = document.getElementById('floorMap');
+  const scaler = document.getElementById('floorScaler');
+  if (!map || !scaler) return;
+  const disponible = map.clientWidth - 4; // 4px por bordes
+  const ratio = Math.min(1, disponible / FLOOR_W);
+  scaler.style.transform = `scale(${ratio})`;
+  map.style.height = Math.round(FLOOR_H * ratio) + 'px';
+}
+
+window.addEventListener('resize', escalarFloor);
+
+document.addEventListener('DOMContentLoaded', async () => {
+  escalarFloor(); // aplicar escala inicial
+  actualizarRelojMesas();
+  setInterval(actualizarRelojMesas, 60000);
+
+  // ── Mostrar controles según rol ─────────────────────────
+  if (fenixCan('admin', 'manager')) {
+    document.getElementById('btnModoLayout')?.classList.remove('d-none');
+    document.getElementById('btnConfigMesas')?.classList.remove('d-none');
+  }
+
+  // Cargar staff, mesas y llamadas en paralelo
+  await Promise.allSettled([
+    cargarStaff(),
+    sincronizarMesas().catch(e => console.warn('sincronizarMesas error:', e)),
+    cargarLlamadas().catch(e => console.warn('cargarLlamadas error:', e))
+  ]);
+  escalarFloor(); // re-escalar tras cargar datos (por si el layout del DOM cambió)
+  setInterval(sincronizarMesas, 30000);
+  setInterval(cargarLlamadas, 10000);  // Polling de llamadas cada 10 s
+});
+
+function actualizarRelojMesas() {
+  const el = document.getElementById('topbar-clock');
+  if (el) el.textContent = new Date().toLocaleTimeString('es-US',{hour:'2-digit',minute:'2-digit'});
+}
+
+async function sincronizarMesas() {
+  const res = await FenixAPI.get('mesas.php');
+  if (!res?.ok || !Array.isArray(res.data)) return;
+
+  MESAS_BD = {};
+  res.data.forEach(m => { MESAS_BD[m.nombre] = m; });
+
+  // ── 1. Actualizar O OCULTAR elementos HTML según BD ───────
+  // La BD es la fuente de verdad: si una mesa no existe en BD, se oculta del mapa.
+  // Así mesas.html y config-mesas.html siempre muestran los mismos datos.
+  Object.entries(MESA_NOMBRE).forEach(([htmlKey, nombre]) => {
+    if (htmlKey.startsWith('dyn-')) return;  // dinámicas se manejan en paso 2
+    const el = document.getElementById('mesa-' + htmlKey);
+    if (!el) return;
+
+    const mesa = MESAS_BD[nombre];
+    if (!mesa) {
+      // La mesa no existe en BD → ocultarla del mapa
+      el.style.display = 'none';
+      delete el.dataset.dbId;
+      return;
+    }
+
+    el.style.display = '';        // asegurar visible si antes estaba oculta
+    el.dataset.dbId = mesa.id;
+
+    // Restaurar posición si el usuario la movió antes
+    if (MESAS_POS[mesa.id]) {
+      el.style.left = MESAS_POS[mesa.id].left + 'px';
+      el.style.top  = MESAS_POS[mesa.id].top  + 'px';
+    }
+
+    aplicarEstadoMesa(el, mesa);
+  });
+
+  // ── 2. Renderizar mesas nuevas (en BD pero sin elemento HTML fijo) ──
+  const nombresExistentes = new Set(Object.values(MESA_NOMBRE));
+  res.data.forEach(mesa => {
+    if (nombresExistentes.has(mesa.nombre)) return;   // ya tiene elemento fijo
+    const dynKey = 'dyn-' + mesa.id;
+    if (!document.getElementById('mesa-' + dynKey)) {
+      const nuevoEl = crearElementoMesa(mesa);
+      document.getElementById('floorMap').appendChild(nuevoEl);
+      MESA_NOMBRE[dynKey] = mesa.nombre;
+    } else {
+      const el = document.getElementById('mesa-' + dynKey);
+      el.style.display = '';
+      el.dataset.dbId = mesa.id;
+      aplicarEstadoMesa(el, mesa);
+    }
+  });
+
+  // ── 3. Eliminar del DOM elementos dinámicos que ya no están en BD ──
+  document.querySelectorAll('[id^="mesa-dyn-"]').forEach(el => {
+    const id = el.dataset.dbId;
+    const aunExiste = res.data.some(m => String(m.id) === String(id));
+    if (!aunExiste) {
+      const dynKey = Object.keys(MESA_NOMBRE).find(k => k === 'dyn-' + id);
+      if (dynKey) delete MESA_NOMBRE[dynKey];
+      el.remove();
+    }
+  });
+
+  actualizarContadores();
+}
+
+function aplicarEstadoMesa(el, mesa) {
+  ['mesa-libre','mesa-ocupada','mesa-reservada','mesa-vip','mesa-bloqueada'].forEach(c => el.classList.remove(c));
+  const cssMap = { libre:'mesa-libre', ocupada:'mesa-ocupada', reservada:'mesa-reservada', bloqueada:'mesa-bloqueada' };
+  el.classList.add(cssMap[mesa.estado] || 'mesa-libre');
+  const statusEl = el.querySelector('.mesa-status');
+  if (!statusEl) return;
+  if (mesa.estado === 'ocupada' && mesa.comanda_id) statusEl.textContent = `#${mesa.comanda_id}`;
+  else if (mesa.estado === 'ocupada')   statusEl.textContent = 'Ocupada';
+  else if (mesa.estado === 'reservada') statusEl.textContent = 'Reservada';
+  else if (mesa.nombre === 'B1')        statusEl.textContent = 'Barra (6 stools)';
+  else statusEl.textContent = 'Libre';
+
+  // ── Badge de garzon: iniciales sobre la mesa ocupada ─────
+  let gBadge = el.querySelector('.garzon-badge');
+  if (mesa.estado === 'ocupada' && mesa.garzon_avatar) {
+    if (!gBadge) { gBadge = document.createElement('div'); gBadge.className = 'garzon-badge'; el.appendChild(gBadge); }
+    gBadge.textContent = mesa.garzon_avatar;
+    gBadge.title       = mesa.garzon_nombre || '';
+  } else if (gBadge) {
+    gBadge.remove();
+  }
+}
+
+// Crea un elemento de mesa dinámicamente y lo ubica en el mapa
+function crearElementoMesa(mesa) {
+  const pos = MESAS_POS[mesa.id] || { left: 320, top: 390 };
+  const el = document.createElement('div');
+  el.className = 'mesa-item mesa-libre';
+  el.id = 'mesa-dyn-' + mesa.id;
+  el.dataset.dbId = mesa.id;
+  el.style.cssText = `left:${pos.left}px;top:${pos.top}px;width:70px;height:60px;position:absolute`;
+  el.setAttribute('onclick', `abrirMesa('dyn-${mesa.id}','${mesa.nombre.replace(/'/g,"\\'")}','${mesa.zona||'regular'}')`);
+  el.innerHTML = `
+    <span class="mesa-nueva-badge" title="Mesa nueva">N</span>
+    <i class="fas fa-chair" style="font-size:.85rem"></i>
+    <div class="mesa-status" style="font-size:.62rem;text-align:center;max-width:62px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${mesa.nombre}</div>
+  `;
+  habilitarDragEnElemento(el);
+  return el;
+}
+
+// ─────────────────────────────────────────────────────────
+//  INTERACCIÓN CON MESAS
+// ─────────────────────────────────────────────────────────
+function abrirMesa(id, labelFriendly, tipo) {
+  mesaActiva = id;
+  const el    = document.getElementById('mesa-' + id);
+  const estado = el?.classList.contains('mesa-ocupada')  ? 'ocupada'
+               : el?.classList.contains('mesa-reservada') ? 'reservada'
+               : el?.classList.contains('mesa-bloqueada') ? 'bloqueada'
+               : 'libre';
+
+  // Resolver el numero de BD usando MESA_NOMBRE (ej. 'VIP-A'→'VIP1', 1→'M1')
+  // para que MESAS_BD tenga la clave correcta
+  const nombreBD = MESA_NOMBRE[String(id)] || labelFriendly;
+
+  // ── Actualizar panel de detalle ────────────────────────
+  const bdData = MESAS_BD[nombreBD] || {};
+  actualizarPanelDetalle(nombreBD, estado, bdData, tipo);
+
+  // ── Abrir modal rápido de estado ──────────────────────
+  document.getElementById('modalMesaTitle').textContent = MESA_LABEL[nombreBD] || labelFriendly;
+  document.getElementById('mesaEstado').value = estado;
+
+  // Pre-seleccionar garzon si la mesa ya tiene uno asignado
+  const garzonSel = document.getElementById('mesaGarzon');
+  if (garzonSel) garzonSel.value = bdData.garzon_id || '';
+  toggleGarzonSelect(estado);
+
+  new bootstrap.Modal(document.getElementById('modalMesa')).show();
+}
+
+function zonaClass(zona) {
+  const z = (zona || '').toLowerCase();
+  if (z === 'vip') return 'vip';
+  if (z === 'barra') return 'barra';
+  if (z === 'terraza') return 'terraza';
+  return 'regular';
+}
+
+function actualizarPanelDetalle(nombre, estado, bdData, tipo) {
+  const panel = document.getElementById('panelMesaBody');
+  const acciones = document.getElementById('panelMesaAcciones');
+  const estadoColors = { libre:'success', ocupada:'danger', reservada:'warning', bloqueada:'secondary' };
+  const estadoLabels = { libre:'Libre', ocupada:'Ocupada', reservada:'Reservada', bloqueada:'Bloqueada' };
+  const zona    = bdData.zona || tipo || 'Salón';
+  const zonaCss = zonaClass(zona);
+  const cap     = bdData.capacidad || '—';
+  // Mostrar etiqueta amigable si existe (M1→Mesa 1, VIP1→VIP A, etc.)
+  const displayNombre = MESA_LABEL[nombre] || nombre;
+
+  panel.innerHTML = `
+    <div class="text-start px-1 pt-1">
+      <div class="d-flex align-items-center gap-2 mb-2">
+        <span class="fw-bold fs-6">${displayNombre}</span>
+        <span class="badge-zona badge-zona-${zonaCss}">${zona}</span>
+      </div>
+      <div class="panel-mesa-stat"><span class="text-muted">Estado</span><span class="badge bg-${estadoColors[estado] || 'secondary'} text-white">${estadoLabels[estado] || estado}</span></div>
+      <div class="panel-mesa-stat"><span class="text-muted">Capacidad</span><span class="fw-semibold">${cap} personas</span></div>
+      ${bdData.garzon_nombre ? `<div class="panel-mesa-stat"><span class="text-muted"><i class="fas fa-user-tie me-1"></i>Garzon</span><span class="fw-semibold text-navy">${bdData.garzon_nombre}</span></div>` : ''}
+      ${bdData.comanda_id ? `<div class="panel-mesa-stat"><span class="text-muted">Comanda activa</span><span class="fw-semibold text-danger">#${bdData.comanda_id}</span></div>` : ''}
+      ${bdData.comanda_total ? `<div class="panel-mesa-stat"><span class="text-muted">Total comanda</span><span class="fw-semibold">$${parseInt(bdData.comanda_total).toLocaleString()}</span></div>` : ''}
+      ${(()=>{
+        const llamada = LLAMADAS_PENDIENTES.find(ll => ll.mesa_numero === nombre);
+        if (!llamada) return '';
+        const iconTipo = { 'garzón':'🤵', 'cuenta':'💳', 'agua':'💧', 'otro':'❓' };
+        const esMia    = llamada.para_mi == 1;
+        const esPool   = llamada.es_general == 1;
+        const etiqueta = esMia  ? '<span class="badge bg-warning text-dark">🎯 Para ti</span>'
+                       : esPool ? '<span class="badge bg-secondary">📣 Pool general</span>'
+                       : '<span class="badge bg-secondary">📣 Pool general</span>';
+        return `<div class="panel-mesa-stat align-items-start">
+          <span class="text-danger fw-bold"><i class="fas fa-bell me-1"></i>Llamada QR</span>
+          <div class="text-end">
+            ${etiqueta}
+            <div class="fw-semibold">${iconTipo[llamada.tipo]||'🔔'} ${llamada.tipo}</div>
+            <button class="btn btn-xs btn-success mt-1" onclick="atenderLlamada(${llamada.id})"><i class="fas fa-check me-1"></i>Atender</button>
+          </div>
+        </div>`;
+      })()}
+      <div class="d-flex gap-2 mt-3">
+        <button class="btn btn-sm btn-outline-primary flex-fill" onclick="irComanda()"><i class="fas fa-receipt me-1"></i>Comanda</button>
+        ${fenixCan('admin','manager') ? `<a href="config-mesas.html" class="btn btn-sm btn-outline-secondary flex-fill"><i class="fas fa-sliders-h me-1"></i>Configurar</a>` : ''}
+      </div>
+    </div>
+  `;
+  if (acciones) acciones.classList.remove('d-none');
+}
+
+async function guardarMesa() {
+  const estado    = document.getElementById('mesaEstado').value;
+  const pax       = document.getElementById('mesaPax').value;
+  const garzonId  = estado === 'ocupada'
+    ? (document.getElementById('mesaGarzon')?.value || null)
+    : null;   // al liberar se borra garzon en el backend también
+  const el = document.getElementById('mesa-' + mesaActiva);
+  if (!el) { bootstrap.Modal.getInstance(document.getElementById('modalMesa')).hide(); return; }
+
+  // ── Persistir en BD ──────────────────────────────────────
+  const dbId = el.dataset.dbId;
+  if (dbId) {
+    const payload = { estado };
+    if (garzonId)         payload.garzon_id = parseInt(garzonId);
+    else if (!garzonId)   payload.garzon_id = null;  // limpiar si se quita
+
+    const res = await FenixAPI.put(`mesas.php?id=${dbId}`, payload);
+    if (!res?.ok) {
+      showToast(res?.msg || 'Error al actualizar mesa', 'danger');
+      return;
+    }
+  }
+
+  // ── Actualizar UI localmente ──────────────────────────────
+  ['mesa-libre','mesa-ocupada','mesa-reservada','mesa-vip','mesa-bloqueada'].forEach(c => el.classList.remove(c));
+  const cssMap = { libre:'mesa-libre', ocupada:'mesa-ocupada', reservada:'mesa-reservada', bloqueada:'mesa-bloqueada' };
+  el.classList.add(cssMap[estado] || 'mesa-libre');
+  const statusEl = el.querySelector('.mesa-status');
+  if (statusEl) {
+    const labels = { libre:'Libre', ocupada:`${pax} pax`, reservada:'Reservada', bloqueada:'Bloqueada' };
+    statusEl.textContent = labels[estado] || estado;
+  }
+
+  // ── Actualizar badge de garzon en el mapa ────────────────
+  let gBadge = el.querySelector('.garzon-badge');
+  if (estado === 'ocupada' && garzonId) {
+    const staff = STAFF_LIST.find(u => String(u.id) === String(garzonId));
+    const initials = staff?.avatar || (staff?.nombre?.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase() || '?');
+    if (!gBadge) { gBadge = document.createElement('div'); gBadge.className = 'garzon-badge'; el.appendChild(gBadge); }
+    gBadge.textContent = initials;
+    gBadge.title = staff?.nombre || '';
+  } else if (gBadge) {
+    gBadge.remove();
+  }
+
+  bootstrap.Modal.getInstance(document.getElementById('modalMesa')).hide();
+  actualizarContadores();
+  const garzonNombre = garzonId ? (STAFF_LIST.find(u=>String(u.id)===String(garzonId))?.nombre || '') : '';
+  const toastMsg = estado === 'ocupada' && garzonNombre
+    ? `Mesa ocupada · ${garzonNombre}` : `Mesa → ${estado}`;
+  showToast(toastMsg, estado === 'libre' ? 'success' : estado === 'ocupada' ? 'danger' : 'warning');
+}
+
+function cerrarMesa() {
+  document.getElementById('mesaEstado').value = 'libre';
+  guardarMesa();
+}
+
+// Aforo legal máximo — se configura en Configuración > Perfil del Local.
+// Fallback: 80 personas si aún no se ha guardado ningún valor.
+const AFORO_LEGAL_MAX = parseInt(
+  JSON.parse(localStorage.getItem('fenix_config') || '{}').aforoLegal || 80
+);
+
+function actualizarContadores() {
+  const mesas = document.querySelectorAll('.mesa-item:not([style*="display: none"])');
+  let lib=0, ocu=0, res=0;
+  mesas.forEach(m => {
+    if      (m.classList.contains('mesa-ocupada'))                                      ocu++;
+    else if (m.classList.contains('mesa-reservada'))                                    res++;
+    else if (m.classList.contains('mesa-libre') || m.classList.contains('mesa-barra')) lib++;
+  });
+  document.getElementById('cnt-libre').textContent = lib;
+  document.getElementById('cnt-ocup').textContent  = ocu;
+  document.getElementById('cnt-res').textContent   = res;
+  const total = lib + ocu + res;
+  document.getElementById('pct-ocup').textContent  = total ? Math.round(ocu / total * 100) + '%' : '0%';
+
+  // ── Aforo Real: suma de capacidad de mesas visibles en BD ──
+  let aforoReal = 0;
+  Object.values(MESAS_BD).forEach(m => { aforoReal += parseInt(m.capacidad) || 0; });
+  document.getElementById('cnt-aforo-real').textContent = aforoReal + ' pax';
+
+  // ── Aforo Legal: % del total de capacidad vs límite legal ──
+  const pctLegal = AFORO_LEGAL_MAX ? Math.round(aforoReal / AFORO_LEGAL_MAX * 100) : 0;
+  document.getElementById('cnt-aforo-pct').textContent  = pctLegal + '%';
+  document.getElementById('cnt-aforo-legal-max').textContent = `/ ${AFORO_LEGAL_MAX}`;
+  // Colorear según umbral: verde <80%, amarillo 80-95%, rojo ≥95%
+  const kpi = document.getElementById('kpiAforoLegal');
+  if (kpi) {
+    kpi.classList.remove('border-warning','border-danger');
+    if (pctLegal >= 95) kpi.style.borderColor = '#dc3545';
+    else if (pctLegal >= 80) kpi.style.borderColor = '#ffc107';
+    else kpi.style.borderColor = '';
+  }
+}
+
+function resetMesas() {
+  fenixConfirm('¿Resetear TODAS las mesas a Libre en la BD?', async () => {
+    // Resetear cada mesa que tenga dbId
+    const proms = [];
+    document.querySelectorAll('.mesa-item[data-db-id]').forEach(el => {
+      proms.push(FenixAPI.put(`mesas.php?id=${el.dataset.dbId}`, { estado: 'libre' }));
+    });
+    await Promise.allSettled(proms);
+    await sincronizarMesas();
+    showToast('Todas las mesas reseteadas a Libre', 'success');
+  });
+}
+
+async function guardarReserva() {
+  bootstrap.Modal.getInstance(document.getElementById('modalReserva')).hide();
+  // Re-sincronizar para reflejar cualquier cambio externo
+  await sincronizarMesas();
+  showToast('Reserva guardada correctamente', 'success');
+}
+
+function irComanda() {
+  window.location.href = 'comandas.html';
+}
+
+// ─────────────────────────────────────────────────────────
+//  DRAG & DROP — Editar Layout
+// ─────────────────────────────────────────────────────────
+
+function toggleModoLayout() {
+  modoEdicionLayout = !modoEdicionLayout;
+  const btn   = document.getElementById('btnModoLayout');
+  const badge = document.getElementById('layoutEditingBadge');
+  const floor = document.getElementById('floorMap');
+
+  if (modoEdicionLayout) {
+    floor.classList.add('layout-editing');
+    btn.className = 'btn btn-xs btn-warning';
+    btn.innerHTML = '<i class="fas fa-check me-1"></i>Guardar Layout';
+    badge.classList.remove('d-none');
+    // Habilitar drag en todas las mesas estáticas también
+    document.querySelectorAll('.mesa-item').forEach(habilitarDragEnElemento);
+    showToast('Arrastra las mesas para reposicionarlas. Pulsa "Guardar Layout" cuando termines.', 'info');
+  } else {
+    floor.classList.remove('layout-editing');
+    btn.className = 'btn btn-xs btn-outline-secondary';
+    btn.innerHTML = '<i class="fas fa-arrows-alt me-1"></i>Editar Layout';
+    badge.classList.add('d-none');
+    guardarPosiciones();
+    showToast('Posiciones guardadas en este dispositivo ✅', 'success');
+  }
+}
+
+function habilitarDragEnElemento(el) {
+  // Evitar agregar listener duplicado
+  if (el.dataset.dragEnabled) return;
+  el.dataset.dragEnabled = '1';
+  el.addEventListener('mousedown', iniciarDrag);
+  el.addEventListener('touchstart', iniciarDragTouch, { passive: false });
+}
+
+function iniciarDrag(e) {
+  if (!modoEdicionLayout) return;
+  e.preventDefault();
+  e.stopPropagation();
+  _iniciarMov(e.currentTarget, e.clientX, e.clientY);
+  document.addEventListener('mousemove', moverDrag);
+  document.addEventListener('mouseup', soltarDrag);
+}
+
+function iniciarDragTouch(e) {
+  if (!modoEdicionLayout) return;
+  e.preventDefault();
+  const t = e.touches[0];
+  _iniciarMov(e.currentTarget, t.clientX, t.clientY);
+  document.addEventListener('touchmove', moverDragTouch, { passive: false });
+  document.addEventListener('touchend', soltarDragTouch);
+}
+
+function _iniciarMov(el, cx, cy) {
+  _dragEl = el;
+  const rect = el.getBoundingClientRect();
+  _dragOffX = cx - rect.left;
+  _dragOffY = cy - rect.top;
+  el.style.zIndex = 1000;
+  el.style.transition = 'none';
+}
+
+function moverDrag(e) { _moverEl(e.clientX, e.clientY); }
+function moverDragTouch(e) { e.preventDefault(); _moverEl(e.touches[0].clientX, e.touches[0].clientY); }
+
+function _moverEl(cx, cy) {
+  if (!_dragEl) return;
+  const floorRect = document.getElementById('floorMap').getBoundingClientRect();
+  let nx = cx - floorRect.left - _dragOffX;
+  let ny = cy - floorRect.top  - _dragOffY;
+  nx = Math.max(0, Math.min(nx, floorRect.width  - _dragEl.offsetWidth));
+  ny = Math.max(0, Math.min(ny, floorRect.height - _dragEl.offsetHeight));
+  _dragEl.style.left = nx + 'px';
+  _dragEl.style.top  = ny + 'px';
+}
+
+function soltarDrag() {
+  _finalizarDrag();
+  document.removeEventListener('mousemove', moverDrag);
+  document.removeEventListener('mouseup', soltarDrag);
+}
+function soltarDragTouch() {
+  _finalizarDrag();
+  document.removeEventListener('touchmove', moverDragTouch);
+  document.removeEventListener('touchend', soltarDragTouch);
+}
+
+function _finalizarDrag() {
+  if (_dragEl) {
+    _dragEl.style.zIndex = '';
+    _dragEl.style.transition = '';
+    guardarPosiciones();
+  }
+  _dragEl = null;
+}
+
+function guardarPosiciones() {
+  document.querySelectorAll('.mesa-item[data-db-id]').forEach(el => {
+    const id = el.dataset.dbId;
+    if (id) MESAS_POS[id] = { left: parseInt(el.style.left) || 0, top: parseInt(el.style.top) || 0 };
+  });
+  localStorage.setItem('fenix_mesas_layout', JSON.stringify(MESAS_POS));
+}
+
+// ─────────────────────────────────────────────────────────
+//  SISTEMA DE LLAMADAS QR — Polling cada 10 s
+//  Routing inteligente: dirigidas al garzón asignado primero,
+//  luego escalan al pool general tras TIEMPO_ESCALADA segundos.
+// ─────────────────────────────────────────────────────────
+let LLAMADAS_PENDIENTES = [];
+let YO_ID               = null;   // ID del usuario autenticado
+let TIEMPO_ESCALADA     = 180;    // segundos antes de escalar (sincronizado con API)
+
+async function cargarLlamadas() {
+  try {
+    const res = await FenixAPI.get('llamadas.php?pendientes=1');
+    if (!res?.ok || !res.data) return;
+
+    const data   = res.data;
+    const nuevas = Array.isArray(data.llamadas) ? data.llamadas
+                 : Array.isArray(data) ? data : [];
+
+    if (data.yo_id)          YO_ID           = data.yo_id;
+    if (data.tiempo_escalada) TIEMPO_ESCALADA = data.tiempo_escalada;
+
+    // Detectar nuevas llamadas dirigidas al usuario actual → vibrar
+    const antesParaMi = LLAMADAS_PENDIENTES.filter(l => l.para_mi == 1).length;
+    LLAMADAS_PENDIENTES = nuevas;
+    if (nuevas.filter(l => l.para_mi == 1).length > antesParaMi && 'vibrate' in navigator) {
+      navigator.vibrate([200, 100, 200]);
+    }
+
+    renderLlamadas();
+    actualizarBadgesLlamadas();
+  } catch(e) { /* endpoint no disponible aún */ }
+}
+
+function renderLlamadas() {
+  const card  = document.getElementById('cardLlamadas');
+  const lista = document.getElementById('listaLlamadas');
+  const badge = document.getElementById('badgeCntLlamadas');
+  if (!card || !lista) return;
+
+  const cnt = LLAMADAS_PENDIENTES.length;
+  badge.textContent = cnt;
+  card.style.display = cnt > 0 ? '' : 'none';
+  if (!cnt) { lista.innerHTML = '<div class="text-center text-muted py-3 small">Sin llamadas pendientes</div>'; return; }
+
+  const iconTipo = { 'garzón':'🤵', 'cuenta':'💳', 'agua':'💧', 'otro':'❓' };
+
+  // Separar: llamadas para el usuario actual vs pool general
+  const paraMi   = LLAMADAS_PENDIENTES.filter(ll => ll.para_mi == 1);
+  const generales = LLAMADAS_PENDIENTES.filter(ll => ll.para_mi != 1);
+
+  function filaLlamada(ll, esMia) {
+    const hace   = tiempoTranscurrido(ll.created_at);
+    const icono  = iconTipo[ll.tipo] || '🔔';
+    const mesa   = MESA_LABEL[ll.mesa_numero] || ll.mesa_numero;
+    // Cuenta regresiva de escalada (solo en llamadas dirigidas aún no escaladas)
+    let escaladaHtml = '';
+    if (esMia && ll.segundos_restantes > 0) {
+      const min = Math.floor(ll.segundos_restantes / 60);
+      const seg = ll.segundos_restantes % 60;
+      const reloj = min > 0 ? `${min}m ${seg}s` : `${seg}s`;
+      escaladaHtml = `<div style="font-size:.65rem;color:#856404">⏱ Escala en ${reloj}</div>`;
+    }
+    const borde = esMia ? 'border-left:3px solid #C9A84C;background:rgba(201,168,76,.07);' : '';
+    return `
+      <div class="llamada-item" id="llamada-row-${ll.id}" style="${borde}">
+        <span class="fs-5">${icono}</span>
+        <div class="flex-grow-1">
+          <span class="llamada-mesa">${mesa}</span>
+          <span class="llamada-tipo-badge ms-1">${ll.tipo}</span>
+          ${escaladaHtml}
+        </div>
+        <span class="llamada-tiempo">${hace}</span>
+        <button class="btn btn-xs btn-success ms-2" onclick="atenderLlamada(${ll.id})" title="Marcar atendida">
+          <i class="fas fa-check"></i>
+        </button>
+      </div>`;
+  }
+
+  let html = '';
+
+  if (paraMi.length) {
+    html += `<div style="font-size:.65rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#C9A84C;padding:6px 12px 2px">🎯 Para ti</div>`;
+    html += paraMi.map(ll => filaLlamada(ll, true)).join('');
+  }
+
+  if (generales.length) {
+    if (paraMi.length) html += `<div style="border-top:1px solid #f1f3f5;margin:4px 0"></div>`;
+    html += `<div style="font-size:.65rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#6c757d;padding:6px 12px 2px">📣 Pool general</div>`;
+    html += generales.map(ll => filaLlamada(ll, false)).join('');
+  }
+
+  lista.innerHTML = html;
+}
+
+function actualizarBadgesLlamadas() {
+  // Agregar/quitar badge pulsante por cada mesa con llamada pendiente
+  const mesasConLlamada = new Set(LLAMADAS_PENDIENTES.map(ll => ll.mesa_numero));
+
+  // Quitar badges de mesas que ya no tienen llamada
+  document.querySelectorAll('.llamada-badge').forEach(b => {
+    const el = b.closest('.mesa-item');
+    if (!el) { b.remove(); return; }
+    const nombre = MESA_NOMBRE[el.id.replace('mesa-', '')] || el.id;
+    if (!mesasConLlamada.has(nombre)) b.remove();
+  });
+
+  // Agregar badges donde corresponde
+  mesasConLlamada.forEach(numero => {
+    const htmlKey = Object.keys(MESA_NOMBRE).find(k => MESA_NOMBRE[k] === numero);
+    if (!htmlKey) return;
+    const el = document.getElementById('mesa-' + htmlKey);
+    if (!el || el.style.display === 'none') return;
+    if (!el.querySelector('.llamada-badge')) {
+      const badge = document.createElement('div');
+      badge.className = 'llamada-badge';
+      badge.title = 'Llamada pendiente — click para ver';
+      badge.textContent = '🔔';
+      const zonaData = (MESAS_BD[numero] || {}).zona || 'regular';
+      badge.onclick = (e) => { e.stopPropagation(); abrirMesa(htmlKey, MESA_LABEL[numero] || numero, zonaData); };
+      el.appendChild(badge);
+    }
+  });
+}
+
+async function atenderLlamada(id) {
+  try {
+    const res = await FenixAPI.put(`llamadas.php?id=${id}`, {});
+    if (!res?.ok) { showToast(res?.msg || 'Error al atender llamada', 'danger'); return; }
+    LLAMADAS_PENDIENTES = LLAMADAS_PENDIENTES.filter(ll => ll.id !== id);
+    renderLlamadas();
+    actualizarBadgesLlamadas();
+    // Refrescar el panel de detalle si hay una mesa seleccionada,
+    // para que el botón "Atender" desaparezca inmediatamente.
+    if (mesaActiva !== null) {
+      const nombreBD = MESA_NOMBRE[String(mesaActiva)] || String(mesaActiva);
+      const bdData   = MESAS_BD[nombreBD] || {};
+      const el       = document.getElementById('mesa-' + mesaActiva);
+      const estado   = el?.classList.contains('mesa-ocupada')  ? 'ocupada'
+                     : el?.classList.contains('mesa-reservada') ? 'reservada'
+                     : el?.classList.contains('mesa-bloqueada') ? 'bloqueada'
+                     : 'libre';
+      actualizarPanelDetalle(nombreBD, estado, bdData, bdData.zona || 'regular');
+    }
+    showToast('Llamada atendida ✓', 'success');
+  } catch(e) {
+    showToast('Error de conexión', 'danger');
+  }
+}
+
+function tiempoTranscurrido(fechaStr) {
+  if (!fechaStr) return '';
+  const diff = Math.floor((Date.now() - new Date(fechaStr).getTime()) / 1000);
+  if (diff < 60)  return `${diff}s`;
+  if (diff < 3600) return `${Math.floor(diff/60)}m`;
+  return `${Math.floor(diff/3600)}h`;
+}
+
+// ─────────────────────────────────────────────────────────
+//  CRUD de mesas → usa config-mesas.html
+// ─────────────────────────────────────────────────────────
+// La gestión (crear/editar/eliminar mesas) se hace exclusivamente
+// desde config-mesas.html para mantener separación de responsabilidades.
+</script>
+</body>
+</html>

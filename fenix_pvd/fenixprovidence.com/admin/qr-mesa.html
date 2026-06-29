@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>FÉNIX — Tu mesa</title>
+
+  <!-- Meta para app-like experience -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0a0a0f" />
+
+  <style>
+    /* ── Reset & Base ─────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --gold:      #c9a84c;
+      --gold-dim:  #7a6230;
+      --bg:        #0a0a0f;
+      --surface:   #13131a;
+      --surface2:  #1c1c28;
+      --border:    #2a2a3a;
+      --text:      #e8e8f0;
+      --text-dim:  #8888aa;
+      --red:       #e05252;
+      --green:     #52e08a;
+      --radius:    14px;
+    }
+
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Header ───────────────────────────────────────────────── */
+    .header {
+      background: linear-gradient(180deg, #0a0a0f 0%, #13131a 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 20px 16px 16px;
+      text-align: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(10px);
+    }
+    .header-brand {
+      font-size: 11px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 2px;
+    }
+    .header-mesa {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .header-zona {
+      font-size: 12px;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+
+    /* ── Garzon Card ──────────────────────────────────────────── */
+    .garzon-card {
+      margin: 16px 16px 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .garzon-avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: var(--surface2);
+      border: 2px solid var(--gold-dim);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .garzon-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .garzon-info { flex: 1; }
+    .garzon-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--gold);
+      margin-bottom: 3px;
+    }
+    .garzon-name {
+      font-size: 18px;
+      font-weight: 600;
+    }
+    .garzon-subtitle {
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+    .btn-llamar {
+      background: var(--gold);
+      color: #0a0a0f;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity .15s;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .btn-llamar:active { opacity: .7; }
+    .btn-llamar:disabled { opacity: .4; cursor: default; }
+
+    /* ── Tabs ─────────────────────────────────────────────────── */
+    .tabs {
+      display: flex;
+      margin: 16px 16px 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 4px;
+      gap: 4px;
+    }
+    .tab-btn {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-dim);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 4px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all .2s;
+    }
+    .tab-btn.active {
+      background: var(--gold);
+      color: #0a0a0f;
+    }
+
+    /* ── Tab panels ───────────────────────────────────────────── */
+    .tab-panel { display: none; padding: 16px; }
+    .tab-panel.active { display: block; }
+
+    /* ── Menu ─────────────────────────────────────────────────── */
+    .categoria-pills {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 16px;
+      scrollbar-width: none;
+    }
+    .categoria-pills::-webkit-scrollbar { display: none; }
+    .pill {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      border-radius: 20px;
+      padding: 6px 14px;
+      font-size: 12px;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all .2s;
+      flex-shrink: 0;
+    }
+    .pill.active {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: #0a0a0f;
+      font-weight: 700;
+    }
+
+    .categoria-section { margin-bottom: 24px; }
+    .categoria-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--gold);
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .item-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 10px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+    .item-img {
+      width: 56px;
+      height: 56px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: var(--surface2);
+      flex-shrink: 0;
+    }
+    .item-img-placeholder {
+      width: 56px;
+      height: 56px;
+      border-radius: 10px;
+      background: var(--surface2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+    .item-info { flex: 1; }
+    .item-name { font-size: 15px; font-weight: 600; margin-bottom: 3px; }
+    .item-desc { font-size: 12px; color: var(--text-dim); line-height: 1.4; }
+    .item-price {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--gold);
+      white-space: nowrap;
+      margin-top: 2px;
+    }
+
+    /* ── Promos ───────────────────────────────────────────────── */
+    .promo-card {
+      background: linear-gradient(135deg, #1a1408 0%, #1c1c28 100%);
+      border: 1px solid var(--gold-dim);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 10px;
+    }
+    .promo-badge {
+      display: inline-block;
+      background: var(--gold);
+      color: #0a0a0f;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 20px;
+      margin-bottom: 8px;
+      letter-spacing: 1px;
+    }
+    .promo-name { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+    .promo-desc { font-size: 13px; color: var(--text-dim); }
+    .promo-fin { font-size: 11px; color: var(--gold-dim); margin-top: 6px; }
+
+    /* ── Opinión / Rating ─────────────────────────────────────── */
+    .rating-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .rating-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .rating-subtitle {
+      font-size: 13px;
+      color: var(--text-dim);
+      margin-bottom: 16px;
+    }
+    .stars {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .star {
+      font-size: 36px;
+      cursor: pointer;
+      transition: transform .15s;
+      line-height: 1;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    .star.lit { filter: drop-shadow(0 0 6px var(--gold)); }
+    .star:active { transform: scale(1.2); }
+
+    .textarea-opinión {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-size: 14px;
+      padding: 12px;
+      resize: none;
+      outline: none;
+      font-family: inherit;
+      margin-bottom: 12px;
+      transition: border-color .2s;
+    }
+    .textarea-opinión:focus { border-color: var(--gold); }
+    .textarea-opinión::placeholder { color: var(--text-dim); }
+
+    .btn-enviar {
+      width: 100%;
+      background: var(--gold);
+      color: #0a0a0f;
+      border: none;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity .15s;
+    }
+    .btn-enviar:active { opacity: .8; }
+    .btn-enviar:disabled { opacity: .4; cursor: default; }
+
+    /* ── Toast ────────────────────────────────────────────────── */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 12px 20px;
+      font-size: 14px;
+      font-weight: 500;
+      z-index: 999;
+      transition: transform .3s cubic-bezier(.34,1.56,.64,1);
+      white-space: nowrap;
+      max-width: 90vw;
+      text-align: center;
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); }
+    #toast.success { border-color: var(--green); color: var(--green); }
+    #toast.error   { border-color: var(--red);   color: var(--red); }
+
+    /* ── Tipo de llamada ──────────────────────────────────────── */
+    .tipo-llamada {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .tipo-btn {
+      flex: 1;
+      min-width: calc(50% - 4px);
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      border-radius: 10px;
+      padding: 10px 8px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all .2s;
+      text-align: center;
+    }
+    .tipo-btn.selected {
+      background: var(--surface);
+      border-color: var(--gold);
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    /* ── Empty states ─────────────────────────────────────────── */
+    .empty {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-dim);
+    }
+    .empty-icon { font-size: 40px; margin-bottom: 12px; }
+    .empty-text { font-size: 14px; }
+
+    /* ── Spinner ──────────────────────────────────────────────── */
+    .loader {
+      text-align: center;
+      padding: 48px 0;
+    }
+    .spinner {
+      width: 36px; height: 36px;
+      border: 3px solid var(--border);
+      border-top-color: var(--gold);
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      margin: 0 auto 12px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Footer ───────────────────────────────────────────────── */
+    .footer {
+      text-align: center;
+      padding: 24px 16px 32px;
+      font-size: 11px;
+      color: var(--text-dim);
+      letter-spacing: 1px;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Header ─────────────────────────────────────────────────── -->
+<div class="header">
+  <div class="header-brand">✦ FÉNIX BAR LOUNGE ✦</div>
+  <div class="header-mesa" id="headerMesa">Cargando…</div>
+  <div class="header-zona" id="headerZona"></div>
+</div>
+
+<!-- ── Garzón card ────────────────────────────────────────────── -->
+<div class="garzon-card" id="garzonCard" style="display:none">
+  <div class="garzon-avatar" id="garzonAvatar">🤵</div>
+  <div class="garzon-info">
+    <div class="garzon-label">Tu garzón</div>
+    <div class="garzon-name" id="garzonNombre">—</div>
+    <div class="garzon-subtitle">A tu servicio esta noche</div>
+  </div>
+  <button class="btn-llamar" id="btnLlamarHeader" onclick="abrirModalLlamar()">
+    🔔 Llamar
+  </button>
+</div>
+
+<!-- ── Tabs ───────────────────────────────────────────────────── -->
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('menu')">🍽 Menú</button>
+  <button class="tab-btn" onclick="switchTab('especiales')">⭐ Especiales</button>
+  <button class="tab-btn" onclick="switchTab('opinion')">💬 Opinión</button>
+</div>
+
+<!-- ── Panel: MENÚ ─────────────────────────────────────────────── -->
+<div id="panelMenu" class="tab-panel active">
+  <div id="categoriaPills" class="categoria-pills"></div>
+  <div id="menuContenido">
+    <div class="loader"><div class="spinner"></div><div style="color:var(--text-dim);font-size:13px">Cargando menú…</div></div>
+  </div>
+</div>
+
+<!-- ── Panel: ESPECIALES ──────────────────────────────────────── -->
+<div id="panelEspeciales" class="tab-panel">
+  <div id="promoContenido">
+    <div class="loader"><div class="spinner"></div></div>
+  </div>
+</div>
+
+<!-- ── Panel: OPINIÓN ─────────────────────────────────────────── -->
+<div id="panelOpinion" class="tab-panel">
+  <div class="rating-section">
+    <div class="rating-title">¿Cómo va tu experiencia?</div>
+    <div class="rating-subtitle">Tu opinión nos ayuda a mejorar</div>
+
+    <div class="stars" id="starsRow">
+      <span class="star" data-v="1" onclick="setRating(1)">☆</span>
+      <span class="star" data-v="2" onclick="setRating(2)">☆</span>
+      <span class="star" data-v="3" onclick="setRating(3)">☆</span>
+      <span class="star" data-v="4" onclick="setRating(4)">☆</span>
+      <span class="star" data-v="5" onclick="setRating(5)">☆</span>
+    </div>
+
+    <textarea id="txtComentario" class="textarea-opinión"
+      rows="4" maxlength="500"
+      placeholder="Cuéntanos qué tal el servicio, la comida, el ambiente…"></textarea>
+
+    <button class="btn-enviar" id="btnEnviarOpinion" onclick="enviarOpinion()">
+      Enviar opinión
+    </button>
+  </div>
+</div>
+
+<!-- ── Modal: Tipo de llamada ─────────────────────────────────── -->
+<div id="modalLlamar" style="
+  display:none; position:fixed; inset:0; background:rgba(0,0,0,.7);
+  z-index:500; align-items:flex-end; justify-content:center;
+" onclick="cerrarModalLlamar(event)">
+  <div style="
+    background:var(--surface); border-radius:20px 20px 0 0;
+    padding:24px 20px 40px; width:100%; max-width:420px;
+  " onclick="event.stopPropagation()">
+    <div style="font-size:18px;font-weight:700;margin-bottom:6px">¿Qué necesitas?</div>
+    <div style="font-size:13px;color:var(--text-dim);margin-bottom:20px">Tu garzón recibirá la notificación al instante</div>
+    <div class="tipo-llamada" id="tipoLlamarBtns">
+      <div class="tipo-btn selected" data-tipo="garzón"    onclick="selTipo(this)">🤵 Llamar garzón</div>
+      <div class="tipo-btn"         data-tipo="cuenta"     onclick="selTipo(this)">💳 Pedir la cuenta</div>
+      <div class="tipo-btn"         data-tipo="agua"       onclick="selTipo(this)">💧 Agua / hielo</div>
+      <div class="tipo-btn"         data-tipo="otro"       onclick="selTipo(this)">❓ Otro</div>
+    </div>
+    <button class="btn-enviar" id="btnConfirmarLlamar" onclick="confirmarLlamar()">
+      🔔 Confirmar llamada
+    </button>
+  </div>
+</div>
+
+<!-- ── Toast ──────────────────────────────────────────────────── -->
+<div id="toast"></div>
+
+<!-- ── Footer ─────────────────────────────────────────────────── -->
+<div class="footer">FÉNIX BAR LOUNGE · Experiencia digital</div>
+
+<script>
+// ── Estado global ─────────────────────────────────────────────
+let MESA   = null;    // objeto mesa del API
+let MENU   = [];      // array de categorías [{id, nombre, items}]
+let PROMOS = [];      // array de promociones
+let ratingActual   = 0;
+let tipoLlamarActual = 'garzón';
+
+// ── Resolver ?mesa= de la URL ─────────────────────────────────
+const params  = new URLSearchParams(location.search);
+const mesaParam = params.get('mesa') || params.get('m') || '';
+
+if (!mesaParam) {
+  document.getElementById('headerMesa').textContent = 'QR inválido';
+  document.getElementById('menuContenido').innerHTML =
+    '<div class="empty"><div class="empty-icon">⚠️</div><div class="empty-text">Este QR no tiene mesa asociada.<br>Pide uno nuevo al personal.</div></div>';
+} else {
+  cargarCarta();
+}
+
+// ── Carga principal ───────────────────────────────────────────
+async function cargarCarta() {
+  try {
+    const base = getBaseUrl();
+    const r = await fetch(`${base}api/carta.php?mesa=${encodeURIComponent(mesaParam)}`);
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error || 'Error al cargar');
+
+    MESA   = j.data.mesa;
+    MENU   = j.data.menu;
+    PROMOS = j.data.promociones;
+
+    renderHeader();
+    renderGarzon();
+    renderMenu();
+    renderPromos();
+  } catch (e) {
+    document.getElementById('headerMesa').textContent = 'Error';
+    document.getElementById('menuContenido').innerHTML =
+      `<div class="empty"><div class="empty-icon">❌</div><div class="empty-text">${e.message}</div></div>`;
+  }
+}
+
+function getBaseUrl() {
+  const p = location.pathname;
+  const dir = p.substring(0, p.lastIndexOf('/') + 1);
+  return location.origin + dir;
+}
+
+// ── Header ────────────────────────────────────────────────────
+// Convierte número interno (M1, VIP1, B1) a nombre legible para el cliente
+function mesaDisplayName(numero) {
+  if (!numero) return numero;
+  if (numero === 'B1' || numero === 'Barra') return 'La Barra';
+  if (/^VIP(\d+)$/.test(numero)) {
+    const letras = ['A','B','C','D','E','F'];
+    const n = parseInt(numero.replace('VIP','')) - 1;
+    return `VIP ${letras[n] || numero.replace('VIP','')}`;
+  }
+  if (/^M(\d+)$/.test(numero)) return `Mesa ${numero.replace('M','')}`;
+  return numero;
+}
+
+function renderHeader() {
+  const zonaLabels = { 'Salón':'Salón Principal', 'VIP':'Zona VIP', 'Barra':'La Barra', 'Terraza':'Terraza' };
+  const display = mesaDisplayName(MESA.numero);
+  document.getElementById('headerMesa').textContent = display;
+  document.getElementById('headerZona').textContent = zonaLabels[MESA.zona] || MESA.zona || '';
+  document.title = `FÉNIX · ${display}`;
+}
+
+// ── Garzón ────────────────────────────────────────────────────
+function renderGarzon() {
+  const card = document.getElementById('garzonCard');
+  card.style.display = 'flex';   // siempre visible — siempre hay botón Llamar
+
+  if (MESA.garzon_nombre) {
+    // Mesa con garzón asignado — mostrar nombre e iniciales/avatar
+    document.getElementById('garzonNombre').textContent = MESA.garzon_nombre;
+    const av = document.getElementById('garzonAvatar');
+    if (MESA.garzon_avatar) {
+      av.innerHTML = `<img src="${MESA.garzon_avatar}" alt="${MESA.garzon_nombre}" onerror="this.parentElement.innerHTML='🤵'">`;
+    } else {
+      const ini = MESA.garzon_nombre.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
+      av.textContent = ini;
+      av.style.fontSize = '18px';
+      av.style.fontWeight = '700';
+      av.style.color = 'var(--gold)';
+    }
+  } else {
+    // Sin garzón asignado — mostrar estado neutro, el botón igual funciona
+    document.getElementById('garzonNombre').textContent = 'Estamos aquí para ti';
+    const av = document.getElementById('garzonAvatar');
+    av.textContent = '🔔';
+    av.style.fontSize = '22px';
+    // Subtítulo diferente
+    const sub = card.querySelector('.garzon-subtitle');
+    if (sub) sub.textContent = 'Pulsa para llamar a un garzón';
+  }
+}
+
+// ── Menú ──────────────────────────────────────────────────────
+function renderMenu() {
+  const pills = document.getElementById('categoriaPills');
+  const contenido = document.getElementById('menuContenido');
+
+  if (!MENU.length) {
+    contenido.innerHTML = '<div class="empty"><div class="empty-icon">🍽</div><div class="empty-text">El menú no está disponible en este momento</div></div>';
+    return;
+  }
+
+  // Pills de categorías — "Todos" primero, luego una por categoría
+  pills.innerHTML =
+    `<span class="pill active" onclick="filtrarCategoria(this,'all')">Todos</span>` +
+    MENU.map(cat =>
+      `<span class="pill" onclick="filtrarCategoria(this,'cat-${cat.id}')">${cat.nombre}</span>`
+    ).join('');
+
+  // Secciones de ítems
+  contenido.innerHTML = MENU.map(cat => `
+    <div class="categoria-section" id="cat-${cat.id}">
+      <div class="categoria-title">${cat.nombre}</div>
+      ${cat.items.map(item => itemCard(item)).join('')}
+    </div>
+  `).join('');
+}
+
+function itemCard(item) {
+  const precio = parseFloat(item.precio).toLocaleString('es-CL', { style:'currency', currency:'CLP', minimumFractionDigits:0 });
+  const imgHTML = item.imagen
+    ? `<img class="item-img" src="${item.imagen}" alt="${item.nombre}" onerror="this.outerHTML='<div class=item-img-placeholder>🍽</div>'">`
+    : `<div class="item-img-placeholder">${categoriaEmoji(item)}</div>`;
+  return `
+    <div class="item-card">
+      ${imgHTML}
+      <div class="item-info">
+        <div class="item-name">${item.nombre}</div>
+        ${item.descripcion ? `<div class="item-desc">${item.descripcion}</div>` : ''}
+        <div class="item-price">${precio}</div>
+      </div>
+    </div>`;
+}
+
+function categoriaEmoji(item) {
+  // Emoji por nombre de ítem (heurística simple)
+  const n = item.nombre.toLowerCase();
+  if (n.includes('pisco') || n.includes('ron') || n.includes('vodka') || n.includes('gin')) return '🍸';
+  if (n.includes('vino')) return '🍷';
+  if (n.includes('cerveza')) return '🍺';
+  if (n.includes('agua')) return '💧';
+  if (n.includes('jugo') || n.includes('naranja')) return '🧃';
+  if (n.includes('cafe') || n.includes('café')) return '☕';
+  if (n.includes('carne') || n.includes('filete')) return '🥩';
+  if (n.includes('pollo')) return '🍗';
+  if (n.includes('salmón') || n.includes('salmon') || n.includes('ceviche')) return '🐟';
+  if (n.includes('pizza')) return '🍕';
+  if (n.includes('tacos') || n.includes('taco')) return '🌮';
+  if (n.includes('ensalada')) return '🥗';
+  if (n.includes('postre') || n.includes('torta') || n.includes('helado')) return '🍰';
+  return '🍽';
+}
+
+function filtrarCategoria(pill, targetId) {
+  document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+  pill.classList.add('active');
+
+  const secciones = document.querySelectorAll('.categoria-section');
+  if (targetId === 'all') {
+    // Mostrar todo
+    secciones.forEach(s => s.style.display = '');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } else {
+    // Mostrar solo la categoría seleccionada
+    secciones.forEach(s => {
+      s.style.display = s.id === targetId ? '' : 'none';
+    });
+    const el = document.getElementById(targetId);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+// ── Promos ────────────────────────────────────────────────────
+function renderPromos() {
+  const contenido = document.getElementById('promoContenido');
+  if (!PROMOS.length) {
+    contenido.innerHTML = `<div class="empty"><div class="empty-icon">⭐</div><div class="empty-text">No hay promociones activas en este momento</div></div>`;
+    return;
+  }
+  contenido.innerHTML = PROMOS.map(p => {
+    const descuento = p.tipo === 'porcentaje' ? `${p.descuento}% OFF` :
+                      p.tipo === 'monto' ? `-$${parseInt(p.descuento).toLocaleString('es-CL')}` : 'Oferta especial';
+    const fin = p.fecha_fin ? `<div class="promo-fin">Válido hasta ${formatFecha(p.fecha_fin)}</div>` : '';
+    return `
+      <div class="promo-card">
+        <div class="promo-badge">${descuento}</div>
+        <div class="promo-name">${p.nombre}</div>
+        ${p.descripcion ? `<div class="promo-desc">${p.descripcion}</div>` : ''}
+        ${fin}
+      </div>`;
+  }).join('');
+}
+
+function formatFecha(f) {
+  if (!f) return '';
+  const d = new Date(f + 'T00:00:00');
+  return d.toLocaleDateString('es-CL', { day:'numeric', month:'long' });
+}
+
+// ── Tabs ──────────────────────────────────────────────────────
+function switchTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach((b, i) => {
+    const tabs = ['menu','especiales','opinion'];
+    b.classList.toggle('active', tabs[i] === tab);
+  });
+  ['panelMenu','panelEspeciales','panelOpinion'].forEach(id => {
+    const map = { panelMenu:'menu', panelEspeciales:'especiales', panelOpinion:'opinion' };
+    document.getElementById(id).classList.toggle('active', map[id] === tab);
+  });
+}
+
+// ── Rating / Opinión ──────────────────────────────────────────
+function setRating(v) {
+  ratingActual = v;
+  document.querySelectorAll('.star').forEach(s => {
+    const sv = parseInt(s.dataset.v);
+    s.textContent = sv <= v ? '★' : '☆';
+    s.classList.toggle('lit', sv <= v);
+  });
+}
+
+async function enviarOpinion() {
+  if (!MESA) return;
+  if (ratingActual === 0) { toast('Selecciona una calificación con las estrellas ⭐', 'error'); return; }
+
+  const btn = document.getElementById('btnEnviarOpinion');
+  btn.disabled = true;
+  btn.textContent = 'Enviando…';
+
+  try {
+    const base = getBaseUrl();
+    const r = await fetch(`${base}api/comentarios.php`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        mesa_id:    MESA.id,
+        rating:     ratingActual,
+        comentario: document.getElementById('txtComentario').value.trim()
+      })
+    });
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error || 'Error al enviar');
+
+    toast(j.msg || '¡Gracias por tu opinión!', 'success');
+    btn.textContent = '✓ Opinión enviada';
+    document.getElementById('txtComentario').value = '';
+    setRating(0);
+  } catch (e) {
+    toast(e.message, 'error');
+    btn.disabled = false;
+    btn.textContent = 'Enviar opinión';
+  }
+}
+
+// ── Llamar garzón ─────────────────────────────────────────────
+function abrirModalLlamar() {
+  if (!MESA) return;
+  document.getElementById('modalLlamar').style.display = 'flex';
+}
+
+function cerrarModalLlamar(e) {
+  if (e.target === document.getElementById('modalLlamar')) {
+    document.getElementById('modalLlamar').style.display = 'none';
+  }
+}
+
+function selTipo(el) {
+  document.querySelectorAll('.tipo-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+  tipoLlamarActual = el.dataset.tipo;
+}
+
+async function confirmarLlamar() {
+  if (!MESA) return;
+  const btn = document.getElementById('btnConfirmarLlamar');
+  btn.disabled = true;
+  btn.textContent = 'Enviando…';
+
+  try {
+    const base = getBaseUrl();
+    const r = await fetch(`${base}api/llamadas.php`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mesa_id: MESA.id, tipo: tipoLlamarActual })
+    });
+    const j = await r.json();
+
+    if (!j.ok) {
+      // 429 = ya se envió recientemente → cerrar modal con mensaje amigable
+      // Otro error → mantener modal abierto para que el usuario pueda reintentar
+      if (r.status === 429) {
+        document.getElementById('modalLlamar').style.display = 'none';
+        toast(j.error || 'Tu llamada ya fue registrada. El garzón viene en camino.', 'success');
+      } else {
+        toast(j.error || 'No se pudo enviar. Intenta de nuevo.', 'error');
+      }
+    } else {
+      document.getElementById('modalLlamar').style.display = 'none';
+      toast(j.msg || '¡Garzón notificado!', 'success');
+      // Deshabilitar botón principal por 30 s (anti-spam visual)
+      const mainBtn = document.getElementById('btnLlamarHeader');
+      mainBtn.disabled = true;
+      mainBtn.textContent = '✓ Notificado';
+      setTimeout(() => { mainBtn.disabled = false; mainBtn.textContent = '🔔 Llamar'; }, 30000);
+    }
+  } catch (e) {
+    toast('Sin conexión. Intenta de nuevo.', 'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '🔔 Confirmar llamada';
+  }
+}
+
+// ── Toast ─────────────────────────────────────────────────────
+let toastTimer;
+function toast(msg, type = '') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'show ' + type;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.className = ''; }, 3200);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gastos · Fénix Coffee &amp; Lounge</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <link href="assets/css/fenix.css" rel="stylesheet">
+  <style>
+    .table-hover tbody tr:hover { background-color: rgba(201, 168, 76, 0.08); }
+    .badge-pill { display: inline-block; padding: 2px 6px; font-size: 0.65rem; }
+    .modal-header { background-color: var(--navy); color: #fff; border: none; }
+    .btn-primary { background-color: var(--blue); border-color: var(--blue); }
+    .btn-primary:hover { background-color: var(--navy); border-color: var(--navy); }
+  </style>
+</head>
+<body class="app-body">
+
+<div class="app-wrapper">
+
+  <!-- SIDEBAR -->
+  <div id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-title">🦅 FÉNIX</div>
+      <div class="brand-sub">Coffee &amp; Lounge · Providence RI</div>
+    </div>
+    <div class="sidebar-user">
+      <div class="user-info d-flex flex-column">
+        <span>René Toro</span>
+        <small>Admin / Asesor Matriz</small>
+      </div>
+    </div>
+    <nav>
+      <div class="nav-section">📋 Proyecto Fénix</div>
+      <a href="dashboard.html"   class="nav-link"><i class="fas fa-th-large"></i>Dashboard</a>
+      <a href="proyecto.html"    class="nav-link"><i class="fas fa-project-diagram"></i>Resumen Proyecto</a>
+    <a href="etapas.html"      class="nav-link"><i class="fas fa-layer-group"></i>Etapas</a>
+    <a href="tareas.html"      class="nav-link"><i class="fas fa-tasks"></i>Tareas</a>
+      <a href="capex.html"       class="nav-link"><i class="fas fa-file-invoice-dollar"></i>CAPEX</a>
+      <div class="nav-section">🍸 Administración</div>
+      <a href="mesas.html"       class="nav-link"><i class="fas fa-chair"></i>Mesas</a>
+      <a href="comandas.html"    class="nav-link"><i class="fas fa-receipt"></i>Comandas<span class="badge-pill">3</span></a>
+      <a href="menu.html"        class="nav-link"><i class="fas fa-utensils"></i>Menú</a>
+      <a href="inventario.html"  class="nav-link"><i class="fas fa-boxes"></i>Inventario</a>
+    <a href="proveedores.html"       class="nav-link"><i class="fas fa-truck"></i>Proveedores</a>
+      <a href="finanzas.html"    class="nav-link"><i class="fas fa-chart-line"></i>Finanzas</a>
+      <a href="gastos.html"      class="nav-link active"><i class="fas fa-file-invoice"></i>Gastos</a>
+      <div class="nav-section">👥 Clientes</div>
+      <a href="clientes.html"    class="nav-link"><i class="fas fa-address-book"></i>Base de Clientes</a>
+      <a href="descuentos.html"  class="nav-link"><i class="fas fa-tags"></i>Descuentos &amp; Beneficios</a>
+      <div class="nav-section">👨‍💼 Equipo</div>
+      <a href="personal.html"    class="nav-link"><i class="fas fa-users"></i>Personal</a>
+      <a href="mensajeria.html"  class="nav-link"><i class="fas fa-comments"></i>Mensajería<span class="badge-pill">5</span></a>
+      <div class="nav-section">📣 Comercial</div>
+      <a href="marketing.html"   class="nav-link"><i class="fas fa-bullhorn"></i>Marketing</a>
+      <a href="reportes.html"    class="nav-link"><i class="fas fa-chart-bar"></i>Reportes</a>
+      <div class="nav-section">⚙️ Sistema</div>
+      <a href="configuracion.html" class="nav-link"><i class="fas fa-cog"></i>Configuración</a>
+      <a href="login.html"         class="nav-link"><i class="fas fa-sign-out-alt"></i>Cerrar sesión</a>
+    </nav>
+    <div class="sidebar-footer">
+      <small class="text-white-50">v1.0 · Fénix App © 2026</small>
+    </div>
+  </div>
+  <div class="sidebar-overlay d-none" id="sidebarOverlay"></div>
+
+  <!-- MAIN CONTENT -->
+  <div id="main-content">
+
+    <!-- TOPBAR -->
+    <div id="topbar">
+      <div class="d-flex align-items-center gap-3">
+        <button class="topbar-icon-btn d-lg-none" id="sidebarToggler"><i class="fas fa-bars"></i></button>
+        <h5 class="page-title">Gastos · Administración del Local</h5>
+      </div>
+      <div class="topbar-actions">
+        <span class="text-muted small me-2" id="topbar-clock"></span>
+        <button class="topbar-icon-btn" onclick="showToast('No hay alertas de gastos','info')">
+          <i class="fas fa-bell"></i><span class="notif-dot"></span>
+        </button>
+        <a href="mensajeria.html" class="topbar-icon-btn">
+          <i class="fas fa-comments"></i><span class="notif-dot"></span>
+        </a>
+        </div>
+    </div>
+
+    <div class="content-area">
+
+      <!-- KPI Cards -->
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+          <div class="kpi-card d-flex align-items-start gap-3">
+            <div class="kpi-icon kpi-navy"><i class="fas fa-calendar-current-month"></i></div>
+            <div>
+              <div class="kpi-label">Gastos Este Mes</div>
+              <div class="kpi-value" id="kpi-mes">$0</div>
+              <div class="kpi-change text-muted small">Marzo 2026</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="kpi-card d-flex align-items-start gap-3">
+            <div class="kpi-icon kpi-blue"><i class="fas fa-chart-line"></i></div>
+            <div>
+              <div class="kpi-label">Gastos Este Año</div>
+              <div class="kpi-value" id="kpi-ano">$0</div>
+              <div class="kpi-change text-muted small">2026</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="kpi-card d-flex align-items-start gap-3">
+            <div class="kpi-icon kpi-gold"><i class="fas fa-tag"></i></div>
+            <div>
+              <div class="kpi-label">Mayor Categoría</div>
+              <div class="kpi-value" id="kpi-mayor" style="font-size:1.1rem;">—</div>
+              <div class="kpi-change text-muted small" id="kpi-mayor-monto">—</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="kpi-card d-flex align-items-start gap-3">
+            <div class="kpi-icon kpi-green"><i class="fas fa-percent"></i></div>
+            <div>
+              <div class="kpi-label">Promedio Diario</div>
+              <div class="kpi-value" id="kpi-promedio">$0</div>
+              <div class="kpi-change text-muted small">Este mes</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="card mb-4">
+        <div class="card-body d-flex flex-wrap gap-2 align-items-center">
+          <button class="btn btn-primary btn-sm" onclick="openExpenseModal()">
+            <i class="fas fa-plus"></i> Registrar Gasto
+          </button>
+          <select class="form-select form-select-sm" id="filterCat" style="max-width:160px;" onchange="renderExpenseTable()">
+            <option value="">Filtrar categoría...</option>
+            <option value="Arriendo">Arriendo</option>
+            <option value="Servicios Básicos">Servicios Básicos</option>
+            <option value="Proveedores">Proveedores</option>
+            <option value="Nómina">Nómina</option>
+            <option value="Mantenimiento">Mantenimiento</option>
+            <option value="Marketing">Marketing</option>
+            <option value="Licencias">Licencias</option>
+            <option value="Varios">Varios</option>
+          </select>
+          <select class="form-select form-select-sm" id="filterMes" style="max-width:120px;" onchange="renderExpenseTable()">
+            <option value="">Todos los meses</option>
+            <option value="01">Enero</option>
+            <option value="02">Febrero</option>
+            <option value="03">Marzo</option>
+            <option value="04">Abril</option>
+            <option value="05">Mayo</option>
+            <option value="06">Junio</option>
+          </select>
+          <select class="form-select form-select-sm" id="filterEstado" style="max-width:140px;" onchange="renderExpenseTable()">
+            <option value="">Todos los estados</option>
+            <option value="Pagado">Pagado</option>
+            <option value="Pendiente">Pendiente</option>
+            <option value="Recurrente">Recurrente</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Expenses Table -->
+      <div class="card mb-4">
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead>
+              <tr style="background-color: var(--gray-1); border-bottom: 2px solid var(--gray-2);">
+                <th style="width:10%">Fecha</th>
+                <th style="width:12%">Categoría</th>
+                <th style="width:14%">Concepto</th>
+                <th style="width:13%">Proveedor</th>
+                <th style="width:10%">Monto</th>
+                <th style="width:12%">Método Pago</th>
+                <th style="width:10%">Estado</th>
+                <th style="width:10%">Obs.</th>
+                <th style="width:9%">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="expenseTableBody">
+              <!-- rendered by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Chart -->
+      <div class="card mb-4">
+        <div class="card-header bg-navy text-white">
+          <h6 class="mb-0"><i class="fas fa-chart-pie me-2"></i>Gastos por Categoría — Marzo 2026</h6>
+        </div>
+        <div class="card-body">
+          <canvas id="expenseChart" height="80"></canvas>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Add/Edit Modal -->
+<div class="modal fade" id="expenseModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="expenseModalTitle">Registrar Nuevo Gasto</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="expenseId">
+        <div class="row mb-3">
+          <div class="col-md-6">
+            <label class="form-label">Fecha</label>
+            <input type="date" class="form-control" id="expenseFecha" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Categoría</label>
+            <select class="form-select" id="expenseCategoria" required>
+              <option value="">Seleccionar...</option>
+              <option value="Arriendo">Arriendo</option>
+              <option value="Servicios Básicos">Servicios Básicos</option>
+              <option value="Proveedores">Proveedores</option>
+              <option value="Nómina">Nómina</option>
+              <option value="Mantenimiento">Mantenimiento</option>
+              <option value="Marketing">Marketing</option>
+              <option value="Licencias">Licencias</option>
+              <option value="Varios">Varios</option>
+            </select>
+          </div>
+        </div>
+        <div class="row mb-3">
+          <div class="col-md-6">
+            <label class="form-label">Concepto</label>
+            <input type="text" class="form-control" id="expenseConcepto" placeholder="Ej: Bebidas importadas" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Proveedor</label>
+            <input type="text" class="form-control" id="expenseProveedor" placeholder="Nombre del proveedor" required>
+          </div>
+        </div>
+        <div class="row mb-3">
+          <div class="col-md-6">
+            <label class="form-label">Monto ($)</label>
+            <input type="number" class="form-control" id="expenseMonto" placeholder="0.00" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Método de Pago</label>
+            <select class="form-select" id="expenseMetodo" required>
+              <option value="Transferencia">Transferencia</option>
+              <option value="Efectivo">Efectivo</option>
+              <option value="Tarjeta">Tarjeta</option>
+              <option value="Cheque">Cheque</option>
+            </select>
+          </div>
+        </div>
+        <div class="row mb-3">
+          <div class="col-md-6">
+            <label class="form-label">Estado</label>
+            <select class="form-select" id="expenseEstado" required>
+              <option value="Pagado">Pagado</option>
+              <option value="Pendiente">Pendiente</option>
+              <option value="Recurrente">Recurrente</option>
+            </select>
+          </div>
+          <div class="col-md-6 d-flex align-items-end pb-2">
+            <div class="form-check">
+              <input type="checkbox" class="form-check-input" id="expenseRecurrente">
+              <label class="form-check-label" for="expenseRecurrente">¿Es recurrente?</label>
+            </div>
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Observaciones</label>
+          <textarea class="form-control" id="expenseObs" rows="2" placeholder="Notas adicionales..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" class="btn btn-primary" onclick="saveExpense()">Guardar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="assets/js/fenix.js?v=2026061701"></script>
+<script>
+// ── Auth Guard Fénix ───────────────────────────────────────
+(function(){
+  var s = FenixSession.get();
+  if (!s) { window.location.href = 'login.html'; return; }
+  document.addEventListener('DOMContentLoaded', function(){
+    var nombre = s.nombre || '';
+    var cargo  = s.cargo  || s.rol || '';
+    var avatar = s.avatar || '';
+    // Convención sb-* (etapas, menu, comandas, etc.)
+    var e; 
+    e = document.getElementById('sb-nombre');    if(e) e.textContent = nombre;
+    e = document.getElementById('sb-cargo');     if(e) e.textContent = cargo;
+    e = document.getElementById('sb-avatar');    if(e) e.textContent = avatar;
+    // Convención sidebar* (dashboard, reportes, etc.)
+    e = document.getElementById('sidebarNombre');    if(e) e.textContent = nombre;
+    e = document.getElementById('sidebarRolLabel');  if(e) e.textContent = cargo;
+    e = document.getElementById('sidebarAvatar');    if(e) e.textContent = avatar;
+    e = document.getElementById('topbarAvatar');     if(e) e.textContent = avatar;
+  });
+})();
+</script>
+
+<script>
+// ─────────────────────────────────────────────────────────────
+//  FÉNIX GASTOS — Conectado a API finanzas.php?tipo=egresos
+// ─────────────────────────────────────────────────────────────
+
+// Mapeo UI (etiqueta visible) ↔ DB (ENUM en finanzas_egresos)
+const CAT_TO_DB = {
+  'Arriendo'        : 'arriendo',
+  'Servicios Básicos': 'servicios',
+  'Proveedores'     : 'proveedores',
+  'Nómina'          : 'nomina',
+  'Mantenimiento'   : 'mantencion',
+  'Marketing'       : 'marketing',
+  'Licencias'       : 'licencias',
+  'Varios'          : 'otros',
+};
+const CAT_FROM_DB = {
+  'arriendo'   : 'Arriendo',
+  'servicios'  : 'Servicios Básicos',
+  'proveedores': 'Proveedores',
+  'nomina'     : 'Nómina',
+  'mantencion' : 'Mantenimiento',
+  'marketing'  : 'Marketing',
+  'licencias'  : 'Licencias',
+  'otros'      : 'Varios',
+};
+
+const METODO_TO_DB = {
+  'Transferencia': 'transferencia',
+  'Efectivo'     : 'efectivo',
+  'Tarjeta'      : 'tarjeta',
+  'Cheque'       : 'cheque',
+};
+const METODO_FROM_DB = {
+  'transferencia': 'Transferencia',
+  'efectivo'     : 'Efectivo',
+  'tarjeta'      : 'Tarjeta',
+  'cheque'       : 'Cheque',
+};
+
+const ESTADO_TO_DB = {
+  'Pagado'   : 'pagado',
+  'Pendiente': 'pendiente',
+  'Recurrente': 'pendiente',  // Recurrente = pendiente + recurrente=1
+};
+const ESTADO_FROM_DB = {
+  'pagado'   : 'Pagado',
+  'pendiente': 'Pendiente',
+};
+
+let expenses    = [];   // datos de la API
+let expenseChart = null;
+
+// ─── Carga inicial ─────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', async () => {
+  document.getElementById('expenseFecha').value = new Date().toISOString().split('T')[0];
+  await loadExpenses();
+});
+
+async function loadExpenses() {
+  const tbody = document.getElementById('expenseTableBody');
+  tbody.innerHTML = '<tr><td colspan="9" class="text-center py-4 text-muted"><i class="fas fa-spinner fa-spin me-2"></i>Cargando gastos...</td></tr>';
+
+  const res = await FenixAPI.get('finanzas.php?tipo=egresos');
+  if (!res?.ok || !Array.isArray(res.data)) {
+    tbody.innerHTML = '<tr><td colspan="9" class="text-center py-4 text-danger"><i class="fas fa-exclamation-triangle me-2"></i>Error al cargar gastos</td></tr>';
+    showToast('No se pudieron cargar los gastos', 'danger');
+    return;
+  }
+
+  // Normalizar campos de la DB al formato interno del frontend
+  expenses = res.data.map(e => ({
+    id        : e.id,
+    fecha     : e.fecha,
+    cat       : CAT_FROM_DB[e.categoria]  || e.categoria,
+    concepto  : e.descripcion,
+    proveedor : e.proveedor  || '',
+    monto     : parseFloat(e.monto) || 0,
+    metodo    : METODO_FROM_DB[e.metodo_pago] || 'Transferencia',
+    estado    : e.recurrente == 1 && e.estado === 'pendiente'
+                  ? 'Recurrente'
+                  : (ESTADO_FROM_DB[e.estado] || 'Pendiente'),
+    recurrente: e.recurrente == 1,
+    obs       : e.observaciones || '',
+  }));
+
+  renderExpenseTable();
+  updateExpenseKPIs();
+  initExpenseChart();
+}
+
+// ─── Renderizar tabla ───────────────────────────────────────
+function renderExpenseTable() {
+  const cat    = document.getElementById('filterCat').value;
+  const mes    = document.getElementById('filterMes').value;
+  const estado = document.getElementById('filterEstado').value;
+
+  const filtered = expenses.filter(e => {
+    const matchCat    = !cat    || e.cat    === cat;
+    const matchMes    = !mes    || e.fecha.substring(5, 7) === mes;
+    const matchEstado = !estado || e.estado === estado;
+    return matchCat && matchMes && matchEstado;
+  });
+
+  const tbody = document.getElementById('expenseTableBody');
+
+  if (!filtered.length) {
+    tbody.innerHTML = '<tr><td colspan="9" class="text-center py-4 text-muted">No hay gastos que coincidan con el filtro</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(e => {
+    const displayDate = new Date(e.fecha + 'T00:00:00')
+      .toLocaleDateString('es-CL', { day:'2-digit', month:'2-digit', year:'2-digit' });
+    const estadoBadge = e.estado === 'Pagado'
+      ? 'bg-success' : e.estado === 'Pendiente'
+      ? 'bg-warning text-dark' : 'bg-info';
+    return `
+    <tr>
+      <td>${displayDate}</td>
+      <td><small>${e.cat}</small></td>
+      <td><strong>${e.concepto}</strong></td>
+      <td><small>${e.proveedor || '—'}</small></td>
+      <td>${fmt.usd(e.monto)}</td>
+      <td><small>${e.metodo}</small></td>
+      <td><span class="badge ${estadoBadge}">${e.estado}</span></td>
+      <td><small>${e.obs || '—'}</small></td>
+      <td>
+        <button class="btn btn-sm btn-outline-primary me-1" onclick="editExpense(${e.id})" title="Editar">
+          <i class="fas fa-edit"></i>
+        </button>
+        <button class="btn btn-sm btn-outline-danger" onclick="deleteExpense(${e.id})" title="Eliminar">
+          <i class="fas fa-trash"></i>
+        </button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+// ─── Modal: abrir nuevo / editar ───────────────────────────
+function openExpenseModal(id = null) {
+  document.getElementById('expenseId').value = id || '';
+  document.getElementById('expenseModalTitle').textContent = id ? 'Editar Gasto' : 'Registrar Nuevo Gasto';
+
+  if (id) {
+    const exp = expenses.find(e => e.id == id);
+    if (!exp) return;
+    document.getElementById('expenseFecha').value      = exp.fecha;
+    document.getElementById('expenseCategoria').value  = exp.cat;
+    document.getElementById('expenseConcepto').value   = exp.concepto;
+    document.getElementById('expenseProveedor').value  = exp.proveedor;
+    document.getElementById('expenseMonto').value      = exp.monto;
+    document.getElementById('expenseMetodo').value     = exp.metodo;
+    document.getElementById('expenseEstado').value     = exp.recurrente ? 'Recurrente' : exp.estado;
+    document.getElementById('expenseRecurrente').checked = exp.recurrente;
+    document.getElementById('expenseObs').value        = exp.obs;
+  } else {
+    document.getElementById('expenseFecha').value      = new Date().toISOString().split('T')[0];
+    document.getElementById('expenseCategoria').value  = '';
+    document.getElementById('expenseConcepto').value   = '';
+    document.getElementById('expenseProveedor').value  = '';
+    document.getElementById('expenseMonto').value      = '';
+    document.getElementById('expenseMetodo').value     = 'Transferencia';
+    document.getElementById('expenseEstado').value     = 'Pagado';
+    document.getElementById('expenseRecurrente').checked = false;
+    document.getElementById('expenseObs').value        = '';
+  }
+  new bootstrap.Modal(document.getElementById('expenseModal')).show();
+}
+
+function editExpense(id) { openExpenseModal(id); }
+
+// ─── Guardar (POST / PUT) ───────────────────────────────────
+async function saveExpense() {
+  const id         = document.getElementById('expenseId').value;
+  const fecha      = document.getElementById('expenseFecha').value;
+  const catUI      = document.getElementById('expenseCategoria').value;
+  const concepto   = document.getElementById('expenseConcepto').value.trim();
+  const proveedor  = document.getElementById('expenseProveedor').value.trim();
+  const monto      = parseFloat(document.getElementById('expenseMonto').value);
+  const metodoUI   = document.getElementById('expenseMetodo').value;
+  const estadoUI   = document.getElementById('expenseEstado').value;
+  const recurrente = document.getElementById('expenseRecurrente').checked;
+  const obs        = document.getElementById('expenseObs').value.trim();
+
+  if (!fecha || !catUI || !concepto || !monto || !metodoUI) {
+    showToast('Complete los campos obligatorios', 'warning');
+    return;
+  }
+
+  const payload = {
+    fecha,
+    categoria    : CAT_TO_DB[catUI]    || 'otros',
+    descripcion  : concepto,
+    proveedor,
+    monto        : Math.round(monto),
+    metodo_pago  : METODO_TO_DB[metodoUI] || 'transferencia',
+    recurrente   : recurrente || estadoUI === 'Recurrente',
+    estado       : ESTADO_TO_DB[estadoUI] || 'pendiente',
+    observaciones: obs,
+  };
+
+  const res = id
+    ? await FenixAPI.put(`finanzas.php?tipo=egresos&id=${id}`, payload)
+    : await FenixAPI.post('finanzas.php?tipo=egresos', payload);
+
+  if (!res?.ok) {
+    showToast(res?.msg || 'Error al guardar', 'danger');
+    return;
+  }
+
+  bootstrap.Modal.getInstance(document.getElementById('expenseModal')).hide();
+  showToast(id ? 'Gasto actualizado' : 'Gasto registrado', 'success');
+  await loadExpenses();
+}
+
+// ─── Eliminar ───────────────────────────────────────────────
+function deleteExpense(id) {
+  fenixConfirm('¿Eliminar este gasto?', async () => {
+    const res = await FenixAPI.delete(`finanzas.php?tipo=egresos&id=${id}`);
+    if (!res?.ok) { showToast(res?.msg || 'Error al eliminar', 'danger'); return; }
+    showToast('Gasto eliminado', 'success');
+    await loadExpenses();
+  });
+}
+
+// ─── KPIs ───────────────────────────────────────────────────
+function updateExpenseKPIs() {
+  const now      = new Date();
+  const mesActual = String(now.getMonth() + 1).padStart(2, '0');
+  const anoActual = String(now.getFullYear());
+
+  const gastosMes = expenses
+    .filter(e => e.fecha.substring(5, 7) === mesActual)
+    .reduce((s, e) => s + e.monto, 0);
+  const gastosAno = expenses
+    .filter(e => e.fecha.substring(0, 4) === anoActual)
+    .reduce((s, e) => s + e.monto, 0);
+
+  const catMap = {};
+  expenses.forEach(e => { catMap[e.cat] = (catMap[e.cat] || 0) + e.monto; });
+  const mayorCat = Object.entries(catMap).sort((a, b) => b[1] - a[1])[0] || ['—', 0];
+
+  const diasMes = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+  const promedio = gastosMes > 0 ? Math.round(gastosMes / diasMes) : 0;
+
+  document.getElementById('kpi-mes').textContent         = fmt.usd(gastosMes);
+  document.getElementById('kpi-ano').textContent         = fmt.usd(gastosAno);
+  document.getElementById('kpi-mayor').textContent       = mayorCat[0];
+  document.getElementById('kpi-mayor-monto').textContent = fmt.usd(mayorCat[1]);
+  document.getElementById('kpi-promedio').textContent    = fmt.usd(promedio);
+}
+
+// ─── Gráfico ────────────────────────────────────────────────
+function initExpenseChart() {
+  const mesActual = String(new Date().getMonth() + 1).padStart(2, '0');
+  const categorias = [...new Set(expenses.map(e => e.cat))].sort();
+  const datos = categorias.map(cat =>
+    expenses
+      .filter(e => e.cat === cat && e.fecha.substring(5, 7) === mesActual)
+      .reduce((s, e) => s + e.monto, 0)
+  );
+  const colors = [
+    'rgba(31,56,100,.75)','rgba(46,93,158,.75)','rgba(201,168,76,.75)',
+    'rgba(40,167,69,.75)','rgba(220,53,69,.75)','rgba(255,193,7,.75)',
+    'rgba(13,202,240,.75)','rgba(108,117,125,.75)',
+  ];
+  const ctx = document.getElementById('expenseChart').getContext('2d');
+  if (expenseChart) expenseChart.destroy();
+  expenseChart = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: categorias,
+      datasets: [{ data: datos, backgroundColor: colors.slice(0, categorias.length), borderColor:'#fff', borderWidth:2 }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: true,
+      plugins: {
+        legend: { position: 'bottom' },
+        tooltip: { callbacks: { label: c => fmt.usd(c.parsed) } }
+      }
+    }
+  });
+}
+</script>
+
+</body>
+</html>
